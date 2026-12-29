@@ -8,9 +8,9 @@ Cross on the Keeper’s shadow. Every step sinks a courtyard. Late in the journe
 
 | Time | What to show |
 | --- | --- |
-| 0–12 s | Begin First Light. Turn right once and cross twice. The gate lifts. Choose Watch crossing to follow the Keeper at water level. |
+| 0–12 s | Begin First Light. Turn right once. Choose Water view, drag to look around, then press Cross. Walk to the gate. |
 | 12–26 s | Open Chapters → Dusk → The Broken Pier. Aim at the upper left lamp. Watch the shadow span the water and the budget drop when you cross. |
-| 26–45 s | Open Chapters → Twins → First Dawn. Move the Sun Keeper to the right. Move the Moon Keeper straight up. Tap the lamp count. Sun’s path is stitched in red, Moon’s in blue. |
+| 26–45 s | Open Two Tugs → The Hem. Drag each sister one stone toward the middle. Take opposite diagonals through the ring. A gold star appears where their threads meet. |
 | 45–55 s | Tap the boat on the title screen. Choose Make unique on the Solo example. Five routes become one. |
 | 55–60 s | Choose Share puzzle. Show the invitation and its eight-character code. |
 

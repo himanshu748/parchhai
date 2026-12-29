@@ -13,10 +13,16 @@ const js = await build({
     SCORE: JSON.stringify(data('artwork/two-tugs.mp3')),
     PAINTINGS: JSON.stringify(
       Object.fromEntries(
-        ['threshold', 'threshold-tall', 'horizons', 'pages'].map((name) => [
-          name,
-          data('artwork/' + name + '.webp'),
-        ]),
+        [
+          'stepwell',
+          'garden',
+          'ferry',
+          'palace',
+          'shores',
+          'sisters',
+          'horizons',
+          'pages',
+        ].map((name) => [name, data('artwork/' + name + '.webp')]),
       ),
     ),
     MODEL_DATA: JSON.stringify(
@@ -24,7 +30,7 @@ const js = await build({
     ),
   },
 })
-const styles = ['src/style.css', 'src/workshop.css'].map(read).join('\n')
+const styles = ['src/style.css', 'src/workshop.css', 'src/edition.css'].map(read).join('\n')
 const css = await transform(styles, { loader: 'css', minify: true })
 let html = read('src/index.html')
   .replace('/*styles*/', () => css.code)

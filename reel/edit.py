@@ -145,7 +145,7 @@ def cut():
         "-preset",
         "fast",
         "-crf",
-        "20",
+        "22",
         "-threads",
         "4",
         "-pix_fmt",

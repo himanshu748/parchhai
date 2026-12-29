@@ -1,3 +1,4 @@
+import { showEyes } from './eyelets.js'
 import { el, reduced } from './ui.js'
 import { project } from './stage.js'
 
@@ -23,7 +24,7 @@ export function createThread() {
       const width = Math.max(1.35, Math.min(2.8, scale * 0.065))
       const thread = moon ? '#55bcf4' : '#f3674d'
       const glint = moon ? '#d7ffff' : '#ffde87'
-      const sag = Math.min(18, Math.hypot(X - x, Y - y) * 0.11)
+      const sag = cells.knots ? 0 : Math.min(18, Math.hypot(X - x, Y - y) * 0.11)
       const d =
         'M' + x + ' ' + y + ' Q' + (x + X) / 2 + ' ' + ((y + Y) / 2 + sag) + ' ' + X + ' ' + Y
       const group = svg('g', { fill: 'none', stroke: thread })
@@ -47,7 +48,7 @@ export function createThread() {
         }),
         svg('circle', { cx: x, cy: y, r: width * 0.75, fill: glint }),
       )
-      if (tug && j === route.length - 1) {
+      if (!cells.knots && tug && j === route.length - 1) {
         // Only the bow of the newest stitch moves. Its endpoints stay fixed.
         const taut =
           'M' + x + ' ' + y + ' Q' + (x + X) / 2 + ' ' + (y + Y) / 2 + ' ' + X + ' ' + Y
@@ -63,8 +64,17 @@ export function createThread() {
       bundle.append(group)
     }
     layer.replaceChildren(bundle)
+    if (cells.knots) showEyes(cells, route, tug)
   }
   function label(run) {
+    if (run.cells.knots) {
+      button.disabled = true
+      button.title = 'Both threads stay visible'
+      button.setAttribute('aria-label', el('count').textContent)
+      button.classList.remove('hasTrail')
+      button.removeAttribute('aria-pressed')
+      return
+    }
     const action = pinned ? 'Hide trail' : 'Show trail'
     button.setAttribute('aria-pressed', String(pinned))
     button.setAttribute('aria-label', el('count').textContent + '. ' + action)
@@ -76,7 +86,7 @@ export function createThread() {
     const n = run.past.length
     if (!n && length) clear()
     label(run)
-    if (n === length) return
+    if (n === length && (n || !run.cells.knots || el('eyes').childElementCount)) return
     const landed = n === length + 1 && !run.pending
     length = n
     for (const animation of layer.getAnimations()) animation.cancel()
@@ -85,8 +95,8 @@ export function createThread() {
       run,
       !reduced && landed && run.cells.players === 2 && CSS.supports('d', 'path("M0 0L1 1")'),
     )
-    layer.classList.toggle('pinned', pinned || finished)
-    if (!reduced && !pinned && !finished && n) {
+    layer.classList.toggle('pinned', !!run.cells.knots || pinned || finished)
+    if (!run.cells.knots && !reduced && !pinned && !finished && n) {
       layer.animate(
         [
           { opacity: 0.08 },
@@ -102,6 +112,7 @@ export function createThread() {
     length = 0
     pinned = false
     layer.replaceChildren()
+    el('eyes').replaceChildren()
     layer.classList.remove('pinned')
     for (const animation of layer.getAnimations()) animation.cancel()
   }
@@ -109,10 +120,10 @@ export function createThread() {
     sync,
     clear,
     resize(run) {
-      if (length) redraw(run)
+      if (length || run.cells.knots) redraw(run)
     },
     toggle(run) {
-      if (!run.past.length || run.pending || run.won) return
+      if (run.cells.knots || !run.past.length || run.pending || run.won) return
       pinned = !pinned
       for (const animation of layer.getAnimations()) animation.cancel()
       layer.classList.toggle('pinned', pinned)

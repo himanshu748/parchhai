@@ -69,10 +69,11 @@ export function court(k) {
   box(0, -0.14, 0, 1.73, 0.065, 1.73, clay)
   box(0, -0.062, 0, 1.66, 0.1, 1.66, marble)
   box(0, -0.013, 0, 1.54, 0.028, 1.54, stone)
-  box(0, 0.002, 0, 1.47, 0.014, 1.47, 0xfab779)
+  // Dark glazed tiles give the gold inlay and light a contrasting ground.
+  box(0, 0.002, 0, 1.47, 0.014, 1.47, k === 'o' ? 0x286064 : k === 'x' ? 0x263e60 : 0x80303a)
   for (const i of [-1, 1])
     for (const j of [-1, 1]) {
-      box(i * 0.635, 0.017, j * 0.635, 0.112, 0.024, 0.112, sepia, Math.PI / 4)
+      box(i * 0.635, 0.017, j * 0.635, 0.112, 0.024, 0.112, clay, Math.PI / 4)
       cyl(i * 0.635, 0.035, j * 0.635, 0.036, 0.047, 0.028, sun, 8)
     }
   for (let i = 0; i < 16; i++) {
@@ -84,7 +85,7 @@ export function court(k) {
       0.064,
       0.012,
       0.12,
-      i % 2 ? clay : stone,
+      i % 2 ? sun : clay,
       a + Math.PI / 4,
     )
   }

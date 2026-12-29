@@ -1,0 +1,378 @@
+/* The printed cover has one seam. Keep the title away from the sisters’ hands. */
+#home {
+  --leaf: #fff0bb;
+  color: var(--leaf);
+}
+#home::after {
+  content: '';
+  inset: clamp(8px, 1.35vw, 24px);
+  position: absolute;
+  pointer-events: none;
+  border: 1px solid #eaca7561;
+  outline: 1px solid #eaca752d;
+  outline-offset: 4px;
+}
+#home #logo {
+  top: 48%;
+  left: 25%;
+  width: 48%;
+  color: var(--leaf);
+  text-shadow: none;
+}
+#home #logo h1 {
+  font-size: min(11.3vw, 20vh);
+  letter-spacing: -0.075em;
+  margin: 0 0.08em 0.14em 0;
+}
+#home #logo #seal {
+  width: min(10vw, 17vh);
+  filter: none;
+  stroke: #ffc36d;
+}
+#home #logo .kicker {
+  font-size: clamp(10px, 0.85vw, 16px);
+  color: #ffc978;
+  letter-spacing: 0.31em;
+}
+#prologue {
+  font:
+    500 min(1.75vw, 3.2vh) / 1.28 CG,
+    serif;
+  color: #f1e1ba;
+  margin: 4.3vh 0 0;
+}
+#home #start {
+  margin-top: 4.6vh;
+  padding-inline: clamp(20px, 2.5vw, 46px);
+  background: #ffc25e;
+  color: #192b29;
+}
+#home #watch3d,
+#home:not([hidden]) ~ nav {
+  top: max(4.8vh, 2.5vw, env(safe-area-inset-top));
+  border: none;
+}
+#home #watch3d {
+  color: #ffdfa4;
+  background: none;
+  left: 3vw;
+}
+#home:not([hidden]) ~ nav {
+  right: 3vw;
+}
+#home #boats,
+#silk {
+  position: absolute;
+  bottom: max(3.8vh, 2.3vw, env(safe-area-inset-bottom));
+  flex-direction: column;
+  min-height: 45px;
+  text-shadow: none;
+  font-size: 10px;
+  color: #ffebb9;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  padding: 5px;
+  gap: 4px;
+}
+#home #boats {
+  right: auto;
+  left: 3.4vw;
+}
+#home #boats svg,
+#silk svg {
+  width: 54px;
+  height: 30px;
+  filter: none;
+}
+#silk {
+  left: 46%;
+  transform: translateX(-100%);
+}
+#home #silk:hover,
+#home #boats:hover {
+  color: #ffbf61;
+}
+#home .sublinks {
+  margin-top: 1.4vh;
+}
+#home .sublinks .link {
+  padding-inline: clamp(8px, 1vw, 15px);
+  font-size: clamp(10px, 0.81vw, 13px);
+  letter-spacing: 0.14em;
+  text-shadow: none;
+}
+#play footer {
+  text-shadow:
+    0 1px 8px #080c1f,
+    0 0 4px #080c1f;
+}
+#play footer::before {
+  content: '';
+  position: absolute;
+  inset: -28% 0 -10vh;
+  background: radial-gradient(ellipse 51% 64% at 50% 58%, #140f20a8, transparent);
+  z-index: -1;
+}
+#play header,
+#play #status {
+  filter: drop-shadow(0 1px 3px #150d13);
+  text-shadow:
+    0 1px 4px #110c1e,
+    0 0 3px #100813;
+}
+#play #tip {
+  text-shadow:
+    0 1px 4px #10071e,
+    0 0 4px #110c20;
+}
+#play #controls .disc {
+  background: #0c2027c4;
+}
+#play #cross:not(.long):enabled {
+  background: linear-gradient(115deg, #ffe8a4, #ffba56);
+}
+#play #cross:disabled {
+  background: #10202ce0;
+}
+@media (max-height: 610px), (max-width: 820px) {
+  #home #prologue {
+    display: none;
+  }
+  #home #start {
+    min-height: 42px;
+    height: 44px;
+    margin-top: 5vh;
+  }
+  #home #logo #seal {
+    display: none;
+  }
+  #home .sublinks .link {
+    font-size: 9px;
+    letter-spacing: 0.085em;
+    padding-inline: 7px;
+  }
+  #home #boats,
+  #silk {
+    font-size: 9px;
+    gap: 1px;
+    bottom: 3.2vh;
+  }
+  #home #watch3d,
+  #home:not([hidden]) ~ nav {
+    top: 3.4vh;
+  }
+}
+@media (max-aspect-ratio: 1/1) {
+  #home #logo {
+    inset: 0;
+    transform: none;
+    width: 100%;
+    height: 100%;
+  }
+  #home #logo h1,
+  #home #logo .kicker,
+  #home #start,
+  #home .sublinks {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    margin: 0;
+    white-space: nowrap;
+  }
+  #home #logo h1 {
+    font-size: min(18.5vw, 10vh);
+    top: 7.6%;
+    line-height: 1;
+    letter-spacing: -0.064em;
+    text-shadow: 0 1px 5px #0c1523;
+  }
+  #home #logo .kicker {
+    top: 18.4%;
+    font-size: clamp(9px, 1.3vh, 13px);
+    text-shadow:
+      0 1px 4px #08101d,
+      0 0 5px #08101d;
+    color: #fff0cd;
+    letter-spacing: 0.22em;
+  }
+  #home #logo #seal,
+  #home #prologue {
+    display: none;
+  }
+  #home #start {
+    top: 69.3%;
+    height: clamp(43px, 6.2vh, 65px);
+    min-height: 42px;
+  }
+  #home .sublinks {
+    top: 78.4%;
+  }
+  #home .sublinks .link {
+    font-size: clamp(10px, 1.35vh, 15px);
+    letter-spacing: 0.1em;
+    padding-inline: 2.6vw;
+  }
+  #home #boats,
+  #silk {
+    bottom: max(2.8vh, env(safe-area-inset-bottom));
+    font-size: 10px;
+    gap: 2px;
+  }
+  #home #boats {
+    left: 9%;
+  }
+  #home #silk {
+    right: 9%;
+    left: auto;
+    transform: none;
+  }
+  #home #watch3d,
+  #home:not([hidden]) ~ nav {
+    top: max(1.8vh, env(safe-area-inset-top));
+    font-size: 9px;
+  }
+  #home #watch3d {
+    left: 4vw;
+  }
+  #home:not([hidden]) ~ nav {
+    right: 5vw;
+    padding: 0;
+  }
+  #play footer::before {
+    background: linear-gradient(transparent, #090f1f99 27%, #0e112373 86%, transparent);
+  }
+}
+@media (max-height: 465px) and (min-aspect-ratio: 1/1) {
+  #home .sublinks .link {
+    padding-inline: 5px;
+    font-size: 8.7px;
+  }
+  #home #logo h1 {
+    font-size: min(10vw, 18vh);
+  }
+  #home #boats svg,
+  #silk svg {
+    width: 34px;
+    height: 20px;
+  }
+  #home #watch3d {
+    height: 34px;
+    min-height: 34px;
+    font-size: 9px;
+  }
+  #home #start {
+    min-height: 36px;
+    height: 36px;
+    margin-top: 4vh;
+    font-size: 10px;
+  }
+  #home #logo .kicker {
+    font-size: 8px;
+  }
+  #home #logo {
+    top: 49%;
+  }
+  #home .sublinks {
+    margin-top: 0;
+  }
+}
+#tide {
+  pointer-events: none;
+}
+body:has(#play[hidden]) #tide {
+  visibility: hidden;
+}
+footer {
+  isolation: isolate;
+}
+#dialog.loom #choices {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  width: min(95%, 420px);
+  margin: 18px auto;
+}
+#dialog.loom #choices button {
+  font: 600 clamp(18px, 4vw, 25px) / 1.1 CG;
+  flex-direction: column;
+  gap: 8px;
+  border-radius: 3px;
+  width: 100%;
+  height: clamp(65px, 10vh, 98px);
+  color: #fff5d6;
+  border: 1px solid #e9bc7966;
+  background: #351d3399;
+}
+#dialog.loom #choices button:is(:hover, :focus-visible) {
+  background: #623349;
+}
+#dialog.loom #choices small {
+  font: 10px J;
+  letter-spacing: 0.15em;
+  color: #efc080;
+  text-transform: uppercase;
+}
+#eyes,
+#reach {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+#eyes {
+  filter: drop-shadow(0 2px 4px #140d26);
+}
+#waterView {
+  position: absolute;
+  right: 4vw;
+  top: calc(max(env(safe-area-inset-top), 4vh) + var(--size) + 12px);
+  border: 1px solid #f8ce865c;
+  background: #15101dc7;
+  text-transform: uppercase;
+  font: 11px J;
+  letter-spacing: 0.13em;
+  padding: 0 15px;
+  height: 40px;
+  gap: 8px;
+  color: #ffe5b4;
+  border-radius: 32px;
+}
+#waterView svg {
+  width: 18px;
+  height: 18px;
+}
+#waterView[aria-pressed='true'] {
+  background: #ffe2a6;
+  color: #211427;
+}
+@media (max-width: 680px), (max-height: 530px) {
+  #waterView {
+    font-size: 9px;
+    gap: 5px;
+    padding: 0 10px;
+    height: 36px;
+    top: calc(max(env(safe-area-inset-top), 4vh) + 51px);
+  }
+}
+@media (max-width: 365px) {
+  #waterView svg {
+    display: none;
+  }
+}
+.closeup #thread,
+.closeup #eyes {
+  visibility: hidden;
+}
+.closeup #world {
+  cursor: grab;
+}
+.closeup #world:active {
+  cursor: grabbing;
+}
+.closeup #play footer::before {
+  background: linear-gradient(transparent, #0b0d1961 17%, #0b0d19c7 57%, #0b0d19b8);
+}
+.closeup #play footer {
+  bottom: max(2.6vh, env(safe-area-inset-bottom));
+}

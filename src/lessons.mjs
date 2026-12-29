@@ -4,6 +4,10 @@ export function lessons(cells, chapter, current) {
   const has = (k) => cells.some((c) => c.kind === k)
   const pair = cells.players === 2
   const pages = {
+    knot: [
+      'Two Tugs',
+      'Cross each gold ring on both short diagonals. One thread must be red, the other blue. A star appears when the knot is tied.',
+    ],
     light: [
       'A bridge of light',
       pair
@@ -51,7 +55,7 @@ export function lessons(cells, chapter, current) {
     ],
     controls: [
       'Controls',
-      'Tap to aim, then tap again to cross. Swipe to turn. Hold Cross or Stretch to preview. Using a hint or undo costs gold.',
+      'Drag from the Keeper to a lamp, or tap to aim and tap again to cross. Hold Cross to preview. Hints and undo cost gold.',
     ],
     keys: [
       'Keyboard',
@@ -63,7 +67,13 @@ export function lessons(cells, chapter, current) {
   if (cells.limit) ids.push('stretch', 'gap')
   if (pair) ids.push('twins')
   if (pair && cells.limit) ids.push('shared')
-  ids.push('threads', 'controls', 'keys')
+  if (cells.knots) {
+    ids.push('knot')
+    pages.gap[1] = 'A long shadow can cross a gap, but only short diagonal steps tie knots.'
+    pages.keys[1] =
+      '← and → turn the light. Space crosses. Hold P to preview. H hints, Z undoes and Esc returns.'
+  } else ids.push('threads')
+  ids.push('controls', 'keys')
   const lead = [
     'light',
     'sink',
@@ -82,7 +92,7 @@ export function lessons(cells, chapter, current) {
     'shared',
     'shared',
   ][chapter]
-  const focus = current === '+' || current === 'x' ? 'signs' : lead
+  const focus = cells.knots ? 'knot' : current === '+' || current === 'x' ? 'signs' : lead
   const first = ids.includes(focus)
     ? focus
     : pair

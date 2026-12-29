@@ -15,8 +15,11 @@
   </head>
   <body>
     <canvas id="sky"></canvas>
+    <canvas id="tide" aria-hidden="true"></canvas>
     <svg id="thread" aria-hidden="true"></svg>
     <canvas id="world"></canvas>
+    <svg id="eyes" aria-hidden="true"></svg>
+    <svg id="reach" aria-hidden="true"></svg>
     <canvas id="air"></canvas>
     <svg width="0" height="0" style="position: absolute">
       <defs>
@@ -51,12 +54,17 @@
     <section id="home">
       <button id="watch3d" hidden>
         <span aria-hidden="true">▶</span>
-        3D gameplay
+        Watch film
       </button>
       <div id="logo">
         <svg viewBox="0 0 160 64" id="seal" aria-hidden="true"></svg>
         <h1>Parchhai</h1>
         <div class="kicker">A light across the lake</div>
+        <p id="prologue">
+          For seven monsoons I lit a lamp for my sister.
+          <br />
+          Tonight, her window answered.
+        </p>
         <button id="start" class="primary">
           <span>Begin journey</span>
           <svg><use href="#arrow" /></svg>
@@ -69,6 +77,15 @@
           <button id="galleryBtn" class="link">3D collection</button>
         </div>
       </div>
+      <button id="silk" aria-label="Two Tugs · four new puzzles">
+        <svg viewBox="0 0 58 30" aria-hidden="true">
+          <path d="M1 7 Q11 0 29 15 T57 22" stroke="#fc9366" stroke-width="2.8" />
+          <path d="M1 22 Q11 30 29 15 T57 7" stroke="#a4e2df" stroke-width="2.8" />
+          <path d="M29 7l8 8-8 8-8-8Z" fill="#103337" stroke="#f5ca7d" />
+          <circle cx="29" cy="15" r="2.3" fill="#fada9d" />
+        </svg>
+        <span>Two Tugs</span>
+      </button>
       <button id="boats" title="Paper Boats · Make a puzzle">
         <svg viewBox="0 0 88 52"><use href="#origami" /></svg>
         <span>Paper Boats</span>
@@ -122,6 +139,12 @@
         title="Rules and restart"
       >
         ?
+      </button>
+      <button id="waterView" hidden aria-pressed="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M2 13h20M6 13a6 6 0 0 1 12 0M4 17h16M9 20h6" />
+        </svg>
+        <span>Water view</span>
       </button>
       <button id="status" disabled>
         <span id="count"></span>

@@ -1,3 +1,4 @@
+import { gateOpen } from './knots.mjs'
 // . water   S start   G gate   o lamp   + cardinal   x diagonal
 export const levels = [
   [
@@ -142,7 +143,7 @@ export function next(b, r, d) {
     near && (near.kind === 'G' || !r.includes(near) || (b.players === 2 && r.at(-1) === near))
   let c = occupied ? near : far
   if (!c || (!occupied && (!b.limit || !remaining(b, r)))) return null
-  if (c.kind === 'G') return r.length >= b.length - 1 ? c : null
+  if (c.kind === 'G') return gateOpen(b, r) ? c : null
   return r.includes(c) ? null : c
 }
 export function solve(b, r) {

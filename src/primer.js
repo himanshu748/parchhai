@@ -13,6 +13,17 @@ function diagram(id, cells) {
   const arch = path(
     'M127 38V19h26v19m-22 0V28q0-5 9-7 9 2 9 7v10M125 18h30m-26-2q3-6 11-9 8 3 11 9m-11-9V3',
   )
+  if (id === 'knot')
+    return (
+      path('M43 43L117 9', '#ff8669') +
+      path('M43 9L117 43', ice) +
+      mark(80, 26, 11) +
+      star(80, 26) +
+      mark(43, 43, 5) +
+      mark(43, 9, 5) +
+      mark(117, 9, 5) +
+      mark(117, 43, 5)
+    )
   if (id === 'threads' && cells.players === 1)
     return (
       path('M20 36L59 11L95 35L135 12', '#f7987c') +

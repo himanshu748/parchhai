@@ -1,5 +1,7 @@
+import { backdrop, weather } from './shores.js'
+import { cover } from './frontispiece.js'
 import { dice, shimmer } from './lake.js'
-import { paintings, ready, vista } from './paintings.js'
+import { ready, vista } from './paintings.js'
 
 // The foreground and the static painting live on separate surfaces. Resize
 // repaints the environment. Only glints, lamps and petals need another frame.
@@ -43,63 +45,7 @@ function glow(c, x, y, r, color) {
   c.fillRect(x - r, y - r, 2 * r, 2 * r)
 }
 
-function threshold(c) {
-  const tall = w <= h
-  const image = paintings[tall ? 'threshold-tall' : 'threshold']
-  c.fillStyle = '#1e0c1c'
-  c.fillRect(0, 0, w, h)
-  if (!image) return
-  const aspect = image.naturalWidth / image.naturalHeight
-  const H = tall
-    ? Math.min(h * 1.09, Math.max(h, w / aspect))
-    : Math.max(h, Math.min(w / aspect, h * 1.28))
-  const W = H * aspect
-  const x = tall ? (w - W) * 0.5 : (w - W) * (W > w ? 0.48 : 1)
-  const y = (h - H) * (tall ? 0.5 : 0.72)
-  c.drawImage(image, x, y, W, H)
-  if (W < w) {
-    if (tall) {
-      gradient(c, x, 0, x + W, 0, [
-        [0, '#1e0c1c'],
-        [0.12, '#1e0c1c00'],
-        [0.88, '#1e0c1c00'],
-        [1, '#1e0c1c'],
-      ])
-    } else {
-      gradient(c, x, 0, x + W * 0.17, 0, [
-        [0, '#1e0c1c'],
-        [1, '#1e0c1c00'],
-      ])
-    }
-  }
-  if (!tall) {
-    gradient(c, 0, 0, w, 0, [
-      [0, '#14081724'],
-      [0.23, '#1c071c5e'],
-      [0.48, '#160f2400'],
-    ])
-    if (w / h < 1.46)
-      gradient(c, 0, 0, w, 0, [
-        [0, '#1c0a1be0'],
-        [0.32, '#1c0a1b9f'],
-        [0.56, '#1c0a1b00'],
-      ])
-  }
-  gradient(c, 0, h * 0.83, 0, h, [
-    [0, '#1a0b2000'],
-    [1, '#170d22a0'],
-  ])
-  frame = {
-    x: x + W * (tall ? 0.567 : 0.703),
-    y: y + H * (tall ? 0.837 : 0.727),
-    size: H * (tall ? 0.066 : 0.119),
-    waterX: x + W * (tall ? 0.705 : 0.809),
-    waterY: y + H * (tall ? 0.744 : 0.573),
-    waterW: W * (tall ? 0.12 : 0.081),
-    depth: H * (tall ? 0.19 : 0.29),
-  }
-}
-
+let painted = false
 const water = [
   ['#844244', '#3b1d39', '#1a1027', '#ffc277'],
   ['#1c514f', '#123543', '#08162b', '#7cddcd'],
@@ -183,7 +129,9 @@ function panorama(c) {
   ])
 }
 
-export function paint(isTitle, index = 0) {
+let low = false
+export function paint(isTitle, index = 0, waterLevel = false) {
+  low = waterLevel
   title = isTitle
   stage = index
   level = 0
@@ -192,11 +140,20 @@ export function paint(isTitle, index = 0) {
   const sky = surface('sky')
   air = surface('air')
   frame = null
-  if (title) threshold(sky)
-  else panorama(sky)
+  painted = false
+  lamps = []
+  if (title) frame = cover(sky, w, h)
+  else {
+    const place = !low && backdrop(sky, w, h, index)
+    if (place) {
+      painted = true
+      bank = place.bank
+      sun = place.sun
+    } else panorama(sky)
+  }
 }
 ready.then(() => {
-  paint(title, stage)
+  paint(title, stage, low)
   document.documentElement.dataset.paint = 'ready'
   window.dispatchEvent(new Event('artready'))
 })
@@ -278,7 +235,8 @@ export function breeze(t, filled = 0, reduced = false) {
         air.fillRect(x + Math.sin(i + t) * 3, bank + h * 0.001 * (i % 55), 4, 1.3)
     }
     air.restore()
-    shimmer(air, w, h, bank, sun, h * 0.082, t, stage >= 12, level)
+    if (painted) weather(air, w, h, stage, t, bank, sun, level)
+    else shimmer(air, w, h, bank, sun, h * 0.082, t, stage >= 12, level)
   }
   const rand = dice(151)
   for (let i = 0; i < 39; i++) {

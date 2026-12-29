@@ -6,7 +6,7 @@ For seven monsoons you’ve lit a lamp for your sister. Tonight her window answe
 
 Turn the sun. Walk across the lake on your shadow. Each stone sinks as you leave it. By the time the moon rises, the gap you made might be the only way home.
 
-A puzzle in sixteen illustrated chapters, a daily lake and a folding table where you can make a puzzle for a friend. Play with touch, mouse or keyboard.
+Sixteen illustrated chapters tell the sisters’ story. Four additional puzzles take you back to the afternoon they invented their signal. There’s also a daily lake and a folding table where you can make a puzzle for a friend. Play with touch, mouse or keyboard.
 
 [Play this build](https://parchhai-waterline.vercel.app/) &nbsp; / &nbsp; [30-second widescreen trailer](https://parchhai-waterline.vercel.app/gameplay.mp4) &nbsp; / &nbsp; [Original YC build](https://parchhai-lake.vercel.app/) &nbsp; / &nbsp; [How a Shadow Became a Bridge · 42 seconds](docs/making-of.mp4) &nbsp; / &nbsp; [Model credits](models/README.md)
 
@@ -16,7 +16,7 @@ Try **Paper Boats → Routes** to compare the five ways out of the opening examp
 
 ## Play offline
 
-Download the repository ZIP and extract it. Open [docs/index.html](docs/index.html) in a modern browser. WebGL 2 gives you the full 3D version. Browsers without WebGL can play the same puzzles on a Canvas board with software-rendered 3D models. Select **3D collection** to rotate them and switch between paint, clay and wireframe, even without WebGL. The hosted game includes a **3D gameplay** button for the recorded trailer. The HTML includes the game, effects, fonts and licenses. Sound starts muted and remembers your choice on your next interaction. Every chapter is playable immediately. Wins and gold seals are saved locally when browser storage is available. Each chapter keeps its own unfinished crossing, including turns, help history and long shadows. Resume opens the most recent one. Pick any other route marked Resume under Chapters. Restart clears that route and leaves earned medals intact. If storage is unavailable the game remembers your progress for this session. Continue opens the earliest unfinished chapter. File previews in some apps disable scripts, so use a browser to play.
+Download the repository ZIP and extract it. Open [docs/index.html](docs/index.html) in a modern browser. WebGL 2 gives you the full 3D version. Browsers without WebGL can play the same puzzles on a Canvas board with software-rendered 3D models. Select **3D collection** to rotate them and switch between paint, clay and wireframe, even without WebGL. The hosted game includes a **Watch film** button for the recorded trailer. The HTML includes the game, effects, fonts and licenses. Sound starts muted and remembers your choice on your next interaction. Every chapter is playable immediately. Wins and gold seals are saved locally when browser storage is available. Each chapter keeps its own unfinished crossing, including turns, help history and long shadows. Resume opens the most recent one. Pick any other route marked Resume under Chapters. Restart clears that route and leaves earned medals intact. If storage is unavailable the game remembers your progress for this session. Continue opens the earliest unfinished chapter. File previews in some apps disable scripts, so use a browser to play.
 
 **Chapters → Read story** opens the illustrated pages you’ve earned. Swipe a painting, choose Previous or Next, or use the left and right arrow keys. You can play the puzzles out of order. The book keeps its pages in chapter order and skips missing pages. After collecting a second page you can also open the book from a win and return to that crossing. Reading never changes a route or a medal.
 
@@ -25,6 +25,14 @@ At the end of a chapter, **Save postcard** creates a 1200 × 1500 PNG with the v
 Choose **Watch crossing** after a win for a water-level replay of the actual route. Space pauses or resumes it. Escape returns to the letter. Reduced motion keeps an overhead view with stepped moves. **Chapters → Save atlas** exports a 1440 × 2000 illustrated map with your completion marks and gold seals. The atlas leaves out the solutions.
 
 **Daily** opens a common puzzle for the current UTC date. It rotates through 365 unique boards, then repeats. The clock is local to your device. A puzzle already in play stays put at midnight. Daily play leaves your story save untouched. Return to the title to start a new day's lake. Use #daily to launch directly. There is no server, account or leaderboard.
+
+## Two Tugs
+
+[Play The Hem](https://parchhai-waterline.vercel.app/#tugs=1) or open **Two Tugs** on the title screen. Two sisters have gone to the fair with their scarves pinned together. A kite catches on a clock tower. One of the girls runs after it.
+
+Take turns with Sun and Moon. Each gold ring sits between four stones. Cross it on one short diagonal with Sun and the other with Moon. Their threads can arrive several turns apart. The first thread colours the ring. The second ties a knot and reveals a star. Long jumps and the walk into the gate do not count. Both sisters need to reach the gate after all the lamps are lit and all the knots are tied.
+
+Each of the four patterns has one solution. Start anywhere with `#tugs=1` through `#tugs=4`. Your best result for each pattern is kept separately. Leaving mid-pattern keeps your campaign bookmark and starts the pattern over next time.
 
 ## Paper Boats
 
@@ -44,9 +52,11 @@ Each solution records one bit per plain lamp, indicating whether the departure i
 
 Open **?** or press **Esc** to see a short illustrated lesson. It starts with the current chapter’s mechanic. On a marked stone it starts with the exit rule instead. The arrows turn pages. Use Resume or Esc to return to the board. Daily lakes and Paper Boats use the rules on their own maps.
 
-For your first crossing, tap the lamp in the middle, tap it again, then tap the domed gate. With a keyboard, press Right once and Space twice, waiting for each landing. The first chapter teaches you to cross. The second teaches you what it costs to leave.
+Drag from the Keeper and release on a highlighted stone to cross in one gesture. Release over empty water to cancel. For your first crossing, you can also tap the lamp in the middle, tap it again, then tap the domed gate. With a keyboard, press Right once and Space twice, waiting for each landing. The first chapter teaches you to cross. The second teaches you what it costs to leave.
 
-Choose Collection on the title screen to rotate the three models by dragging or using the arrow keys. Compare Paint, Clay and Wire to see the texture, surface and triangle structure.
+With WebGL, aim a bridge and choose **Water view** or press V. Drag to look around, then press Cross to walk with the Keeper. The view returns overhead when you land. Tap Overhead or press Escape to return without spending a move. Tap aiming and the hold preview work in the overhead view.
+
+Choose 3D collection on the title screen to rotate the three models by dragging or using the arrow keys. Compare Paint, Clay and Wire to see the texture, surface and triangle structure.
 
 For a quick tour, start at The Broken Pier, then open First Dawn. A fresh page load accepts #chapter=9, #chapter=16 or #collection at the end of its URL.
 
@@ -57,6 +67,7 @@ Rotate the light. Your shadow becomes a bridge when it reaches a neighbouring la
 | Turn one step | Swipe left or right, or use the circle arrows | Left / right or A / D |
 | Aim at a lamp | Tap a neighbouring lamp | Turn until the bridge lights up |
 | Move | Tap the aligned lamp or press Cross | Space or Enter |
+| Switch between overhead and water level | Water view or Overhead | V |
 | Preview one turn | Hold Cross or Stretch, then release | Hold P |
 | Show or hide your trail | Tap the lamp count after landing | T |
 | Undo | Curved back arrow | Z |
@@ -114,6 +125,8 @@ For browser tests install Python Playwright and its Chromium browser. Optionally
 | python campaign.py | Finish 16 chapters through the hint controls and verify all route traces. |
 | python lessons.py | Check illustrated chapters and navigation with touch and keyboard across five sizes. |
 | python waterline.py | Check the replay camera, turn timing, resizing, pause and save isolation. |
+| python tugs.py | Drag, cancel, untie and restore a knot. Complete all four patterns through the controls. |
+| python lens.py | Check orbit, resize, return and gold from water level. |
 | python prove10.py | Verify the 3D collection with software rendering and test all menu buttons at four sizes. |
 | python ink.py | Run the entire campaign and verify every illustrated page with WebGL disabled. |
 | python routes.py | Check the route comparison, keyboard dismissal and four responsive layouts. |
@@ -132,7 +145,7 @@ The [trailer build](reel/README.md) renders each crossing using the same geometr
 
 ## Artwork and credits
 
-The two title paintings, the four painted skylines and the sixteen story illustrations in artwork/ were generated with OpenAI ImageGen for Parchhai. The painted backgrounds sit behind live 3D geometry. The woven bridge, domed gate, courtyards, water glints, drifting petals, lights and sound effects are built in code. The separate making-of film documents an earlier stage of development. Use the gameplay film for the illustrated edition. The playable Keeper, ordinary lamps and gate lock use three pre-existing models from the connected Meshy account. The Keeper’s mesh also creates the projected shadow. The game animates the Keeper’s steps, turns the lock to follow the sun and lifts it when the gate opens. Directional symbols retain their distinct geometric shapes.
+The sisters’ cover, four landscape lake paintings, four portrait compositions, skyline strips and sixteen story illustrations in artwork/ were generated with OpenAI ImageGen for Parchhai. The live camera and story scenes use the skyline strips. The overhead puzzles use a separate shore for each act, with moving reflections and weather. The painted backgrounds sit behind live 3D geometry. The woven bridge, domed gate, courtyards, water glints, drifting petals, lights and sound effects are built in code. The separate making-of film documents an earlier stage of development. Use the gameplay film for the illustrated edition. The playable Keeper, ordinary lamps and gate lock use three pre-existing models from the connected Meshy account. The Keeper’s mesh also creates the projected shadow. The game animates the Keeper’s steps, turns the lock to follow the sun and lifts it when the gate opens. Directional symbols retain their distinct geometric shapes.
 
 See models/README.md for model credits and models/sources.json for task IDs, the source descriptions and export settings. The Collection page lets a player inspect the assets inside the running game. The game has no external runtime dependencies. It uses Three.js, Cormorant Garamond and Jost. Their license texts are embedded in the HTML. No credentials or billing configuration are needed.
 

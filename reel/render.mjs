@@ -10,7 +10,7 @@ const canvas = document.createElement('canvas')
 canvas.width = innerWidth
 canvas.height = innerHeight
 const ctx = canvas.getContext('2d', { alpha: false })
-const layers = ['sky', 'world', 'air'].map((id) => document.getElementById(id))
+const layers = ['sky', 'tide', 'world', 'air'].map((id) => document.getElementById(id))
 let cells, path, route
 async function init(n) {
   await Promise.all([loaded, ready])

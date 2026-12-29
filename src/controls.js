@@ -1,3 +1,5 @@
+import { grab } from './drag.js'
+import { gateOpen } from './knots.mjs'
 import { el, focusMode } from './ui.js'
 import { forecast } from './preview.js'
 import { actor, distance, next, vectors, remaining } from './levels.mjs'
@@ -5,6 +7,7 @@ import { pick } from './stage.js'
 import { tip } from './hud.js'
 
 export function bindControls({
+  lens,
   getRun,
   state,
   locked,
@@ -25,7 +28,7 @@ export function bindControls({
     blockClick = false
   const crossButton = el('cross')
   function preview(input) {
-    if (locked() || !target()) return
+    if (locked() || !target() || lens.view) return
     const { cells, route } = getRun()
     peek = {
       input,
@@ -57,6 +60,7 @@ export function bindControls({
   crossButton.onpointerdown = (e) => {
     if (!e.isPrimary || e.button !== 0 || locked() || !target()) return
     blockClick = false
+    if (lens.view) return
     crossButton.setPointerCapture(e.pointerId)
     const run = getRun(),
       expected = target(),
@@ -117,26 +121,44 @@ export function bindControls({
   let down
   window.addEventListener('pointerdown', () => (focusMode.keyboard = false))
   el('world').onpointerdown = (e) => {
-    if (!locked() && e.isPrimary && e.button === 0) {
+    if (!lens.view && !locked() && e.isPrimary && e.button === 0) {
       cancelPreview()
-      down = { x: e.clientX, y: e.clientY, id: e.pointerId }
+      down = {
+        x: e.clientX,
+        y: e.clientY,
+        id: e.pointerId,
+        handle: grab(getRun(), e.clientX, e.clientY),
+      }
       e.target.setPointerCapture(e.pointerId)
     }
   }
+  el('world').onpointermove = (e) => {
+    if (!down?.handle || down.id !== e.pointerId || locked()) return
+    if (Math.hypot(e.clientX - down.x, e.clientY - down.y) > 14) down.dragging = true
+    if (down.dragging) down.handle.preview(e.clientX, e.clientY)
+  }
   function cancelAim(e) {
-    if (e.pointerId == null || e.pointerId === down?.id) down = null
+    if (e?.pointerId != null && e.pointerId !== down?.id) return
+    down = null
+    el('reach').replaceChildren()
   }
   el('world').onpointercancel = el('world').onlostpointercapture = cancelAim
   window.addEventListener('blur', cancelAim)
   window.addEventListener('resize', cancelAim)
   el('world').onpointerup = (e) => {
     if (!down || down.id !== e.pointerId) return
-    const { x, y } = down
-    down = null
+    const { x, y, handle, dragging } = down
+    cancelAim()
     if (locked()) return
     const { cells, route, dir } = getRun()
     const dx = e.clientX - x,
       dy = e.clientY - y
+    if (handle && (dragging || Math.hypot(dx, dy) > 18)) {
+      const direction = handle.drop(e.clientX, e.clientY)
+      if (direction == null) return
+      aim(direction)
+      return cross()
+    }
     if (Math.abs(dx) > 31 && Math.abs(dx) > Math.abs(dy) * 1.2)
       return aim(dir + Math.sign(dx))
     // A vertical scroll or a cancelled drag must never spend a move.
@@ -146,13 +168,15 @@ export function bindControls({
     const p = actor(cells, route),
       len = distance(p, c),
       d = vectors.findIndex(([dx, dz]) => c.x - p.x === dx * len && c.z - p.z === dz * len)
-    if (c === p) return tip('Aim at a lamp or the open gate.')
+    if (c === p) return tip('Drag from the Keeper to a nearby lamp.')
     if (route.includes(c) && c.kind !== 'G' && c !== route.at(-1))
       return tip('That stone has already sunk.')
     if (cells.players === 2 && c === route.at(-1) && c.kind !== 'G')
       return tip('The other Keeper is standing there.')
     if (c.kind === 'G' && route.length < cells.length - 1)
       return tip('Light every lamp to open the gate.')
+    if (c.kind === 'G' && !gateOpen(cells, route))
+      return tip('Cross each ring with both threads first.')
     if (d < 0 || len > 2) return tip('Aim along a straight line or diagonal.')
     if (p.kind === '+' && d % 2) return tip('Leave the gold + straight, never diagonally.')
     if (p.kind === 'x' && !(d % 2)) return tip('Leave the blue × diagonally.')
@@ -174,6 +198,7 @@ export function bindControls({
       )
   }
   window.addEventListener('keydown', (e) => {
+    if (down) cancelAim()
     if (!el('vignette').hidden) {
       if (
         e.key === 'Escape' ||
@@ -219,6 +244,11 @@ export function bindControls({
     if (peek) {
       if (k === 'escape') endPreview()
       e.preventDefault()
+      return
+    }
+    if (!modal && active && (k === 'v' || (lens.view && k === 'escape'))) {
+      e.preventDefault()
+      if (!e.repeat) lens.toggle()
       return
     }
     if (k === 't' && !e.repeat && !modal && active && !locked()) {
@@ -291,7 +321,8 @@ export function bindControls({
     },
     cancel() {
       cancelPreview()
-      down = null
+      cancelAim()
+      lens.release()
     },
   }
 }

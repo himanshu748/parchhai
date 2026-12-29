@@ -66,7 +66,17 @@ export function souvenir(stage, chapter, route, players, flawless, day) {
     c.fillText(s, x, y, 1040)
   }
   center('P A R C H H A I    /    ' + chapter, 490, '30px J', gold)
-  center(day?.boat ? 'Paper Boats' : day ? 'Daily Lake' : levels[stage][0], 633, '114px CG')
+  center(
+    day?.tug != null
+      ? day.name
+      : day?.boat
+        ? 'Paper Boats'
+        : day
+          ? 'Daily Lake'
+          : levels[stage][0],
+    633,
+    '114px CG',
+  )
   // Draw the traversed route, including both paths if the Keepers took turns.
   const width = Math.max(...route.map((q) => q.x)),
     height = Math.max(...route.map((q) => q.z))

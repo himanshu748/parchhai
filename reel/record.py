@@ -78,7 +78,7 @@ with sync_playwright() as api:
         p.goto((HERE.parent / "docs" / "index.html").as_uri())
         p.wait_for_selector("html[data-paint=ready]", state="attached")
         p.add_style_tag(
-            content="#start, .sublinks, #boats, nav, #watch3d {display:none!important} #logo{top:46%} #logo .kicker{font-size:21px}"
+            content="#start, .sublinks, #boats, #prologue, #silk, nav, #watch3d {display:none!important} #logo{animation:none!important;} #logo .kicker{font-size:21px}"
         )
         p.evaluate("document.fonts.ready")
         (HERE / "work").mkdir(exist_ok=True)

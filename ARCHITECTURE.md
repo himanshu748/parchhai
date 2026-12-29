@@ -64,8 +64,15 @@ src/boats.mjs counts every winning path. The Routes dialog asks src/paths.mjs fo
 
 ## Two cameras and one board
 
-The orthographic camera in src/stage.js owns gameplay, hit testing and the coordinates for the thread and forecast. The perspective camera in src/waterline.js is created on the first moving replay. It tracks the same character that performs the crossing and hides intervening towers for that frame. A mirrored camera draws the geometry above the water into a 640 × 360 texture. A shader offsets each sample using the wave phase at its world position. Rendering restores the previous target, clipping planes and water visibility even if a pass throws. Reduced motion and software rendering keep the fixed view.
+The orthographic camera in src/stage.js owns overhead hit testing and coordinates for the thread and forecast. src/reflections.js projects broken bands of light below each standing court. The perspective camera in src/waterline.js is created on the first moving replay or live water-level crossing. In this view src/lens.js uses pointer drags for orbit and hides overlays tied to the overhead camera. A landing restores the overhead board. It tracks the same character that performs the crossing and hides intervening towers for that frame. A mirrored camera draws the geometry above the water into a 640 × 360 texture. A shader offsets each sample using the wave phase at its world position. Rendering restores the previous target, clipping planes and water visibility even if a pass throws. Reduced motion and software rendering keep replays overhead. The live water-level option requires WebGL.
 
 src/courts.mjs maps a cell to its masonry. Both renderers use the same mapping. src/terraces.js merges the individual carvings into a static mesh for each variant, and the existing batcher reuses each geometry. Only the rule engine determines which moves are legal.
 
 src/lessons.mjs picks the first lesson based on chapter, current sign and board features. It filters unrelated rules out of custom and daily puzzles. src/primer.js owns the drawings and the page controls. The guide only reads the active run.
+
+
+## Two Tugs
+
+src/tugs.mjs defines four patterns and their letters. A ring key indexes the upper left corner of a two-by-two block on the four-column board. src/knots.mjs derives the state from the route on demand. Each short diagonal through the ring sets the corresponding sister’s bit. Occupancy prevents either sister from reusing the same diagonal. The gate cannot accept either sister until both bits are set at every ring and every lamp has been collected. Movement, hint search, forecast and both renderers use this rule. Removing a landing automatically removes its contribution. src/eyelets.js locates rings from two projected corners. The storage key `parchhai.tugs` contains only the best medal on each pattern.
+
+src/drag.js enumerates legal directions from the active Keeper without consulting the solver. A projected halo is a legal destination, not a promise of a solution. Only releasing on such a destination can call the existing aim and crossing functions. Pointer cancellation, a lost capture, a resize or a keyboard command discards the gesture.

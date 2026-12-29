@@ -2,7 +2,7 @@ import { el, focusMode, reduced } from './ui.js'
 import { fit, render, resetWater } from './stage.js'
 import { lamps, vectors, distance } from './levels.mjs'
 import { breeze } from './city.js'
-export function createReplay({ splash, fx }) {
+export function createReplay({ splash, fx }, restoreSky) {
   let theatre = null
   // Read the winning trail. Replays have their own clock and never call move,
   // saveRun or win. A slow frame or a suspended tab cannot skip a crossing.
@@ -13,6 +13,7 @@ export function createReplay({ splash, fx }) {
     theatre = null
     el('cinema').hidden = true
     el('play').hidden = el('dialog').hidden = false
+    restoreSky()
     fit()
     render(0, 0, route, dir, null, null, true)
     if (focusMode.keyboard) el('replay').focus({ preventScroll: true })

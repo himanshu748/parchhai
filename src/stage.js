@@ -1,3 +1,5 @@
+import { gateOpen } from './knots.mjs'
+import { reflections } from './reflections.js'
 import { waterline } from './waterline.js'
 import { lotus, steps, lattice } from './terraces.js'
 import { carving } from './courts.mjs'
@@ -229,12 +231,13 @@ function install(c) {
   c.lamp.add(c.relic)
   c.flare.position.set(0, 0.43, 0.21)
 }
-let paperStage
+let paperStage, glimmers
 export function supportsFilm() {
   return !paperStage
 }
 export function setupBoard(list, d) {
   if (!renderer && !paperStage) {
+    glimmers = reflections(document.getElementById('tide'))
     const canvas = document.getElementById('world')
     if (canvas.getContext('webgl2', { alpha: true, antialias: true })) init()
     else {
@@ -242,6 +245,7 @@ export function setupBoard(list, d) {
       document.documentElement.dataset.stage = 'ink'
     }
   }
+  cells = list
   if (paperStage) return paperStage.setup(list)
   batches.clear()
   for (let c of tiles) scene.remove(c.tower)
@@ -267,7 +271,6 @@ export function setupBoard(list, d) {
   light.intensity = cool ? 1.2 : 1.82
   for (const [i, m] of wake.children.entries())
     m.material.color.set(cool ? (i ? 0x51b9fc : 0x9ccffe) : i ? 0xfd995e : 0xffedb4)
-  cells = list
   // Only this view owns scene nodes. The logical board is reusable and
   // can be frozen, serialized, or passed to a second view without mutation.
   tiles = list.map((source) => ({
@@ -356,12 +359,12 @@ export function pick(x, y) {
   for (const c of tiles) {
     if (!c.tower.visible) continue
     point.copy(c.p)
-    point.y = c.kind === 'G' ? 0.67 : 0.18
+    point.y = c.kind === 'G' ? 0.93 : 0.18
     point.project(camera)
     let dx = ((point.x + 1) * innerWidth) / 2 - x,
       dy = ((1 - point.y) * innerHeight) / 2 - y
     let r = (innerHeight / camera.top) * 0.5
-    let q = Math.hypot(dx, dy * (c.kind === 'G' ? 0.75 : 1.15))
+    let q = Math.hypot(dx, dy * (c.kind === 'G' ? 0.65 : 1.15))
     if (q < dist && q < Math.max(23, 1.31 * r)) {
       best = c
       dist = q
@@ -371,6 +374,7 @@ export function pick(x, y) {
 }
 let trackingShot
 export function render(t, dt, route, d, target, walk, reduced, tracking = false) {
+  glimmers(cells, route, project, t, reduced, tracking)
   if (paperStage) return paperStage.draw(t, dt, route, d, target, walk)
   const p = tiles[actor(cells, route).id],
     f = walk?.phase || 0
@@ -500,7 +504,7 @@ export function render(t, dt, route, d, target, walk, reduced, tracking = false)
     ring.position.y = 0.065
     ring.scale.setScalar(1 + 0.042 * Math.sin(t * 4))
   }
-  door.visible = route.length >= cells.length - 1
+  door.visible = gateOpen(cells, route)
   if (currentGate) {
     const open = door.visible
     const lock = currentGate.prism
@@ -535,7 +539,18 @@ export function render(t, dt, route, d, target, walk, reduced, tracking = false)
   }
   if (tracking) {
     trackingShot ??= waterline(scene)
-    trackingShot(renderer, batches, t, player, tiles, p, target, waiting, twin)
+    trackingShot(
+      renderer,
+      batches,
+      t,
+      player,
+      tiles,
+      p,
+      target,
+      waiting,
+      twin,
+      typeof tracking === 'object' ? tracking : null,
+    )
   } else batches.draw(renderer, camera)
 }
 
@@ -554,6 +569,7 @@ export function project(cell) {
 
 let veranda
 export function storyShot(end, t) {
+  if (glimmers) glimmers(null, null, null, 0, true, true)
   if (!veranda) veranda = createGhat(renderer, keeper, red, moon)
   veranda(end, t)
 }

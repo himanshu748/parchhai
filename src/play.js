@@ -1,3 +1,6 @@
+import { createLens } from './lens.js'
+import { patterns, weave } from './tugs.mjs'
+import { woven } from './knots.mjs'
 import { primer } from './primer.js'
 import { vignette } from './vignette.js'
 import { el, names, reduced, focusMode } from './ui.js'
@@ -28,7 +31,7 @@ const { cleared } = library
 const sound = createSound()
 const { fx, splash } = sound
 const film = vignette(sound)
-const replay = createReplay(sound)
+const replay = createReplay(sound, () => paint(false, stage))
 if (location.protocol === 'https:' || location.protocol === 'http:') {
   const watch = el('watch3d'),
     video = el('previewClip'),
@@ -46,6 +49,19 @@ if (location.protocol === 'https:' || location.protocol === 'http:') {
   }
 }
 const thread = createThread()
+const lens = createLens((rotate) => {
+  dirty = true
+  if (rotate) return
+  controls.cancel()
+  paint(false, stage, !!lens.view)
+  update()
+}, locked)
+function overhead() {
+  if (!lens.view) return
+  lens.reset()
+  paint(false, stage)
+  dirty = true
+}
 const { chapters, story } = createBook({
   library,
   dialog,
@@ -78,6 +94,7 @@ function refreshLake() {
   el('daily').title = date + ' · A new lake at midnight UTC'
 }
 function title() {
+  lens.reset()
   film.skip(false)
   sound.cue('title')
   const progress = library.next,
@@ -127,7 +144,7 @@ function close() {
     el('illustration').hidden =
       true
   el('dialog').classList.remove('letter')
-  el('dialog').classList.remove('atlas', 'paused', 'reading', 'bookshelf')
+  el('dialog').classList.remove('atlas', 'paused', 'reading', 'bookshelf', 'loom')
   for (let id of ['play', 'home']) el(id).inert = false
   el('sound').inert = false
   modal = false
@@ -135,7 +152,7 @@ function close() {
   dirty = true
 }
 function dialog(top, name, text, btn, fn, secondary, other) {
-  el('dialog').classList.remove('atlas', 'paused', 'reading', 'bookshelf')
+  el('dialog').classList.remove('atlas', 'paused', 'reading', 'bookshelf', 'loom')
   el('invitation').hidden =
     el('trace').hidden =
     el('postcard').hidden =
@@ -159,20 +176,36 @@ function dialog(top, name, text, btn, fn, secondary, other) {
 function pause() {
   if (locked()) return
   controls.cancel()
+  if (lens.view) {
+    overhead()
+    update()
+  }
   dialog(
     extra?.code ?? extra?.date ?? 'Chapter ' + names[stage],
     el('name').textContent,
     '',
     'Resume',
     close,
-    extra?.boat ? 'Restart boat' : extra ? 'Restart daily' : 'Restart chapter',
+    extra?.tug != null
+      ? 'Restart pattern'
+      : extra?.boat
+        ? 'Restart boat'
+        : extra
+          ? 'Restart daily'
+          : 'Restart chapter',
     () => change(() => enter(stage, null, extra)),
   )
   el('dialog').classList.add('paused')
   primer(run, extra ? null : stage)
   let map = document.createElement('button')
-  map.textContent = extra?.boat ? 'Edit this boat' : 'Choose chapter'
-  map.onclick = extra?.boat ? editBoat : () => chapters(Math.floor(stage / 4))
+  map.textContent =
+    extra?.tug != null
+      ? 'Choose a pattern'
+      : extra?.boat
+        ? 'Edit this boat'
+        : 'Choose chapter'
+  map.onclick =
+    extra?.tug != null ? loom : extra?.boat ? editBoat : () => chapters(Math.floor(stage / 4))
   el('choices').append(map)
   if (focusMode.keyboard) el('next').focus({ preventScroll: true })
 }
@@ -187,7 +220,13 @@ function enter(i, saved = library.resume(i), day = null) {
   run =
     restored ||
     new Run(
-      day?.boat ? slip(day.boat) : day ? lake(Date.parse(day.date)).cells : board(i),
+      day?.tug != null
+        ? weave(day.tug)
+        : day?.boat
+          ? slip(day.boat)
+          : day
+            ? lake(Date.parse(day.date)).cells
+            : board(i),
       i === 0 ? 0 : 6,
     )
   const { cells, dir } = run
@@ -207,6 +246,7 @@ function enter(i, saved = library.resume(i), day = null) {
     )
     return
   }
+  lens.reset()
   el('home').hidden = true
   el('world').hidden = el('play').hidden = false
   active = true
@@ -215,12 +255,22 @@ function enter(i, saved = library.resume(i), day = null) {
     if (restored) library.save(i, run)
     else library.forget(i)
   }
-  el('num').textContent = day?.boat
-    ? 'Boat  ·  ' + day.code
-    : day
-      ? day.date + ' · UTC'
-      : 'Chapter  ' + names[i] + '  /  XVI'
-  el('name').textContent = day?.boat ? 'Paper Boats' : day ? 'Daily Lake' : levels[i][0]
+  el('num').textContent =
+    day?.tug != null
+      ? day.code
+      : day?.boat
+        ? 'Boat  ·  ' + day.code
+        : day
+          ? day.date + ' · UTC'
+          : 'Chapter  ' + names[i] + '  /  XVI'
+  el('name').textContent =
+    day?.tug != null
+      ? patterns[day.tug].name
+      : day?.boat
+        ? 'Paper Boats'
+        : day
+          ? 'Daily Lake'
+          : levels[i][0]
   for (const id of ['air', 'sky']) el(id).classList.remove('daybreak')
   paint(false, i)
   update()
@@ -229,7 +279,19 @@ function enter(i, saved = library.resume(i), day = null) {
 function win() {
   const flawless = run.gold
   fx(610, 1.7)
-  if (extra?.boat) {
+  if (extra?.tug != null) {
+    const n = extra.tug,
+      last = n === patterns.length - 1
+    dialog(
+      (flawless ? '◆ Gold  ·  ' : '') + extra.code,
+      patterns[n].name,
+      extra.line,
+      last ? 'Return to title' : 'Next pattern',
+      last ? () => change(title) : () => startPattern(n + 1),
+      flawless ? 'Play again' : 'Try for gold',
+      () => startPattern(n),
+    )
+  } else if (extra?.boat) {
     dialog(
       (flawless ? '◆ Gold  ·  ' : '') + extra.code,
       'Paper Boats',
@@ -301,6 +363,16 @@ function update(message) {
   dirty = true
   refreshHud(run, { stage, extra, walk, finished, message })
   thread.sync(run, !!finished)
+  el('waterView').disabled = !!walk || !!finished
+  if (lens.view) {
+    el('guide').textContent = 'Drag to look around  ·  V for overhead'
+    if (run.rewind) return
+    el('tip').textContent = walk
+      ? 'Follow the shadow.'
+      : run.target
+        ? 'Cross here to walk at water level.'
+        : 'Turn the sun until a bridge appears.'
+  }
 }
 function saveRun() {
   if (!extra) library.save(stage, run)
@@ -334,7 +406,7 @@ function cross() {
     end: move.end,
     start: performance.now(),
     phase: 0,
-    duration: move.long ? 1020 : 735,
+    duration: lens.view ? (move.long ? 1880 : 1430) : move.long ? 1020 : 735,
   }
   update()
   sound.cue('step', Math.sign(vectors[run.dir][0]))
@@ -343,6 +415,7 @@ function cross() {
 function undo(n = 1) {
   if (locked() || !run.undo(n)) return
   controls.cancel()
+  overhead()
   saveRun()
   update()
   fx(214, 0.31)
@@ -350,12 +423,47 @@ function undo(n = 1) {
 function help() {
   if (locked()) return
   controls.cancel()
+  overhead()
   const path = run.hint()
   saveRun()
   update()
   explainHint(run, path)
   if (path) fx(614, 0.136)
 }
+function startPattern(n) {
+  const { theme, line, name } = patterns[n]
+  change(() => enter(theme, null, { tug: n, code: 'Two Tugs · ' + names[n], line, name }))
+}
+function loom() {
+  dialog(
+    'Before the flood',
+    'Two Tugs',
+    'Take turns. Cross each gold ring on both diagonals, once with each sister. Use short steps. Light all the lamps, then meet at the gate.',
+    '',
+    null,
+    active ? 'Resume' : 'Back',
+    close,
+  )
+  el('dialog').classList.add('loom')
+  const box = el('choices')
+  for (const [i, pattern] of patterns.entries()) {
+    const button = document.createElement('button')
+    button.onclick = () => startPattern(i)
+    const medal = library.ribbons[i]
+    const label = document.createElement('small')
+    label.textContent =
+      names[i] +
+      '  ·  ' +
+      pattern.knots.length +
+      (pattern.knots.length === 1 ? ' ring' : ' rings') +
+      (medal === 2 ? ' ◆' : medal ? ' ✓' : '')
+    button.append(label, pattern.name)
+    if (medal) button.title = medal === 2 ? 'Gold' : 'Complete'
+    box.append(button)
+  }
+  if (focusMode.keyboard) box.firstElementChild.focus({ preventScroll: true })
+}
+el('silk').onclick = loom
 function editBoat() {
   const draft = extra.boat
   change(() => {
@@ -376,10 +484,13 @@ el('start').onclick = () =>
   change(() => {
     const opening = !library.latest && library.next % levels.length === 0
     enter(library.latest?.i ?? library.next % levels.length, library.latest)
-    if (active && opening && !reduced && supportsFilm())
+    if (active && opening && !reduced && supportsFilm()) {
+      paint(false, 0, true)
       film.start(false, () => {
+        paint(false, 0)
         dirty = true
       })
+    }
   })
 el('daily').onclick = () => {
   const day = lake()
@@ -407,10 +518,15 @@ el('left').onclick = () => aim(run.dir - 1)
 el('right').onclick = () => aim(run.dir + 1)
 
 const toggleThread = () => {
-  if (!locked()) thread.toggle(run)
+  if (!locked()) {
+    overhead()
+    update()
+    thread.toggle(run)
+  }
 }
 el('status').onclick = toggleThread
 const controls = bindControls({
+  lens,
   getRun: () => run,
   state: () => ({ active, modal, busy: busy || (graphicsLost && active) }),
   locked,
@@ -427,6 +543,7 @@ const controls = bindControls({
 el('replay').onclick = () => {
   if (!busy && run?.won) {
     thread.clear()
+    if (!reduced) paint(false, stage, true)
     replay.play(
       run,
       extra ? (extra.code ?? extra.date) : names[stage] + '  /  ' + levels[stage][0],
@@ -507,12 +624,21 @@ function frame(now) {
     let f = Math.max(0, Math.min(1, (now - walk.start) / (reduced ? 65 : walk.duration)))
     walk.phase = f * f * (3 - 2 * f)
     if (f >= 1) {
+      const knots = cells.knots && woven(cells, route)
       if (!run.land(walk.move)) throw new Error('Stale crossing')
+      if (cells.knots && woven(cells, route) > knots) {
+        fx(871, 0.64)
+        const landed = run
+        setTimeout(() => {
+          if (landed === run && active && !modal) fx(1166, 0.6)
+        }, 152)
+      }
       if (run.won) library.finish(stage, run, extra)
       else saveRun()
       sound.cue('lake', cells.players === 2 ? (route.length % 2 ? 1 : -1) : 0)
       splash(-vectors[dir][0], walk.move.long)
       walk = null
+      overhead()
       if (run.won) {
         const sunrise = !extra && stage === levels.length - 1
         finished = now + (sunrise && !reduced ? 2100 : 380)
@@ -527,23 +653,27 @@ function frame(now) {
       }
     }
   }
-  render(t, dt, route, dir, run.target, walk, reduced)
+  render(t, dt, route, dir, run.target, walk, reduced, lens.view || false)
   if (finished && now > finished) {
     if (!extra && stage === levels.length - 1 && !reduced && supportsFilm()) {
       thread.clear()
       el('sky').classList.remove('daybreak')
-      paint(false, 0)
+      paint(false, 0, true)
       film.start(true, win)
     } else win()
   }
 }
 window.addEventListener('resize', () => {
   dirty = true
-  paint(!active, film.active ? 0 : stage)
+  paint(
+    !active,
+    film.active ? 0 : stage,
+    film.active || !!lens.view || (replay.active && !reduced),
+  )
   if (active && !graphicsLost) {
     const { route, dir } = run
     fit()
-    thread.resize(run)
+    if (!replay.active) thread.resize(run)
     if (replay.active) {
       replay.resetTime()
       replay.frame(performance.now())
@@ -555,6 +685,8 @@ window.addEventListener('resize', () => {
 window.addEventListener('artready', () => (dirty = true))
 title()
 const link = /^#chapter=(1[0-6]|[1-9])$/.exec(location.hash)
+const tug = /^#tugs=([1-4])$/.exec(location.hash)
+if (tug) startPattern(Number(tug[1]) - 1)
 const hasBoat = location.hash.startsWith('#boat=')
 if (hasBoat) {
   const draft = unseal(location.hash.slice(6))
@@ -565,7 +697,7 @@ if (link) enter(Number(link[1]) - 1)
 if (location.hash === '#daily') el('daily').click()
 if (location.hash === '#collection') el('galleryBtn').click()
 // Consume a launch link once so a refresh can offer the current save.
-if (hasBoat || link || location.hash === '#collection' || location.hash === '#daily') {
+if (tug || hasBoat || link || location.hash === '#collection' || location.hash === '#daily') {
   try {
     history.replaceState(null, '', location.href.split('#')[0])
   } catch {}

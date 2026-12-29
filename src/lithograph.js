@@ -1,3 +1,4 @@
+import { gateOpen } from './knots.mjs'
 import { carving } from './courts.mjs'
 import { miniature } from './miniature.js'
 import { pieces } from './assets.js'
@@ -33,7 +34,7 @@ export function lithograph(canvas) {
       limit = 0.47 * unit
     for (const p of live) {
       const [a, b] = point(p),
-        d = Math.hypot(x - a, y - b)
+        d = Math.hypot(x - a, p.kind === 'G' ? (y - b + unit * 0.16) * 0.77 : y - b)
       if (d < limit) {
         limit = d
         best = p
@@ -82,7 +83,7 @@ export function lithograph(canvas) {
     c.drawImage(cache.get(key), -size * 0.5, base - size * 0.9, size, size)
     return true
   }
-  function tile(p, selected, t, d) {
+  function tile(p, selected, t, d, occupied, open) {
     const [x, y] = point(p)
     at(x, y, () => {
       oval(0, 0.14, 0.405, 0.25, '#13112b66')
@@ -127,7 +128,14 @@ export function lithograph(canvas) {
       for (const a of [-1, 1])
         for (const b of [-1, 1]) oval(0.184 * a, 0.112 * b, 0.014, 0.01, gold)
       if (p.kind === 'G') {
-        drawModel('prism', 0.24, false, (d * Math.PI) / 4, -0.015)
+        if (open) oval(0, -0.11, 0.147, 0.15, '#ffdd7377')
+        drawModel(
+          'prism',
+          open ? 0.12 : 0.24,
+          false,
+          (d * Math.PI) / 4,
+          open ? -0.19 : -0.015,
+        )
         for (const s of [-1, 1]) {
           stroke(0.175 * s, 0.04, 0.175 * s, -0.267, '#db794b', 0.061)
           stroke(0.175 * s, 0.04, 0.175 * s, -0.267, gold, 0.017)
@@ -136,7 +144,8 @@ export function lithograph(canvas) {
         stroke(-0.24, -0.26, 0.24, -0.26, gold, 0.037)
         stroke(0, -0.54, 0, -0.63, gold, 0.019)
         oval(0, -0.637, 0.026, 0.026, gold)
-      } else if (p.kind === 'o') {
+      } else if (occupied) return
+      else if (p.kind === 'o') {
         c.translate(0, 0.018 * Math.sin(t * 2 + p.id))
         const g = c.createRadialGradient(0, -0.135, 0.02, 0, -0.135, 0.35)
         g.addColorStop(0, '#fffbbcee')
@@ -189,7 +198,8 @@ export function lithograph(canvas) {
     live = cells.filter(
       (p) => !route.includes(p) || p === current || p === waiting || p.kind === 'G',
     )
-    for (const p of live) tile(p, p === target, t, d)
+    for (const p of live)
+      tile(p, p === target, t, d, route.includes(p), gateOpen(cells, route))
     if (complete(cells, route)) return
     const [x, y] = point(current),
       to = walk?.end || target

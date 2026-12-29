@@ -1,7 +1,7 @@
 import * as T from 'three'
 
 // A second, lower-resolution view reflects the actual moving geometry.
-// Draw it only for a replay. Gameplay keeps a single pass and stable picking.
+// Draw it for a replay or a water-level crossing. Overhead picking stays stable.
 export function waterline(scene) {
   const shot = new T.PerspectiveCamera(36, 1, 0.12, 88)
   const mirror = new T.PerspectiveCamera()
@@ -54,25 +54,32 @@ export function waterline(scene) {
   surface.visible = false
   scene.add(surface)
   const clipPlane = [new T.Plane(new T.Vector3(0, 1, 0), -level)]
-  return (renderer, batches, t, player, tiles, current, target, waiting, twin) => {
+  return (renderer, batches, t, player, tiles, current, target, waiting, twin, orbit) => {
     const aspect = innerWidth / innerHeight
     shot.aspect = aspect
-    const yaw = 0.49 * Math.sin(0.52 * t - 0.68)
-    const pitch = 0.19 + 0.091 * Math.sin(0.83 * t - 0.32)
+    const yaw = orbit?.yaw ?? 0.49 * Math.sin(0.52 * t - 0.68)
+    const pitch = orbit?.pitch ?? 0.19 + 0.091 * Math.sin(0.83 * t - 0.32)
     eye.set(Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch), Math.cos(yaw) * Math.cos(pitch))
     center.copy(player.position)
     center.y = 0.69
-    const dist = Math.max(5.9 + 0.63 * Math.cos(t * 0.86), 4.93 / aspect)
+    const dist = Math.max(
+      orbit ? 6.45 : 5.9 + 0.63 * Math.cos(t * 0.86),
+      (orbit ? 3.6 : 4.93) / aspect,
+    )
     shot.position.copy(center).addScaledVector(eye, dist)
     shot.lookAt(center)
     shot.updateProjectionMatrix()
     shot.updateMatrixWorld()
     for (const c of tiles) {
-      if (c === current || c === target) continue
+      if (c === current || (!orbit && c === target)) continue
       const dx = c.p.x - center.x,
         dz = c.p.z - center.z
       const front = dx * eye.x + dz * eye.z
-      if (front > 1.2 && Math.abs(dx * eye.z - dz * eye.x) < 1.4) {
+      if (
+        front > 1.2 &&
+        Math.abs(dx * eye.z - dz * eye.x) < (orbit ? 1.07 : 1.4) &&
+        !(c === target && c.kind !== 'G')
+      ) {
         c.tower.visible = c.shade.visible = false
         if (c === waiting) twin.visible = false
       }

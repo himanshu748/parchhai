@@ -1,3 +1,4 @@
+import { patterns } from './tugs.mjs'
 import { levels } from './levels.mjs'
 import { Run } from './run.mjs'
 
@@ -23,6 +24,10 @@ export function createProgress(storage) {
       durable = false
     }
   }
+  const savedPatterns = read('tugs')
+  const ribbons = patterns.map((_, n) =>
+    [1, 2].includes(savedPatterns?.[n]) ? savedPatterns[n] : 0,
+  )
   const legacy = read('v1')
   const medals = read('v2')
   const cleared = new Set(
@@ -65,6 +70,7 @@ export function createProgress(storage) {
   }
   return {
     cleared,
+    ribbons,
     gold,
     forget,
     get daily() {
@@ -90,6 +96,13 @@ export function createProgress(storage) {
     },
     finish(i, run, extra) {
       if (!run.won || extra?.boat) return
+      if (extra?.tug != null) {
+        const n = extra.tug
+        if (!Number.isInteger(n) || !patterns[n]) return
+        ribbons[n] = Math.max(ribbons[n], run.gold ? 2 : 1)
+        write('tugs', ribbons)
+        return
+      }
       if (extra) {
         const date = extra.date
         if (!isoDay(date) || daily?.date > date) return

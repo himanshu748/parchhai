@@ -1,3 +1,4 @@
+import { stitches } from './knots.mjs'
 import { el } from './ui.js'
 import { actor, distance, lamps, remaining, next, vectors } from './levels.mjs'
 export function tip(message) {
@@ -30,9 +31,17 @@ export function refreshHud(run, { stage, extra, walk, finished, message }) {
       : goal && !walk
         ? 'Hold ' + (long ? 'Stretch' : 'Cross') + ' to see the next turn'
         : 'Tap a stone to aim  ·  Tap again to cross'
+  if (!walk && !goal && (!past.length || cells.knots))
+    el('guide').textContent = 'Drag from the Keeper   ·   Or tap to aim'
   const info = []
   if (pair) info.push(blue ? 'Moon’s turn' : 'Sun’s turn')
-  if (cells.limit) info.push('Long shadows  ' + remaining(cells, route) + ' / ' + cells.limit)
+  const rings = cells.knots && stitches(cells, route)
+  const done = rings?.filter((n) => n === 3).length
+  if (rings) info.push(done + '/' + rings.length + (rings.length === 1 ? ' knot' : ' knots'))
+  if (cells.limit)
+    info.push(
+      (rings ? 'Long ' : 'Long shadows  ') + remaining(cells, route) + ' / ' + cells.limit,
+    )
   el('turn').textContent = info.join('   ·   ')
   el('turn').classList.toggle('moon', !!blue)
   el('reclaim').hidden = !rewind || !!walk
@@ -40,7 +49,11 @@ export function refreshHud(run, { stage, extra, walk, finished, message }) {
   if (walk) return tip(long ? 'The last light stretches over water.' : 'Follow the shadow.')
   if (!vectors.some((_, d) => next(cells, route, d))) {
     if (!rewind) showRewind(run)
-    return tip('No crossing remains.')
+    return tip(
+      rings && done < rings.length
+        ? 'An open ring remains. Rewind to try again.'
+        : 'No crossing remains.',
+    )
   }
   if (long) return tip('Stretch over one gap. Costs one long shadow.')
   if (pair && count === total)
@@ -57,6 +70,20 @@ export function refreshHud(run, { stage, extra, walk, finished, message }) {
     return tip('Now move Tara, the Keeper in blue.')
   if (q.kind === 'x') return tip('This stone only casts diagonal shadows.')
   if (q.kind === '+') return tip('This stone casts straight shadows only.')
+  if (rings) {
+    if (done === rings.length)
+      return tip(
+        rings.length === 1
+          ? 'Knot tied. Gather the remaining lamps.'
+          : 'Knots tied. Gather the remaining lamps.',
+      )
+    if (extra.tug === 0 && count < 2)
+      return tip(!count ? 'Move Sun one step right.' : 'Move Moon one step left.')
+    if (extra.tug === 0 && count === 2)
+      return tip('Move Sun diagonally through the gold ring.')
+    if (rings.includes(blue ? 1 : 2)) return tip('Cross the other diagonal to tie the knot.')
+    return tip('Both sisters must cross each ring diagonally.')
+  }
   if (stage === 0)
     return tip(
       goal

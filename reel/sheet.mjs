@@ -10,6 +10,10 @@ await build({
   minify: true,
   define: {
     MODEL_DATA: files('models', ['keeper', 'lantern', 'prism'], '.glb'),
-    PAINTINGS: files('artwork', ['horizons'], '.webp'),
+    PAINTINGS: files(
+      'artwork',
+      ['horizons', 'stepwell', 'garden', 'ferry', 'palace', 'shores', 'sisters'],
+      '.webp',
+    ),
   },
 })
