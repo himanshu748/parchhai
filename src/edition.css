@@ -131,6 +131,24 @@
 #play #cross:not(.long):enabled {
   background: linear-gradient(115deg, #ffe8a4, #ffba56);
 }
+#fresh {
+  font: 400 14px J;
+  color: #a5e8ff;
+  min-height: 34px;
+  border-bottom: 1px solid #a5e8ff66;
+  margin-left: 24px;
+}
+@media (max-height: 550px) {
+  #fresh {
+    min-height: 20px;
+  }
+}
+#play #cross.risk:enabled {
+  color: #3b0d1c;
+  background: linear-gradient(115deg, #ffcb9a, #ff8266);
+  outline: 1px solid #ffad89;
+  outline-offset: 3px;
+}
 #play #cross:disabled {
   background: #10202ce0;
 }
@@ -375,4 +393,54 @@ footer {
 }
 .closeup #play footer {
   bottom: max(2.6vh, env(safe-area-inset-bottom));
+}
+
+#dialog.loom #choices #swapTugs {
+  grid-column: 1/-1;
+  font: 500 clamp(10px, 1.05vw, 14px) J;
+  text-transform: uppercase;
+  letter-spacing: 0.135em;
+  color: #a3efff;
+  height: 46px;
+  min-height: 42px;
+  border: 0;
+  border-block: 1px solid #9bdbeb40;
+  background: transparent;
+}
+#dialog.loom #choices #swapTugs:is(:hover, :focus-visible) {
+  color: #ffda93;
+  background: #412638;
+}
+#dialog.loom {
+  place-items: safe center;
+}
+#dialog.loom #copy {
+  font-size: clamp(18px, 2.65vh, 26px);
+}
+@media (max-height: 580px) {
+  #dialog.loom article {
+    padding: 9px 0;
+  }
+  #dialog.loom #choices {
+    margin: 7px auto;
+    gap: 4px;
+  }
+  #dialog.loom #heading {
+    font-size: 31px;
+    margin: 7px 0;
+  }
+  #dialog.loom #choices button {
+    height: 50px;
+    min-height: 46px;
+    gap: 2px;
+  }
+  #dialog.loom #choices #swapTugs,
+  #dialog.loom #dismiss {
+    height: 32px;
+    min-height: 30px;
+    margin: 0 auto;
+  }
+  #dialog.loom #copy {
+    font-size: 16px;
+  }
 }

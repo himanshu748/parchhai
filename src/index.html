@@ -85,7 +85,7 @@
         </svg>
         <span>Night Post</span>
       </button>
-      <button id="silk" aria-label="Two Tugs · four new puzzles">
+      <button id="silk" aria-label="Two Tugs · eight puzzles in two stories">
         <svg viewBox="0 0 58 30" aria-hidden="true">
           <path d="M1 7 Q11 0 29 15 T57 22" stroke="#fc9366" stroke-width="2.8" />
           <path d="M1 22 Q11 30 29 15 T57 7" stroke="#a4e2df" stroke-width="2.8" />
@@ -108,14 +108,25 @@
       <div id="riverHead" role="status">
         <div id="postalCount"></div>
         <div id="riverNote"></div>
+        <div id="pace" hidden></div>
       </div>
-      <button id="riverPause">Pause</button>
+      <div id="helm">
+        <button id="riverPause">Pause</button>
+        <button id="riverRetry" title="Restart letter (R)" aria-label="Restart letter">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M4 4v7h7M4 11a8.5 8.5 0 1 1 1.35 6" />
+          </svg>
+        </button>
+      </div>
       <div id="riverBar">
         <div id="riverHelp"></div>
+        <button id="paceToggle" hidden>Race wake</button>
         <button id="riverSkip">Skip to chapter 1</button>
       </div>
       <div id="riverEnd" hidden>
+        <canvas id="passage" role="img" aria-label="The route your letter sailed"></canvas>
         <p id="letter" role="status"></p>
+        <div id="sailing" hidden></div>
         <div id="riverScore"></div>
         <button id="onward">Cross on foot</button>
         <button id="morePost">Next letter</button>
@@ -186,6 +197,7 @@
         <div id="turn"></div>
         <div id="tip" role="status"></div>
         <button id="reclaim" hidden></button>
+        <button id="fresh" title="Start over for gold (R)" hidden>Restart for gold</button>
         <div id="controls">
           <button id="undoBtn" class="disc" title="Undo (Z)" aria-label="Undo">
             <svg><use href="#undo" /></svg>
@@ -200,6 +212,7 @@
           </button>
           <button
             id="cross"
+            aria-describedby="tip"
             title="Tap to cross. Hold here or hold P to preview the next turn."
             class="primary"
           >

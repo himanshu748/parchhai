@@ -73,6 +73,13 @@ export function lessons(cells, chapter, current) {
     pages.keys[1] =
       '← and → turn the light. Space crosses. Hold P to preview. H hints, Z undoes and Esc returns.'
   } else ids.push('threads')
+  if (cells.mend) {
+    pages.knot[0] = 'The Mending'
+    pages.knot[1] =
+      'Cross the two short diagonals of a ring, one sister on each. A tied knot earns one long shadow for either sister.'
+    pages.shared[1] =
+      'Begin with no long shadows. Tie a knot to earn one. Both sisters can spend it, even to reach the gate.'
+  }
   ids.push('controls', 'keys')
   const lead = [
     'light',

@@ -37,3 +37,43 @@ export function weave(i) {
   cells.knots = knots
   return cells
 }
+
+// The return to the lake. This set starts with no long shadows. Each
+// completed knot mends one span, which either sister can then use.
+export const mending = [
+  {
+    name: 'A Loose End',
+    theme: 8,
+    rows: ['ooG', 'oo.', 'S.T'],
+    knots: [0],
+    line: 'On the way home, Tara catches her sleeve on a nail. “That was my good one,” she says.',
+  },
+  {
+    name: 'The Darning Egg',
+    theme: 9,
+    rows: ['oG.', 'ox+', 'SoT'],
+    knots: [5],
+    line: 'I slip a guava into the sleeve to hold it round. She takes a bite through the hole.',
+  },
+  {
+    name: 'The Inside',
+    theme: 12,
+    rows: ['+Gxo', 'xooo', 'SooT'],
+    knots: [2, 6],
+    line: 'I turn the sleeve inside out. Seven rows of tiny red stitches. One for each monsoon.',
+  },
+  {
+    name: 'A Pair of Swallows',
+    theme: 15,
+    rows: ['G.o', '.oo', '+oo', 'SoT'],
+    knots: [5, 9],
+    line: 'We sew two swallows over the tear. On the walk back, she keeps flapping her arm.',
+  },
+]
+export function mend(i) {
+  const { rows, knots } = mending[i]
+  const cells = layout(rows, knots.length)
+  cells.knots = knots
+  cells.mend = true
+  return cells
+}

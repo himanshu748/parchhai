@@ -8,10 +8,14 @@ The opening boat uses a separate simulation in src/current.mjs. It integrates a 
 
 src/river-paint.js draws the folded hull, glow, lily pads and wake over the same landscape plates used by the campaign. src/river.js owns pointer capture, keyboard steering, pause and best clean times. It never writes a campaign checkpoint. The main frame loop gives it control only while the boat is visible.
 
+The first steering input starts simulation time. Aiming at the next lamp within 550 ms of a pickup gives 520 ms of extra speed. Overlapping a lotus counts once until the hull leaves it. Steering, drag, tides and contact checks all use the same clock.
+
+src/wake.mjs samples position and lean in normalized coordinates at roughly 45 ms intervals and at lamp pickups. At 900 samples it keeps every other frame and doubles the interval. Lamp times are recorded separately. The best run per course is chosen by snag count, then duration. Replay interpolates by binary search and never writes to the simulation. A malformed record is ignored. Storage failure leaves a session record in memory. No route leaves the browser.
+
 ## One move through the game
 
 1. **Aim**. src/controls.js sends a direction to src/play.js. src/run.mjs asks next() in src/levels.mjs whether there is a destination. Left and right may repeat. Holding the crossing button previews legal exits in src/preview.js and consumes the release. Keyboard input, focus loss and resizing cancel an outstanding press.
-2. **Step**. Run.begin() returns a frozen move. The source remains in the route while src/stage.js draws the crossing. A second press cannot open another move. Losing the graphics context or hiding the tab suspends elapsed time.
+2. **Step**. Run.begin() returns a frozen move. The source remains in the route while src/stage.js draws the crossing. A second press cannot open another move. During the final 150 ms of a full walk the most recent left or right tap may set one direction for after landing. Blur, hiding the page, resize or context loss clears it. Losing the graphics context or hiding the tab suspends elapsed time.
 3. **Land**. Run.land() accepts the same move object once. The game immediately saves the new route or records the win. The gate ceremony and the letter can take as long as they need. No delayed callback awards a medal.
 4. **Read the result**. src/hud.js shows the active Keeper and remaining long shadows. src/thread.js projects only completed steps. The chapter reader in src/book.js and the route views in src/replay.js, src/trace.js and src/album.js use the recorded route or chapter results. Reading and replaying never issue live moves.
 
@@ -87,6 +91,8 @@ src/lessons.mjs picks the first lesson based on chapter, current sign and board 
 
 ## Two Tugs
 
-src/tugs.mjs defines four patterns and their letters. A ring key indexes the upper left corner of a two-by-two block on the four-column board. src/knots.mjs derives the state from the route on demand. Each short diagonal through the ring sets the corresponding sister’s bit. Occupancy prevents either sister from reusing the same diagonal. The gate cannot accept either sister until both bits are set at every ring and every lamp has been collected. Movement, hint search, forecast and both renderers use this rule. Removing a landing automatically removes its contribution. src/eyelets.js locates rings from two projected corners. The storage key `parchhai.tugs` contains only the best medal on each pattern.
+src/tugs.mjs defines two groups of four patterns and their letters. A ring key indexes the upper left corner of a two-by-two block on the four-column board. src/knots.mjs derives the state from the route on demand. Each short diagonal through the ring sets the corresponding sister’s bit. Occupancy prevents either sister from reusing the same diagonal. The gate cannot accept either sister until both bits are set at every ring and every lamp has been collected. Movement, hint search, forecast and both renderers use this rule. Removing a landing automatically removes its contribution. src/eyelets.js locates rings from two projected corners. The storage key `parchhai.tugs` contains only the best medal on each pattern.
 
-src/drag.js enumerates legal directions from the active Keeper without consulting the solver. A projected halo is a legal destination, not a promise of a solution. Only releasing on such a destination can call the existing aim and crossing functions. Pointer cancellation, a lost capture, a resize or a keyboard command discards the gesture.
+The Mending uses the same diagonal test. Its available stretches equal the number of completed rings minus the number of two-cell moves in the route. Neither balance nor ring state needs a separate undo stack. Its medals live under `parchhai.mending`. The tests enumerate all legal routes in both sets.
+
+src/drag.js enumerates legal directions from the active Keeper without consulting the solver. The coral warning checks a single turn for a complete route or any legal exit. Victory always takes precedence. A selected halo remains active for up to 75 ms after a small slip into the water. Touching another stone or leaving the outer bound immediately clears that grace period. Pointer cancellation, a lost capture, a resize or a keyboard command discards the gesture.

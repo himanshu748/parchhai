@@ -6,7 +6,7 @@ For seven monsoons you’ve lit a lamp for your sister. Tonight her window answe
 
 Turn the sun. Walk across the lake on your shadow. Each stone sinks as you leave it. By the time the moon rises, the gap you made might be the only way home.
 
-Sail a folded letter through the lotus beds, then cross the lake on foot. Sixteen illustrated chapters tell the sisters’ story. Four additional puzzles take you back to the afternoon they invented their signal. There’s also a daily lake and a folding table where you can make a puzzle for a friend. Play with touch, mouse or keyboard.
+Sail a folded letter through the lotus beds, then cross the lake on foot. Sixteen illustrated chapters tell the sisters’ story. Eight more puzzles tell two small stories, one before the flood and one on the way home. There’s also a daily lake and a folding table where you can make a puzzle for a friend. Play with touch, mouse or keyboard.
 
 [Play this build](https://parchhai-waterline.vercel.app/) &nbsp; / &nbsp; [YouTube trailer](https://youtu.be/jcAF_3R7UEw) &nbsp; / &nbsp; [1080p MP4](https://parchhai-waterline.vercel.app/gameplay.mp4) &nbsp; / &nbsp; [Original YC build](https://parchhai-lake.vercel.app/) &nbsp; / &nbsp; [How a Shadow Became a Bridge · 42 seconds](docs/making-of.mp4) &nbsp; / &nbsp; [Model credits](models/README.md)
 
@@ -32,6 +32,10 @@ Begin journey puts you at the helm of a paper boat. Tap the glowing diya, drag a
 
 **Cross on foot** starts the first chapter after your letter arrives. **Skip to chapter 1** goes straight to the puzzles. A saved crossing takes priority the next time you play. Choose [Night Post](https://parchhai-waterline.vercel.app/#river) from the cover for three deliveries with their own currents, letters and local best times.
 
+Turn towards the next lamp while the blue ring is fading to catch a tailwind. Link turns to keep the wind in your sails. Each delivery ends with a letter and a map of your passage. Take as long as you like.
+
+**Race your wake** sends a blue paper boat along your best route. Each lamp tells you how far ahead or behind you are. The clock starts when you steer and stops when you pause. Fewer snags win, then the faster time. The game keeps one route per letter on this device. Hide the wake for a quiet crossing. Reduced motion keeps the time comparisons and the map. Tap the circular arrow or press R to relaunch.
+
 ## Two Tugs
 
 [Play The Hem](https://parchhai-waterline.vercel.app/#tugs=1) or open **Two Tugs** on the title screen. Two sisters have gone to the fair with their scarves pinned together. A kite catches on a clock tower. One of the girls runs after it.
@@ -39,6 +43,12 @@ Begin journey puts you at the helm of a paper boat. Tap the glowing diya, drag a
 Take turns with Sun and Moon. Each gold ring sits between four stones. Cross it on one short diagonal with Sun and the other with Moon. Their threads can arrive several turns apart. The first thread colours the ring. The second ties a knot and reveals a star. Long jumps and the walk into the gate do not count. Both sisters need to reach the gate after all the lamps are lit and all the knots are tied.
 
 Each of the four patterns has one solution. Start anywhere with `#tugs=1` through `#tugs=4`. Your best result for each pattern is kept separately. Leaving mid-pattern keeps your campaign bookmark and starts the pattern over next time.
+
+## The Mending
+
+[Play A Loose End](https://parchhai-waterline.vercel.app/#mend=1) or choose **Two Tugs → The Mending**. On the walk home Tara tears her good sleeve. The sisters borrow a guava and set to work.
+
+Here you begin with **no long shadows**. Each knot earns one stretch for either sister. Decide who needs it and when. Undo a stretch to get it back. Undo a knot and you lose the stretch it earned. Each of the four patterns has exactly one solution. Open them directly with `#mend=1` through `#mend=4`. They have their own medals.
 
 ## Paper Boats
 
@@ -58,7 +68,7 @@ Each solution records one bit per plain lamp, indicating whether the departure i
 
 Open **?** or press **Esc** to see a short illustrated lesson. It starts with the current chapter’s mechanic. On a marked stone it starts with the exit rule instead. The arrows turn pages. Use Resume or Esc to return to the board. Daily lakes and Paper Boats use the rules on their own maps.
 
-Drag from the Keeper and release on a highlighted stone to cross in one gesture. Release over empty water to cancel. For your first crossing, you can also tap the lamp in the middle, tap it again, then tap the domed gate. With a keyboard, press Right once and Space twice, waiting for each landing. The first chapter teaches you to cross. The second teaches you what it costs to leave.
+Drag from the Keeper and release on a highlighted stone to cross in one gesture. Drag clear of the halo into open water to cancel. For your first crossing, you can also tap the lamp in the middle, tap it again, then tap the domed gate. With a keyboard, press Right once and Space twice, waiting for each landing. The first chapter teaches you to cross. The second teaches you what it costs to leave.
 
 With WebGL, aim a bridge and choose **Water view** or press V. Drag to look around, then press Cross to walk with the Keeper. The view returns overhead when you land. Tap Overhead or press Escape to return without spending a move. Tap aiming and the hold preview work in the overhead view.
 
@@ -83,9 +93,11 @@ Rotate the light. Your shadow becomes a bridge when it reaches a neighbouring la
 
 The red thread traces Sun and the blue thread traces Moon. In Twins, the newest stitch gives two tugs as the turn passes. You can leave the threads on while you plan. Undo takes out the last stitch. Looking at your trail costs nothing.
 
+During the last 150 ms of a walk, a single left or right press sets up your next direction. You still choose when to cross. A coral button or broken coral ring means the next player would have no legal exit. Other routes can still lead to trouble later.
+
 Hold a lit crossing to see all legal exits on the next turn. In Twins the arrows start at the other Keeper. A blue line spans a gap. The two downward chevrons show which stone will sink. Release to return with your gold eligibility intact. The preview uses movement rules only and makes no prediction about how a later choice will turn out.
 
-The hint button aims at a viable crossing. When a route becomes impossible, it offers to rewind to the nearest point with a winning continuation. At a dead end that option appears automatically. A new attempt earns gold if you reach the gate without hints or undo. Getting a hint never blocks a win. The game respects reduced motion preferences.
+The hint button aims at a viable crossing. When a route becomes impossible, it offers to rewind to the nearest point with a winning continuation. At a dead end that option appears automatically. Choose **Restart for gold** or press R while the rewind offer is visible to start fresh. A new attempt earns gold if you reach the gate without hints or undo. Getting a hint never blocks a win. The game respects reduced motion preferences.
 
 ## The four acts
 
@@ -131,6 +143,8 @@ For browser tests install Python Playwright and its Chromium browser. Optionally
 | python campaign.py | Finish 16 chapters through the hint controls and verify all route traces. |
 | python lessons.py | Check illustrated chapters and navigation with touch and keyboard across five sizes. |
 | python waterline.py | Check the replay camera, turn timing, resizing, pause and save isolation. |
+| python mending.py | Earn and spend stretches, rewind a dead end, test a late turn and win all four new patterns. |
+| python wake.py | Race a saved boat, compare splits, retry, resize and reload with and without reduced motion. |
 | python tugs.py | Drag, cancel, untie and restore a knot. Complete all four patterns through the controls. |
 | python lens.py | Check orbit, resize, return and gold from water level. |
 | python river.py | Deliver three letters with keyboard and touch, pause, retry, enter chapter one, resize and steer with the mouse. |

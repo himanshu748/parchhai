@@ -104,9 +104,20 @@ function lamp(c, t, active) {
   c.translate(0, -6)
   flame(c, t, active ? 1.24 : 0.55)
 }
-export function riverPaint(c, s, w, h, reduced) {
+// A blue silhouette leaves the live boat and its flame legible when wakes overlap.
+function skiff(c, turn) {
+  c.rotate(turn)
+  fold(c, '#6bd8e6', -54, -23, 0, -9, 54, -23, 26, 4, -26, 4)
+  fold(c, '#c1f9fa', -22, -15, 4, -51, 23, -15)
+  fold(c, '#52a4ce', -46, -21, 28, 3, -24, 3)
+  fold(c, '#f1fff8', -24, 3, 54, -23, 26, 4)
+  c.lineWidth = 1.7
+  oval(c, 0, 10, 41, 6, '#a9faff', true)
+}
+
+export function riverPaint(c, s, w, h, reduced, echo = null) {
   const course = courses[s.course],
-    t = reduced ? 0 : s.t
+    t = reduced ? 0 : s.started ? s.t : performance.now() * 0.001
   const u = Math.max(0.52, Math.min(w / 680, h / 665, 1.8))
   const at = (x, y, draw, k = 1) => {
     c.save()
@@ -134,7 +145,43 @@ export function riverPaint(c, s, w, h, reduced) {
     c.fillStyle = '#ffd9a62e'
     c.fill()
   }
-  for (const [x, y] of pads(s)) at(x, y, () => lotus(c, t))
+  // Show the danger on approach and take it away when it can no longer snag.
+  for (const [id, [x, y]] of pads(s).entries()) {
+    if (!s.drag && s.started && id !== s.snagged) {
+      const ahead = Math.hypot((s.x + s.vx * 0.27 - x) * 1.25, s.y + s.vy * 0.27 - y)
+      if (ahead < 0.118) {
+        c.lineWidth = 1.5
+        oval(c, x * w, y * h, Math.max(21 * u, 0.041 * w), 0.051 * h, '#ff9478d9', true)
+      }
+    }
+    at(x, y, () => lotus(c, t))
+  }
+  if (echo)
+    at(
+      echo.x,
+      echo.y,
+      () => {
+        c.globalAlpha = 0.68
+        skiff(c, echo.vx * 0.29)
+      },
+      0.92,
+    )
+  if (s.gustWindow) {
+    const r = 29 * u
+    c.beginPath()
+    c.ellipse(
+      s.x * w,
+      s.y * h + 1,
+      r * 1.6,
+      r * 0.63,
+      0,
+      -Math.PI / 2,
+      (reduced ? tau : (tau * s.gustWindow) / 0.55) - Math.PI / 2,
+    )
+    c.lineWidth = Math.max(2, u * 2.3)
+    c.strokeStyle = '#a4f7ff'
+    c.stroke()
+  }
   const [x, y] = course.lights[s.lit] || []
   if (x !== undefined) {
     const n = Math.floor(Math.hypot((s.x - x) * w, (s.y - y) * h) / (14 * u))
@@ -167,6 +214,11 @@ export function riverPaint(c, s, w, h, reduced) {
     )
       continue
     lastWake = p
+    if (p.wind) {
+      c.globalAlpha = Math.max(0, 1 - (s.t - p.t) / 1.1)
+      c.fillStyle = '#fff3a3'
+      c.fillRect(p.x * w - 1, p.y * h - 1, 3 * u, 3 * u)
+    }
     const a = (s.t - p.t) / 1.8
     c.globalAlpha = (1 - a) * 0.41
     oval(c, p.x * w, p.y * h, (19 + a * 42) * u, (5 + a * 19) * u, '#ffeab5', true)
@@ -190,5 +242,87 @@ export function riverPaint(c, s, w, h, reduced) {
             '#ffdd91',
           )
     })
+  if (s.breeze) halo(c, s.x * w, s.y * h, 64 * u)
   at(s.x, s.y, () => vessel(c, t, reduced ? 0 : s.vx * 0.29))
+}
+
+// A small map on the folded letter. Fit both routes, including detours.
+export function chart(canvas, run, rival) {
+  canvas.width = 720
+  canvas.height = 360
+  const c = canvas.getContext('2d')
+  let left = 1,
+    right = 0,
+    top = 1,
+    bottom = 0
+  const lights = courses[run.index].lights
+  for (const [x, y] of lights) {
+    left = Math.min(left, x)
+    right = Math.max(right, x)
+    top = Math.min(top, y)
+    bottom = Math.max(bottom, y)
+  }
+  for (const track of [run, rival]) {
+    if (track)
+      for (const [, x, y] of track.frames) {
+        left = Math.min(left, x)
+        right = Math.max(right, x)
+        top = Math.min(top, y)
+        bottom = Math.max(bottom, y)
+      }
+  }
+  const X = (x) => 360 + (x - (left + right) / 2) * Math.min(1150, 620 / (right - left))
+  const Y = (y) => 180 + ((y - (top + bottom) / 2) * 260) / (bottom - top)
+  for (let i = 0; i < 7; i++) {
+    const w = 298 - 12 * (3 - i) ** 2
+    const y = 65 + i * 40
+    for (const side of [-1, 1]) {
+      c.beginPath()
+      c.moveTo(360 + side * w, y)
+      c.lineTo(360 + side * (w - 93), y)
+      c.lineWidth = 2
+      c.strokeStyle = '#ffde972e'
+      c.stroke()
+    }
+  }
+  function line(track, ink, width) {
+    c.beginPath()
+    for (const [, x, y] of track.frames) c.lineTo(X(x), Y(y))
+    c.lineJoin = 'round'
+    c.lineWidth = width
+    c.strokeStyle = ink
+    c.stroke()
+  }
+  if (rival) {
+    c.setLineDash([9, 9])
+    line(rival, '#89eeff', 4.5)
+    c.setLineDash([])
+  }
+  line(run, '#ac582e', 8)
+  line(run, '#ffe899', 3)
+  for (const [x, y] of lights) {
+    c.save()
+    c.translate(X(x), Y(y))
+    c.beginPath()
+    c.ellipse(
+      0,
+      0,
+      0.06 * Math.min(1150, 620 / (right - left)),
+      (0.06 * 260) / (bottom - top),
+      0,
+      0,
+      tau,
+    )
+    c.setLineDash([3, 6])
+    c.strokeStyle = '#ffdf8d99'
+    c.lineWidth = 2
+    c.stroke()
+    c.setLineDash([])
+    halo(c, 0, 0, 43)
+    fold(c, '#ffffe6', 0, -19, 5, -5, 16, 0, 5, 5, 0, 19, -5, 5, -16, 0, -5, -5)
+    c.restore()
+  }
+  c.translate(X(0.5), Y(0.795))
+  c.scale(0.63, 0.63)
+  vessel(c, 0, 0)
 }

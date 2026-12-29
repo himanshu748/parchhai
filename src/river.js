@@ -1,5 +1,6 @@
-import { advance, courses, launch, point } from './current.mjs'
-import { riverPaint } from './river-paint.js'
+import { recordWake, wakeBook, wakeAt, splitText } from './wake.mjs'
+import { advance, courses, launch, point, aimLamp } from './current.mjs'
+import { riverPaint, chart } from './river-paint.js'
 import { el, reduced } from './ui.js'
 import { warmBoard } from './assets.js'
 import { ensurePainting } from './paintings.js'
@@ -10,7 +11,20 @@ export function createRiver({ sound, storage, home, journey }) {
     canvas = el('riverCanvas'),
     c = canvas.getContext('2d'),
     keys = new Set()
-  let state, last, paused, startTime, pointer, done, main
+  const wakes = wakeBook(storage)
+  let state, last, paused, pointer, done, main, recorder, rival, split, racing
+  function pace() {
+    const hasRival = !!rival && racing
+    const toggle = el('paceToggle')
+    toggle.hidden = !rival || done
+    toggle.setAttribute('aria-pressed', String(hasRival))
+    toggle.textContent = hasRival ? 'Hide wake' : 'Race wake'
+    const text = el('pace')
+    text.textContent = hasRival
+      ? split || 'Your wake  ·  ' + (rival.time / 1000).toFixed(2) + ' s'
+      : ''
+    text.hidden = !hasRival
+  }
   const stop = () => {
     keys.clear()
     pointer = null
@@ -33,7 +47,14 @@ export function createRiver({ sound, storage, home, journey }) {
       breeze(reduced ? 0 : state.t, state.lit / courses[state.course].lights.length, reduced)
       weatherAt = state.t
     }
-    riverPaint(c, state, innerWidth, innerHeight, reduced)
+    riverPaint(
+      c,
+      state,
+      innerWidth,
+      innerHeight,
+      reduced,
+      racing && state.started && !reduced ? wakeAt(rival, state.t) : null,
+    )
   }
   function status() {
     const course = courses[state.course]
@@ -44,17 +65,28 @@ export function createRiver({ sound, storage, home, journey }) {
         ? 'Delivered'
         : state.drag
           ? 'The lotus stems slow you down'
-          : !state.started
-            ? 'Sail to the glowing lamp'
-            : state.lit
-              ? 'Follow the next light'
-              : 'Keep clear of the lotuses'
+          : state.breeze
+            ? state.chain > 1
+              ? 'Tailwind  × ' + state.chain
+              : 'Tailwind'
+            : state.gustWindow
+              ? 'Aim now for a tailwind'
+              : !state.started
+                ? 'Sail to the glowing lamp'
+                : state.lit
+                  ? 'Follow the next light'
+                  : 'Keep clear of the lotuses'
   }
-  function open(course = 0, story = false) {
+  function open(course = 0, story = false, race = !story) {
     main = story
     stop()
     done = paused = false
-    startTime = null
+    recorder = recordWake(course)
+    rival = wakes.best(course)
+    racing = race
+    split = ''
+    pace()
+    el('riverRetry').hidden = false
     state = launch(course)
     el('home').hidden = true
     el('riverEnd').hidden = true
@@ -64,6 +96,8 @@ export function createRiver({ sound, storage, home, journey }) {
     el('riverHelp').textContent = matchMedia('(pointer: coarse)').matches
       ? 'Tap the water or drag to steer'
       : 'Click to sail or steer with arrow keys'
+    if (course > 0 || rival)
+      el('riverHelp').textContent = 'Turn at each lamp to catch a tailwind'
     el('riverBar').hidden = el('riverPause').hidden = el('riverHead').hidden = false
     status()
     sound.cue('lake')
@@ -87,23 +121,40 @@ export function createRiver({ sound, storage, home, journey }) {
     done = true
     stop()
     const i = state.course
-    const time = Math.max(0, state.t - startTime)
+    const run = recorder.finish(state.snags)
+    const time = run.time / 1000
+    const better = wakes.submit(run)
+    el('riverRetry').hidden = el('paceToggle').hidden = true
+    chart(el('passage'), run, rival && racing ? rival : null)
+    const steps = []
+    if (state.longest)
+      steps.push(state.longest === 1 ? 'Tailwind' : 'Tailwind × ' + state.longest)
+    if (racing && rival) steps.push(splitText(run.time - rival.time))
+    el('sailing').textContent = steps.join('   ·   ')
+    el('sailing').hidden = !steps.length
+    el('retryPost').textContent = 'Race your wake'
+    el('retryPost').title = better
+      ? 'Replay against this crossing'
+      : 'Replay against your best crossing'
     const key = 'parchhai.post.' + i
     let best = null
     try {
       best = Number(storage?.getItem(key))
+      if (!Number.isFinite(best) || best <= 0) best = null
       if (!state.snags && (!best || best > time)) {
         storage?.setItem(key, time)
         best = time
       }
     } catch {}
     el('riverScore').textContent =
-      time.toFixed(1) +
+      time.toFixed(2) +
       ' s  ·  ' +
       (state.snags
         ? state.snags + ' lotus ' + (state.snags === 1 ? 'snag' : 'snags')
         : 'Clear passage') +
-      (best ? '  ·  Best clean ' + best.toFixed(1) + ' s' : '')
+      (best && (state.snags || best < time)
+        ? '  ·  Best clean ' + best.toFixed(2) + ' s'
+        : '')
     el('letter').textContent = courses[i].reply
     el('riverBar').hidden = el('riverPause').hidden = el('riverHead').hidden = true
     canvas.tabIndex = -1
@@ -112,7 +163,9 @@ export function createRiver({ sound, storage, home, journey }) {
     el('morePost').textContent = courses[i + 1]?.name || ''
     el('onward').textContent = main ? 'Cross on foot' : 'Continue journey'
     el('riverEnd').prepend(
+      el('passage'),
       el('letter'),
+      el('sailing'),
       el('riverScore'),
       main || i === courses.length - 1 ? el('onward') : el('morePost'),
     )
@@ -131,14 +184,29 @@ export function createRiver({ sound, storage, home, journey }) {
     const held = (k, a) => Number(keys.has(k) || keys.has(a))
     const dx = held('arrowright', 'd') - held('arrowleft', 'a'),
       dy = held('arrowdown', 's') - held('arrowup', 'w')
-    if (startTime === null && (dx || dy || moving)) startTime = state.t
+    const wind = !!state.breeze,
+      windowOpen = !!state.gustWindow,
+      links = state.links
     const slow = !!state.drag
-    advance(state, last === null ? 0 : (now - last) / 1000, dx, dy)
+    advance(state, !moving || last === null ? 0 : Math.max(0, (now - last) / 1000), dx, dy)
     last = now
-    if (lit !== state.lit) weatherAt = -Infinity
+    if (state.started) recorder.observe(state, state.t)
+    if (lit !== state.lit) {
+      weatherAt = -Infinity
+      if (rival) split = splitText(Math.round(state.t * 1000) - rival.splits[lit])
+      pace()
+    }
+    if (state.links > links) sound.splash(state.x * 2 - 1, false)
     if (lit !== state.lit) sound.fx([392, 493, 587, 784, 987][lit], 1)
     if (snags !== state.snags) sound.splash(0, false)
-    if (lit !== state.lit || moving !== state.started || slow !== !!state.drag) status()
+    if (
+      lit !== state.lit ||
+      moving !== state.started ||
+      slow !== !!state.drag ||
+      wind !== !!state.breeze ||
+      windowOpen !== !!state.gustWindow
+    )
+      status()
     draw()
     if (state.lit === courses[state.course].lights.length) finish()
   }
@@ -153,8 +221,18 @@ export function createRiver({ sound, storage, home, journey }) {
   const steer = (e) => {
     if (pointer !== e.pointerId || paused || done) return
     keys.clear()
-    point(state, e.clientX / innerWidth, e.clientY / innerHeight)
-    if (el('riverNote').textContent === 'Sail to the glowing lamp') status()
+    if (!state.started) last = null
+    point(
+      state,
+      ...aimLamp(
+        state,
+        e.clientX / innerWidth,
+        e.clientY / innerHeight,
+        innerWidth,
+        innerHeight,
+      ),
+    )
+    if (last === null) status()
   }
   canvas.onpointerdown = (e) => {
     if (!e.isPrimary || e.button !== 0 || done || paused) return
@@ -167,8 +245,14 @@ export function createRiver({ sound, storage, home, journey }) {
     pointer = null
   }
   window.addEventListener('keydown', (e) => {
-    if (panel.hidden || done || e.ctrlKey || e.altKey || e.metaKey) return
+    if (panel.hidden || e.ctrlKey || e.altKey || e.metaKey) return
     const k = e.key.toLowerCase()
+    if (k === 'r') {
+      if (!e.repeat) open(state.course, main, done || racing)
+      e.preventDefault()
+      return
+    }
+    if (done) return
     if (k === 'escape' || k === 'p') {
       if (!e.repeat) pause()
       e.preventDefault()
@@ -184,12 +268,18 @@ export function createRiver({ sound, storage, home, journey }) {
   document.addEventListener('visibilitychange', () => {
     if (document.hidden && !paused && state?.started) pause()
   })
+  el('paceToggle').onclick = () => {
+    racing = !racing
+    pace()
+    draw()
+  }
+  el('riverRetry').onclick = () => open(state.course, main, racing)
   el('riverPause').onclick = pause
   el('riverHome').onclick = () => exit(false)
   el('riverSkip').onclick = () => exit(main)
   el('onward').onclick = () => exit(true)
-  el('retryPost').onclick = () => open(state.course, main)
-  el('morePost').onclick = () => open(state.course + 1, main)
+  el('retryPost').onclick = () => open(state.course, main, true)
+  el('morePost').onclick = () => open(state.course + 1, main, true)
   return {
     get active() {
       return !panel.hidden

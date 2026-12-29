@@ -1,4 +1,4 @@
-import { gateOpen } from './knots.mjs'
+import { gateOpen, woven } from './knots.mjs'
 // . water   S start   G gate   o lamp   + cardinal   x diagonal
 export const levels = [
   [
@@ -129,7 +129,7 @@ export const distance = (a, b) => Math.max(Math.abs(a.x - b.x), Math.abs(a.z - b
 export const lamps = (b, r) => Math.min(b.total, r.length - b.players)
 export const complete = (b, r) => r.length === b.length + b.players - 1
 export function remaining(b, r) {
-  let n = b.limit
+  let n = b.mend ? woven(b, r) : b.limit
   for (let i = b.players; i < r.length; i++) if (distance(r[i], r[i - b.players]) === 2) n--
   return n
 }
@@ -142,9 +142,15 @@ export function next(b, r, d) {
   const occupied =
     near && (near.kind === 'G' || !r.includes(near) || (b.players === 2 && r.at(-1) === near))
   let c = occupied ? near : far
-  if (!c || (!occupied && (!b.limit || !remaining(b, r)))) return null
+  if (!c || (!occupied && (!b.limit || remaining(b, r) <= 0))) return null
   if (c.kind === 'G') return gateOpen(b, r) ? c : null
   return r.includes(c) ? null : c
+}
+// Inspect only the next turn. A warning never solves the puzzle for the player.
+export function stranded(b, route, destination) {
+  if (!destination) return false
+  const after = [...route, destination]
+  return !complete(b, after) && !vectors.some((_, d) => next(b, after, d))
 }
 export function solve(b, r) {
   if (complete(b, r)) return []

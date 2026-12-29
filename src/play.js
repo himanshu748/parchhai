@@ -1,6 +1,6 @@
 import { createRiver } from './river.js'
 import { createLens } from './lens.js'
-import { patterns, weave } from './tugs.mjs'
+import { patterns, weave, mending, mend } from './tugs.mjs'
 import { woven } from './knots.mjs'
 import { primer } from './primer.js'
 import { vignette } from './vignette.js'
@@ -206,7 +206,11 @@ function pause() {
         ? 'Edit this boat'
         : 'Choose chapter'
   map.onclick =
-    extra?.tug != null ? loom : extra?.boat ? editBoat : () => chapters(Math.floor(stage / 4))
+    extra?.tug != null
+      ? () => loom(extra.mend)
+      : extra?.boat
+        ? editBoat
+        : () => chapters(Math.floor(stage / 4))
   el('choices').append(map)
   if (focusMode.keyboard) el('next').focus({ preventScroll: true })
 }
@@ -222,7 +226,9 @@ function enter(i, saved = library.resume(i), day = null) {
     restored ||
     new Run(
       day?.tug != null
-        ? weave(day.tug)
+        ? day.mend
+          ? mend(day.tug)
+          : weave(day.tug)
         : day?.boat
           ? slip(day.boat)
           : day
@@ -266,7 +272,7 @@ function enter(i, saved = library.resume(i), day = null) {
           : 'Chapter  ' + names[i] + '  /  XVI'
   el('name').textContent =
     day?.tug != null
-      ? patterns[day.tug].name
+      ? day.name
       : day?.boat
         ? 'Paper Boats'
         : day
@@ -282,15 +288,15 @@ function win() {
   fx(610, 1.7)
   if (extra?.tug != null) {
     const n = extra.tug,
-      last = n === patterns.length - 1
+      last = n === (extra.mend ? mending : patterns).length - 1
     dialog(
       (flawless ? '◆ Gold  ·  ' : '') + extra.code,
-      patterns[n].name,
+      extra.name,
       extra.line,
       last ? 'Return to title' : 'Next pattern',
-      last ? () => change(title) : () => startPattern(n + 1),
+      last ? () => change(title) : () => startPattern(n + 1, extra.mend),
       flawless ? 'Play again' : 'Try for gold',
-      () => startPattern(n),
+      () => startPattern(n, extra.mend),
     )
   } else if (extra?.boat) {
     dialog(
@@ -335,7 +341,7 @@ function showLetter(flawless) {
       flawless,
       extra,
     )
-  showTrace(run)
+  showTrace(run, extra?.mend && extra.tug === mending.length - 1)
 }
 // Returning from the book must not award a chapter twice or touch its save.
 function chapterLetter(flawless) {
@@ -367,7 +373,7 @@ function update(message) {
   el('waterView').disabled = !!walk || !!finished
   if (lens.view) {
     el('guide').textContent = 'Drag to look around  ·  V for overhead'
-    if (run.rewind) return
+    if (run.rewind || el('cross').classList.contains('risk')) return
     el('tip').textContent = walk
       ? 'Follow the shadow.'
       : run.target
@@ -390,7 +396,27 @@ function locked() {
     controls.previewing
   )
 }
+// Remember one explicit turn just before landing. Never buffer a crossing.
+function clearTurn() {
+  if (walk) walk.turn = null
+}
+window.addEventListener('blur', clearTurn)
+window.addEventListener('resize', clearTurn)
 function aim(n) {
+  if (walk) {
+    const timeLeft = walk.start + walk.duration - performance.now()
+    if (
+      !reduced &&
+      !graphicsLost &&
+      !document.hidden &&
+      !modal &&
+      !busy &&
+      timeLeft <= 150 &&
+      Math.abs(n - run.dir) === 1
+    )
+      walk.turn = n
+    return
+  }
   if (locked() || !run.turn(n)) return
   controls.cancel()
   saveRun()
@@ -431,15 +457,21 @@ function help() {
   explainHint(run, path)
   if (path) fx(614, 0.136)
 }
-function startPattern(n) {
-  const { theme, line, name } = patterns[n]
-  change(() => enter(theme, null, { tug: n, code: 'Two Tugs · ' + names[n], line, name }))
+function enterPattern(n, repair) {
+  const { theme, line, name } = (repair ? mending : patterns)[n]
+  const code = (repair ? 'The Mending' : 'Two Tugs') + ' · ' + names[n]
+  enter(theme, null, { tug: n, mend: repair, code, line, name })
 }
-function loom() {
+function startPattern(n, repair = false) {
+  change(() => enterPattern(n, repair))
+}
+function loom(repair = false) {
   dialog(
-    'Before the flood',
-    'Two Tugs',
-    'Take turns. Cross each gold ring on both diagonals, once with each sister. Use short steps. Light all the lamps, then meet at the gate.',
+    repair ? 'After the flood' : 'Before the flood',
+    repair ? 'The Mending' : 'Two Tugs',
+    repair
+      ? 'Each sister crosses one diagonal of a ring. The knot earns one long shadow. Light every lamp and meet at the gate.'
+      : 'Cross each ring on both short diagonals, once with each sister. Light every lamp and meet at the gate.',
     '',
     null,
     active ? 'Resume' : 'Back',
@@ -447,10 +479,10 @@ function loom() {
   )
   el('dialog').classList.add('loom')
   const box = el('choices')
-  for (const [i, pattern] of patterns.entries()) {
+  for (const [i, pattern] of (repair ? mending : patterns).entries()) {
     const button = document.createElement('button')
-    button.onclick = () => startPattern(i)
-    const medal = library.ribbons[i]
+    button.onclick = () => startPattern(i, repair)
+    const medal = (repair ? library.swallows : library.ribbons)[i]
     const label = document.createElement('small')
     label.textContent =
       names[i] +
@@ -462,9 +494,14 @@ function loom() {
     if (medal) button.title = medal === 2 ? 'Gold' : 'Complete'
     box.append(button)
   }
+  const swap = document.createElement('button')
+  swap.id = 'swapTugs'
+  swap.textContent = repair ? '← Two Tugs' : 'The Mending  ·  Four more puzzles →'
+  swap.onclick = () => loom(!repair)
+  box.append(swap)
   if (focusMode.keyboard) box.firstElementChild.focus({ preventScroll: true })
 }
-el('silk').onclick = loom
+el('silk').onclick = () => loom()
 function editBoat() {
   const draft = extra.boat
   change(() => {
@@ -514,6 +551,9 @@ el('daily').onclick = () => {
 el('chapters').onclick = () => chapters()
 el('rules').onclick = pause
 el('reclaim').onclick = () => undo(run.rewind)
+el('fresh').onclick = () => {
+  if (!locked() && run.rewind) change(() => enter(stage, null, extra))
+}
 el('galleryBtn').onclick = () => viewGallery(dialog, close)
 el('leaveLake').onclick = () => change(title)
 el('homeBtn').onclick = () => {
@@ -562,6 +602,7 @@ let graphicsLost = false,
 function updateVisibility() {
   const now = performance.now()
   if (document.hidden || graphicsLost) {
+    clearTurn()
     if (suspendedAt === null) suspendedAt = now
     controls.cancel()
   } else if (suspendedAt !== null) {
@@ -638,7 +679,24 @@ function frame(now) {
     if (f >= 1) {
       const knots = cells.knots && woven(cells, route)
       if (!run.land(walk.move)) throw new Error('Stale crossing')
+      if (walk.turn != null && !run.won) run.turn(walk.turn)
+      if (!reduced && walk.end.kind !== 'G') {
+        const gem = el('gems').children[lamps(cells, route) - 1]
+        gem.animate([{ scale: 0.65 }, { scale: 2, offset: 0.26 }, { scale: 1 }], {
+          duration: 360,
+          easing: 'ease-out',
+        })
+      }
       if (cells.knots && woven(cells, route) > knots) {
+        if (cells.mend && !reduced)
+          el('turn').animate(
+            [
+              { color: '#fff3ac', textShadow: '0 0 12px #ffb547' },
+              { color: '#fff3ac', offset: 0.52 },
+              {},
+            ],
+            { duration: 840 },
+          )
         fx(871, 0.64)
         const landed = run
         setTimeout(() => {
@@ -665,7 +723,7 @@ function frame(now) {
       }
     }
   }
-  render(t, dt, route, dir, run.target, walk, reduced, lens.view || false)
+  render(t, dt, route, run.dir, run.target, walk, reduced, lens.view || false)
   if (finished && now > finished) {
     if (!extra && stage === levels.length - 1 && !reduced && supportsFilm()) {
       thread.clear()
@@ -700,9 +758,9 @@ window.addEventListener('resize', () => {
 })
 window.addEventListener('artready', () => (dirty = true))
 const link = /^#chapter=(1[0-6]|[1-9])$/.exec(location.hash)
-const tug = /^#tugs=([1-4])$/.exec(location.hash)
-title(!link && location.hash !== '#river')
-if (tug) startPattern(Number(tug[1]) - 1)
+const tug = /^#(tugs|mend)=([1-4])$/.exec(location.hash)
+title(!link && !tug && location.hash !== '#river')
+if (tug) enterPattern(Number(tug[2]) - 1, tug[1] === 'mend')
 const hasBoat = location.hash.startsWith('#boat=')
 if (hasBoat) {
   const draft = unseal(location.hash.slice(6))

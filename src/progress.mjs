@@ -1,4 +1,4 @@
-import { patterns } from './tugs.mjs'
+import { patterns, mending } from './tugs.mjs'
 import { levels } from './levels.mjs'
 import { Run } from './run.mjs'
 
@@ -28,6 +28,8 @@ export function createProgress(storage) {
   const ribbons = patterns.map((_, n) =>
     [1, 2].includes(savedPatterns?.[n]) ? savedPatterns[n] : 0,
   )
+  const repairs = read('mending')
+  const swallows = mending.map((_, i) => ([1, 2].includes(repairs?.[i]) ? repairs[i] : 0))
   const legacy = read('v1')
   const medals = read('v2')
   const cleared = new Set(
@@ -71,6 +73,7 @@ export function createProgress(storage) {
   return {
     cleared,
     ribbons,
+    swallows,
     gold,
     forget,
     get daily() {
@@ -98,7 +101,14 @@ export function createProgress(storage) {
       if (!run.won || extra?.boat) return
       if (extra?.tug != null) {
         const n = extra.tug
-        if (!Number.isInteger(n) || !patterns[n]) return
+        if (!Number.isInteger(n)) return
+        if (extra.mend) {
+          if (!mending[n] || !run.cells.mend) return
+          swallows[n] = Math.max(swallows[n], run.gold ? 2 : 1)
+          write('mending', swallows)
+          return
+        }
+        if (!patterns[n] || run.cells.mend) return
         ribbons[n] = Math.max(ribbons[n], run.gold ? 2 : 1)
         write('tugs', ribbons)
         return

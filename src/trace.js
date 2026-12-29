@@ -1,5 +1,9 @@
 import { el } from './ui.js'
-export function showTrace({ route, cells }) {
+// Two stitches in the hem of the last route, matching the sisters’ thread colours.
+function swallow(x, y, flip, ink) {
+  return `<g transform="translate(${x} ${y}) scale(${flip} 1)" fill="${ink}"><polygon points="16,-3 11,-1 7,3 -1,5 -14,13 -7,4 -17,5 -5,1 -13,-14 -6,-11 2,-1 1,-15 6,-8 7,-3 11,-4"/><circle cx="10" cy="-2" r="0.9" fill="#33172a"/></g>`
+}
+export function showTrace({ route, cells }, pair = false) {
   const src = el('trace')
   src.hidden = false
   let paths = '',
@@ -49,13 +53,18 @@ export function showTrace({ route, cells }) {
       '" stroke="#ffe4ae"/>'
   }
   src.innerHTML =
-    '<svg viewBox="0 0 ' +
-    w +
+    '<svg viewBox="' +
+    (pair ? '-38' : '0') +
+    ' 0 ' +
+    (pair ? w + 76 : w) +
     ' ' +
     h +
     '" role="img" aria-label="Your completed path across the lake"><g stroke-width="2" fill="none">' +
     paths +
     '</g>' +
     pts +
+    (pair
+      ? swallow(-17, h * 0.67, 1, '#ffcd70') + swallow(w + 17, h * 0.33, -1, '#82ecff')
+      : '') +
     '</svg>'
 }

@@ -66,6 +66,12 @@ export function launch(course = 0) {
     rings: [],
     snags: 0,
     drag: 0,
+    snagged: -1,
+    breeze: 0,
+    gustWindow: 0,
+    links: 0,
+    chain: 0,
+    longest: 0,
   }
 }
 export function drift(s, y) {
@@ -76,6 +82,14 @@ export function pads(s) {
     x + 0.032 * Math.sin(s.t * 0.94 + i * 5),
     y + 0.011 * Math.cos(s.t + i),
   ])
+}
+// The flame makes a slightly larger target than the bowl at phone scale.
+// Only the current lamp attracts a tap. Free steering still accepts any heading.
+export function aimLamp(s, x, y, w, h) {
+  const lamp = courses[s.course].lights[s.lit]
+  if (!lamp) return [x, y]
+  const r = clamp(Math.min(w, h) * 0.055, 26, 46)
+  return Math.hypot((x - lamp[0]) * w, (y - lamp[1]) * h + r * 0.35) < r ? lamp : [x, y]
 }
 export function point(s, x, y) {
   s.started = true
@@ -92,15 +106,33 @@ export function advance(s, elapsed, dx, dy) {
   const steps = Math.ceil(dt * 90)
   for (let j = 0; j < steps; j++) {
     const d = dt / steps
-    s.t += d
     if (!s.started) continue
+    s.t += d
+    s.breeze = Math.max(0, s.breeze - d)
+    if (s.gustWindow > 0) {
+      const [gx, gy] = lights[s.lit]
+      const towards = s.goal
+        ? Math.hypot(s.goal[0] - gx, s.goal[1] - gy) < 0.08
+        : (gx - s.x) * dx + (gy - s.y) * dy >
+          0.8 * Math.hypot(gx - s.x, gy - s.y) * Math.hypot(dx, dy)
+      if (towards && !s.drag) {
+        s.gustWindow = 0
+        s.breeze = 0.52
+        s.links++
+        s.longest = Math.max(s.longest, ++s.chain)
+      } else {
+        s.gustWindow = Math.max(0, s.gustWindow - d)
+        if (!s.gustWindow) s.chain = 0
+      }
+    }
     let a = dx,
       b = dy
     if (s.goal) {
       a = (s.goal[0] - s.x) * 9
       b = (s.goal[1] - s.y) * 9
     }
-    const speed = (s.drag > 0 ? 0.19 : 0.435) / Math.max(1, Math.hypot(a, b))
+    const speed =
+      (s.drag > 0 ? 0.19 : s.breeze ? 0.61 : 0.435) / Math.max(1, Math.hypot(a, b))
     const gain = 1 - Math.exp(-d * 10)
     const tide = drift(s, s.y) * (s.goal ? Math.min(1, Math.hypot(a, b)) : 1)
     s.vx += (a * speed + tide - s.vx) * gain
@@ -108,7 +140,14 @@ export function advance(s, elapsed, dx, dy) {
     s.x = clamp(s.x + s.vx * d, 0.105, 0.895)
     s.y = clamp(s.y + s.vy * d, 0.275, 0.837)
     s.drag = Math.max(0, s.drag - d)
-    if (!s.drag && pads(s).some(([x, y]) => Math.hypot((s.x - x) * 1.25, s.y - y) < 0.055)) {
+    // A single encounter counts once, even when resting among the petals.
+    const contact = pads(s).findIndex(
+      ([x, y]) => Math.hypot((s.x - x) * 1.25, s.y - y) < 0.051,
+    )
+    if (contact === -1) s.snagged = -1
+    if (!s.drag && contact !== -1 && contact !== s.snagged) {
+      s.snagged = contact
+      s.gustWindow = s.breeze = s.chain = 0
       s.snags++
       s.drag = 0.68
       s.vx *= -0.14
@@ -120,10 +159,11 @@ export function advance(s, elapsed, dx, dy) {
       s.rings.push({ x, y, t: s.t })
       s.lit++
       if (s.lit === lights.length) break
+      if (!s.drag) s.gustWindow = 0.55
     }
   }
   while (s.rings.length && s.t - s.rings[0].t >= 1.1) s.rings.shift()
   if (!s.trail.length || s.t - s.trail.at(-1).t > 0.03)
-    s.trail.push({ x: s.x, y: s.y, t: s.t })
+    s.trail.push({ x: s.x, y: s.y, t: s.t, wind: !!s.breeze })
   while (s.trail.length && s.t - s.trail[0].t >= 1.8) s.trail.shift()
 }

@@ -1,5 +1,5 @@
 import { grab } from './drag.js'
-import { gateOpen } from './knots.mjs'
+import { gateOpen, woven } from './knots.mjs'
 import { el, focusMode } from './ui.js'
 import { forecast } from './preview.js'
 import { actor, distance, next, vectors, remaining } from './levels.mjs'
@@ -182,13 +182,17 @@ export function bindControls({
     if (p.kind === 'x' && !(d % 2)) return tip('Leave the blue × diagonally.')
     if (len === 2 && !remaining(cells, route))
       return tip(
-        cells.limit ? 'No long shadows left.' : 'Only neighbouring stones are within reach.',
+        cells.mend && woven(cells, route) < cells.knots.length
+          ? 'Tie a knot to earn a long shadow.'
+          : cells.limit
+            ? 'No long shadows left.'
+            : 'Only neighbouring stones are within reach.',
       )
     if (len === 2 && next(cells, route, d) !== c)
       return tip('A long shadow needs an empty gap and a legal direction.')
     if (dir === d && target() === c) return cross()
     aim(d)
-    if (target() === c)
+    if (target() === c && !el('cross').classList.contains('risk'))
       tip(
         len === 2
           ? 'Tap again to spend one long shadow.'
@@ -252,6 +256,11 @@ export function bindControls({
       if (!e.repeat) lens.toggle()
       return
     }
+    if (k === 'r' && active && !modal && !locked() && !el('fresh').hidden) {
+      e.preventDefault()
+      if (!e.repeat) el('fresh').click()
+      return
+    }
     if (k === 't' && !e.repeat && !modal && active && !locked()) {
       e.preventDefault()
       toggleThread()
@@ -305,6 +314,7 @@ export function bindControls({
     }
     if (k === 'arrowleft' || k === 'arrowright' || k === 'a' || k === 'd')
       focusMode.keyboard = false
+    if (e.repeat && locked()) return
     if (k === 'arrowleft' || k === 'a') aim(dir - 1)
     if (k === 'arrowright' || k === 'd') aim(dir + 1)
     if (k === 'enter' || k === ' ') {

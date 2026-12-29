@@ -1,6 +1,6 @@
 import { stitches } from './knots.mjs'
 import { el } from './ui.js'
-import { actor, distance, lamps, remaining, next, vectors } from './levels.mjs'
+import { actor, distance, lamps, remaining, next, stranded, vectors } from './levels.mjs'
 export function tip(message) {
   el('tip').textContent = message
 }
@@ -18,11 +18,13 @@ export function refreshHud(run, { stage, extra, walk, finished, message }) {
   if (gems.children.length !== total)
     gems.replaceChildren(...Array.from({ length: total }, () => document.createElement('i')))
   for (const [i, dot] of [...gems.children].entries()) dot.classList.toggle('lit', i < count)
+  const risk = !walk && stranded(cells, route, goal)
+  el('cross').classList.toggle('risk', risk)
   el('cross').disabled = !goal || !!walk
   el('cross').textContent = long ? 'Stretch' : 'Cross'
   el('cross').classList.toggle('long', !!long)
   el('undoBtn').disabled = !past.length || !!walk
-  for (const id of ['left', 'right', 'help', 'rules']) el(id).disabled = !!walk
+  for (const id of ['help', 'rules']) el(id).disabled = !!walk
   el('guide').textContent =
     stage === 0
       ? goal
@@ -33,6 +35,7 @@ export function refreshHud(run, { stage, extra, walk, finished, message }) {
         : 'Tap a stone to aim  ·  Tap again to cross'
   if (!walk && !goal && (!past.length || cells.knots))
     el('guide').textContent = 'Drag from the Keeper   ·   Or tap to aim'
+  if (risk) el('guide').textContent = 'Hold to preview  ·  Cross to go anyway'
   const info = []
   if (pair) info.push(blue ? 'Moon’s turn' : 'Sun’s turn')
   const rings = cells.knots && stitches(cells, route)
@@ -44,17 +47,33 @@ export function refreshHud(run, { stage, extra, walk, finished, message }) {
     )
   el('turn').textContent = info.join('   ·   ')
   el('turn').classList.toggle('moon', !!blue)
-  el('reclaim').hidden = !rewind || !!walk
+  el('fresh').hidden = el('reclaim').hidden = !rewind || !!walk
   if (finished || message) return tip(message || 'The gate opens.')
   if (walk) return tip(long ? 'The last light stretches over water.' : 'Follow the shadow.')
   if (!vectors.some((_, d) => next(cells, route, d))) {
     if (!rewind) showRewind(run)
     return tip(
       rings && done < rings.length
-        ? 'An open ring remains. Rewind to try again.'
-        : 'No crossing remains.',
+        ? 'An open ring remains. Try another path.'
+        : count === total
+          ? 'The gate is out of reach.'
+          : total - count === 1
+            ? 'One lamp is out of reach.'
+            : total - count + ' lamps are out of reach.',
     )
   }
+  if (risk)
+    return tip(
+      pair
+        ? (blue ? 'Sun' : 'Moon') + ' would have no way out.'
+        : 'There’s no exit from that stone.',
+    )
+  if (cells.mend && extra.tug === 0 && count === total && !goal)
+    return tip(
+      route.at(-1).kind === 'G'
+        ? 'Moon can stretch across the gap now.'
+        : 'Knot tied. Save the stretch for Moon.',
+    )
   if (long) return tip('Stretch over one gap. Costs one long shadow.')
   if (pair && count === total)
     return tip(
@@ -71,12 +90,28 @@ export function refreshHud(run, { stage, extra, walk, finished, message }) {
   if (q.kind === 'x') return tip('This stone only casts diagonal shadows.')
   if (q.kind === '+') return tip('This stone casts straight shadows only.')
   if (rings) {
+    if (done === rings.length && cells.mend)
+      return tip(
+        remaining(cells, route)
+          ? 'Knot tied. A long shadow is ready.'
+          : 'Knots tied. Gather the remaining lamps.',
+      )
     if (done === rings.length)
       return tip(
         rings.length === 1
           ? 'Knot tied. Gather the remaining lamps.'
           : 'Knots tied. Gather the remaining lamps.',
       )
+    if (cells.mend) {
+      if (!count && extra.tug === 0) return tip('Move Sun to the lamp directly above her.')
+      if (count === 1 && extra.tug === 0) return tip('Move Moon up and left, to the ring.')
+      if (extra.tug === 0 && count === 2) return tip('Take Sun diagonally through the ring.')
+      if (rings.includes(blue ? 1 : 2))
+        return tip('Cross the other diagonal to earn a stretch.')
+      if (!done) return tip('Tie a knot to earn a long shadow.')
+      if (remaining(cells, route) > 0) return tip('Either sister can use the new stretch.')
+      return tip('Tie the next knot to earn a stretch.')
+    }
     if (extra.tug === 0 && count < 2)
       return tip(!count ? 'Move Sun one step right.' : 'Move Moon one step left.')
     if (extra.tug === 0 && count === 2)
@@ -119,7 +154,8 @@ export function refreshHud(run, { stage, extra, walk, finished, message }) {
 export function showRewind(run) {
   const rewind = run.rewind || run.recovery()
   el('reclaim').textContent = 'Rewind ' + rewind + (rewind === 1 ? ' move' : ' moves') + ' ↶'
-  el('reclaim').hidden = !rewind
+  el('fresh').hidden = el('reclaim').hidden = !rewind
+  el('guide').textContent = 'Rewind to a way through  ·  R to restart'
 }
 
 export function explainHint(run, path) {
