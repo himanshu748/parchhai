@@ -10,6 +10,8 @@ A red-hooded Keeper carries the last lantern across a lake of sinking courtyards
 
 Download the repository ZIP and extract it. Open [docs/index.html](docs/index.html) in a WebGL 2 browser. The HTML includes the game, effects, fonts and licenses. Sound starts muted. Every chapter is playable immediately. Wins and gold seals are saved locally when browser storage is available. Resume restores a single unfinished route, including the turn, help history and long shadows. Starting another chapter replaces that save. Continue opens the earliest unfinished chapter. File previews in some apps disable scripts, so use a browser to play.
 
+At the end of a chapter, **Save postcard** creates a 1200 × 1500 PNG with the view from that chapter, your actual route, the closing line and your result. Gold and blue paths trace the two Keepers separately. Each print is drawn locally. Nothing is uploaded.
+
 Choose Collection on the title screen to rotate the three models by dragging or using the arrow keys. Compare Paint, Clay and Wire to see the texture, surface and triangle structure.
 
 For a quick tour, start at The Broken Pier, then open First Dawn. A fresh page load accepts #chapter=9, #chapter=16 or #collection at the end of its URL.
@@ -59,6 +61,7 @@ For browser tests install Python Playwright and its Chromium browser. Optionally
 
 | Command | Coverage |
 | --- | --- |
+| python album.py | Check the illustrated menu, sound controls and postcard downloads from the first and last chapters. |
 | python resume.py | Check launch links, saved routes, restored turns, gallery modes and invalid save handling. |
 | python campaign.py | Finish 16 chapters through the hint controls and verify all route traces. |
 | python gold.py | Use solver-derived routes with the directional controls. Check all 16 gold awards without pressing hint or undo. |
@@ -69,6 +72,8 @@ For browser tests install Python Playwright and its Chromium browser. Optionally
 - src/levels.mjs contains the maps, legal moves and route solver.
 - src/play.js handles input, progress, sound effects and the play loop.
 - src/city.js draws the skyline, water, birds and traveller in the opening.
+- src/lake.js paints flowering branches, mirrored water, drifting petals and floating lamps.
+- src/album.js draws the chapter panoramas and route postcards.
 - src/sculpt.js builds the stonework, dome and fallback geometry.
 - src/assets.js loads the embedded models shared by the playfield and the gallery.
 - src/gallery.js renders the interactive Collection view.

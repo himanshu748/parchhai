@@ -1,3 +1,4 @@
+import { illustrate, souvenir } from './album.js'
 import { hideGallery, viewGallery } from './gallery.js'
 import { paint, breeze } from './city.js'
 import {
@@ -70,7 +71,8 @@ function checkpoint() {
 checkpoint()
 let audio,
   vol,
-  on = false
+  on = false,
+  noiseBuffer
 function fx(hz = 500, decay = 0.2) {
   if (!on) return
   for (let r of [1, 2.74, 4.18]) {
@@ -95,12 +97,13 @@ el('sound').onclick = () => {
     let b = audio.createBuffer(1, audio.sampleRate * 5, audio.sampleRate),
       arr = b.getChannelData(0)
     for (let i = 0; i < arr.length; i++) arr[i] = Math.random() * 2 - 1
+    noiseBuffer = b
     let n = audio.createBufferSource(),
       f = audio.createBiquadFilter(),
       g = audio.createGain()
     f.frequency.value = 350
     f.type = 'lowpass'
-    g.gain.value = 0.093
+    g.gain.value = 0.044
     n.buffer = b
     n.loop = true
     n.connect(f).connect(g).connect(vol)
@@ -115,6 +118,26 @@ el('sound').onclick = () => {
   el('sound').title = on ? 'Mute' : 'Turn on sound'
   el('sound').setAttribute('aria-label', el('sound').title)
   fx(570, 0.65)
+}
+// Each sinking stone displaces water. A filtered rush trails the impact.
+function splash(pan, long) {
+  if (!on) return
+  const now = audio.currentTime
+  const n = audio.createBufferSource(),
+    f = audio.createBiquadFilter(),
+    g = audio.createGain(),
+    side = audio.createStereoPanner()
+  side.pan.value = pan * 0.55
+  n.buffer = noiseBuffer
+  f.type = 'bandpass'
+  f.Q.value = 0.72
+  f.frequency.setValueAtTime(long ? 850 : 660, now)
+  f.frequency.exponentialRampToValueAtTime(128, now + 0.55)
+  g.gain.setValueAtTime(0.0001, now)
+  g.gain.exponentialRampToValueAtTime(long ? 0.18 : 0.12, now + 0.08)
+  g.gain.exponentialRampToValueAtTime(0.0001, now + 0.91)
+  n.connect(f).connect(g).connect(side).connect(vol)
+  n.start(now, Math.random() * 3, 0.94)
 }
 let svg =
   '<path d="M4 52H156M24 58h112M76 63h8"/><path fill="#fbd893" d="M59 52a21 21 0 0 1 42 0Z"/>'
@@ -196,7 +219,8 @@ function change(fn) {
 }
 function close() {
   hideGallery()
-  el('trace').hidden = true
+  el('trace').hidden = el('postcard').hidden = el('illustration').hidden = true
+  el('dialog').classList.remove('letter')
   el('dialog').classList.remove('atlas', 'paused')
   for (let id of ['play', 'home']) el(id).inert = false
   el('sound').inert = false
@@ -205,7 +229,8 @@ function close() {
 }
 function dialog(top, name, text, btn, fn, secondary, other) {
   el('dialog').classList.remove('atlas', 'paused')
-  el('trace').hidden = true
+  el('trace').hidden = el('postcard').hidden = el('illustration').hidden = true
+  el('dialog').classList.remove('letter')
   for (let id of ['play', 'home', 'sound']) el(id).inert = true
   modal = true
   el('dialog').hidden = false
@@ -235,6 +260,7 @@ function chapters(page = Math.floor((progress % levels.length) / 4)) {
     close,
   )
   el('dialog').classList.add('atlas')
+  illustrate(page * 4)
   const rail = document.createElement('div')
   rail.className = 'acts'
   const desc = [
@@ -271,6 +297,27 @@ function chapters(page = Math.floor((progress % levels.length) / 4)) {
             ? 'Next →'
             : '→') +
       '</span>'
+    const motif = document.createElementNS('http://www.w3.org/2000/svg', 'svg')
+    motif.setAttribute('viewBox', '0 0 40 40')
+    motif.setAttribute('aria-hidden', 'true')
+    for (const c of board(i)) {
+      const mark = document.createElementNS(motif.namespaceURI, 'circle')
+      mark.setAttribute('cx', (4 - levels[i][1][0].length) * 5 + 5 + c.x * 10)
+      mark.setAttribute('cy', (4 - levels[i][1].length) * 5 + 5 + c.z * 10)
+      mark.setAttribute('r', 'SGT'.includes(c.kind) ? 3.8 : 1.95)
+      mark.setAttribute(
+        'fill',
+        c.kind === 'G'
+          ? '#ffe09f'
+          : c.kind === 'S'
+            ? '#ff9169'
+            : c.kind === 'T'
+              ? '#86e6ff'
+              : '#e0c5ae91',
+      )
+      motif.append(mark)
+    }
+    button.querySelector('b').before(motif)
     button.onclick = () => change(() => enter(i))
     el('choices').appendChild(button)
   }
@@ -444,6 +491,11 @@ function win() {
     flawless ? 'Play again' : 'Try for gold',
     () => change(() => enter(stage)),
   )
+  el('dialog').classList.add('letter')
+  illustrate(stage)
+  el('postcard').hidden = false
+  el('postcard').onclick = () =>
+    souvenir(stage, names[stage], route, cells.players, flawless)
   showTrace()
 }
 function target() {
@@ -464,10 +516,13 @@ function update(message) {
   const long = goal && distance(q, goal) === 2
   el('count').textContent =
     count + ' / ' + total + (total === 1 ? ' lamp' : ' lamps')
-  el('gems').innerHTML = Array.from(
-    { length: total },
-    (_, i) => '<i class="' + (i < count ? 'lit' : '') + '"></i>',
-  ).join('')
+  const gems = el('gems')
+  if (gems.children.length !== total)
+    gems.replaceChildren(
+      ...Array.from({ length: total }, () => document.createElement('i')),
+    )
+  for (const [i, dot] of [...gems.children].entries())
+    dot.classList.toggle('lit', i < count)
   el('cross').disabled = !goal || !!walk
   el('cross').textContent = long ? 'Stretch' : 'Cross'
   el('cross').classList.toggle('long', !!long)
@@ -705,6 +760,7 @@ function frame(now) {
     )
     walk.phase = f * f * (3 - 2 * f)
     if (f >= 1) {
+      splash(-vectors[dir][0], distance(walk.end, actor(cells, route)) === 2)
       past.push(dir)
       route.push(walk.end)
       walk = null
@@ -717,7 +773,7 @@ function frame(now) {
         }
         update('The gate opens.')
       } else {
-        fx(776, 1.05)
+        fx(cells.players === 2 && route.length % 2 === 0 ? 583 : 776, 1.05)
         update()
       }
     }

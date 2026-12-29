@@ -4,6 +4,28 @@ import * as T from 'three'
 import { court, gate, traveller, gem, aura } from './sculpt.js'
 
 let twin, moon, red, indicator, activeLight
+// Reuse a shallow pair of wake rings on each landing.
+let lake,
+  wake,
+  previousLength = 0,
+  sankAt = -10
+function makeWater() {
+  const group = new T.Group()
+  const g = new T.RingGeometry(0.959, 1, 52)
+  for (let n = 0; n < 2; n++) {
+    const m = new T.Mesh(
+      g,
+      new T.MeshBasicMaterial({
+        color: n ? 0xffbe82 : 0xffedb4,
+        transparent: true,
+        depthWrite: false,
+      }),
+    )
+    m.rotation.x = -pi / 2
+    group.add(m)
+  }
+  return group
+}
 let renderer,
   scene,
   camera,
@@ -40,6 +62,9 @@ function init() {
     antialias: true,
   })
   scene = new T.Scene()
+  lake = new T.Group()
+  wake = makeWater()
+  scene.add(lake, wake)
   camera = new T.OrthographicCamera(-6, 6, 6, -6, 0.1, 100)
   scene.add(new T.HemisphereLight(0xffedd9, 0xdf8fbb, 1.48))
   light = new T.DirectionalLight(0xffdf9e, 2.13)
@@ -240,6 +265,29 @@ export function setupBoard(list, d) {
   if (!renderer) init()
   for (let c of cells) scene.remove(c.tower)
   currentGate = null
+  sankAt = -10
+  previousLength = 0
+  lake.clear()
+  if (!models.shade) {
+    const shade = new T.Mesh(
+      new T.CircleGeometry(1, 32),
+      new T.MeshBasicMaterial({
+        color: 0x15132c,
+        transparent: true,
+        opacity: 0.19,
+        depthWrite: false,
+      }),
+    )
+    shade.rotation.x = -pi / 2
+    models.shade = shade
+  }
+  const cool = list.players === 2
+  light.color.set(cool ? 0xffedcd : 0xffdf9e)
+  light.intensity = cool ? 1.2 : 1.82
+  for (const [i, m] of wake.children.entries())
+    m.material.color.set(
+      cool ? (i ? 0x51b9fc : 0x9ccffe) : i ? 0xfd995e : 0xffedb4,
+    )
   cells = list
   const centerX = Math.max(...cells.map((c) => c.x)) * 0.5,
     centerZ = Math.max(...cells.map((c) => c.z)) * 0.5
@@ -247,6 +295,10 @@ export function setupBoard(list, d) {
     c.p = new T.Vector3((c.x - centerX) * space, 0, (c.z - centerZ) * space)
     const t = (c.tower = new T.Group())
     t.position.copy(c.p)
+    c.shade = models.shade.clone()
+    c.shade.position.copy(c.p)
+    c.shade.position.y = -0.91
+    lake.add(c.shade)
     scene.add(t)
     t.add((models[c.kind] || models.o).clone())
     if (c.kind === 'G') {
@@ -398,6 +450,22 @@ export function render(t, dt, route, d, target, walk, reduced) {
     )
   }
   attr.needsUpdate = true
+  // A sinking courtyard sends two waves across its own position, even
+  // when the turn has already passed to the other Keeper.
+  if (previousLength && previousLength + 1 === route.length && !reduced) {
+    sankAt = t
+    wake.position.copy(route.at(-1 - cells.players).p)
+    wake.position.y = -0.76
+  }
+  if (previousLength > route.length) sankAt = -10
+  previousLength = route.length
+  for (const [i, m] of wake.children.entries()) {
+    const q = (t - sankAt - i * 0.19) / 1.12
+    m.visible = q >= 0 && q < 1
+    if (!m.visible) continue
+    m.scale.setScalar(0.55 + 1.48 * (1 - (1 - q) ** 3))
+    m.material.opacity = Math.sin(Math.PI * Math.sqrt(q)) * 0.69
+  }
   if (lastStone !== p) {
     if (lastStone && route.includes(lastStone)) arrival = t
     else arrival = -10
@@ -457,11 +525,16 @@ export function render(t, dt, route, d, target, walk, reduced) {
   }
   for (let c of cells) {
     const gone = route.includes(c) && c !== p && c !== waiting && c.kind !== 'G'
-    c.tower.position.y +=
-      ((gone ? -16 : 0) - c.tower.position.y) *
-      (reduced ? 1 : 1 - Math.exp(-dt * (gone ? 3.8 : 16)))
-    c.tower.visible = c.tower.position.y > -9
-    if (c === p || c === waiting) c.tower.position.y = 0
+    if (c.sink == null || reduced) c.sink = Number(gone)
+    else c.sink = T.MathUtils.clamp(c.sink + dt * (gone ? 2.6 : -5), 0, 1)
+    if (c === p || c === waiting) c.sink = 0
+    c.tower.visible = c.shade.visible = c.sink < 1
+    const f = c.sink * c.sink
+    c.tower.scale.set(1 - f * 0.58, 1 - f, 1 - f * 0.58)
+    c.tower.position.y = -0.98 * f
+    c.shade.scale.setScalar(
+      (1 - f) * (1.04 + 0.032 * Math.cos(1.74 * t + c.id)),
+    )
     if (c.lamp) {
       c.lamp.visible = !route.includes(c)
       c.lamp.position.y = 0.072 + 0.061 * Math.sin(t * 2 + c.x + c.z * 3)

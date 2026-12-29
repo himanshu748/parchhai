@@ -6,11 +6,13 @@ A Keeper crosses a lake on her own shadow. Every step sinks a courtyard. Late in
 
 | Time | What to show |
 | --- | --- |
-| 0–12 s | Begin First Light. Turn right once and cross twice. The gate lifts, and a line retraces the journey. |
+| 0–12 s | Begin First Light. Turn right once and cross twice. The gate lifts. Save the illustrated route postcard. |
 | 12–26 s | Open Chapters → Dusk → The Broken Pier. Aim at the upper left lamp. Watch the shadow span the water and the budget drop when you cross. |
 | 26–45 s | Open Chapters → Twins → First Dawn. Move the Sun Keeper to the right. Move the Moon Keeper straight up. The diamond changes hands and a few windows light up. |
 | 45–55 s | Open Collection. Rotate the Keeper and Sunstone to show the 3D models. |
 | 55–60 s | Close on the night skyline and the two Keepers. |
+
+Enable the speaker before the first crossing. The splash follows the side of the screen where the stone sinks.
 
 To inspect an object, use Paint, Clay and Wire in the Collection.
 

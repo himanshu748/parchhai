@@ -122,3 +122,80 @@ header{gap:10px}#guide{font-size:9px}#controls{gap:9px}#status{right:5vw;top:cal
 #study button{border:1px solid #ffdc9154;color:#ffdfb2;background:#1d122944;min-height:35px;font:400 11px J;letter-spacing:.16em;text-transform:uppercase;padding:0 19px}
 #study button[aria-pressed=true]{background:#ffda93;color:var(--ink)}
 @media(max-height:630px){.gallery #vault{width:min(28vh,45vw)}#study button{min-height:28px}.gallery #dismiss{margin:0 auto}}
+/* Gilt stops echo the corners of the stepped courtyards. */
+#start,#next,#cross{position:relative;background:linear-gradient(118deg,#ffe9b9,#ffd38d 68%,#f9c885);font-weight:500}
+#start:after,#next:after,#cross:after{content:'';position:absolute;inset:4px;border:1px solid #91522f5c;clip-path:inherit;pointer-events:none}
+#cross.long{background:linear-gradient(118deg,#d4ffff,#81e1ed)}
+#cross:disabled{background:#22192a96;opacity:1;color:#d1bfae;box-shadow:none}
+#cross:disabled:after{border-color:#f9dda063}
+#logo .kicker{font-size:clamp(10px,1vw,15px);letter-spacing:.35em;color:#ffe1a2}
+#logo #seal{filter:drop-shadow(0 0 14px #ffb14d4d)}
+#logo h1{font-weight:500;letter-spacing:-.052em}
+#start{margin-top:clamp(24px,7.6vh,78px)}
+.sublinks .link{font-size:11px;color:#ffeac9;letter-spacing:.19em}
+#start svg{transition:transform .3s ease}
+#start:hover svg{transform:translateX(4px)}
+#logo{animation:rise .75s ease-out}
+@keyframes rise{from{opacity:0;translate:0 9px}}
+#name{letter-spacing:-.018em}
+#status{background:linear-gradient(100deg,#18132b54,#17142eb8);border:1px solid #ffe5b92e;border-radius:2px}
+#gems .lit{animation:kindle .46s ease-out}
+@keyframes kindle{from{box-shadow:0 0 18px 3px #ffcd6a;filter:brightness(1.45)}}
+#guide{color:#f7d2a3;font-size:10px;letter-spacing:.185em}
+#tip{text-shadow:0 2px 8px #0c0d18}
+@media(max-aspect-ratio:4/5){#start{margin-top:4vh}#logo .kicker{font-size:10px}#guide{font-size:9px}}
+@media(max-height:550px){#start{margin-top:16px}}
+@media(max-width:680px) and (min-height:551px){
+ #status{left:calc(4vw + 52px);right:auto;background:none;border:none;top:calc(max(env(safe-area-inset-top),4vh) + 46px);padding:0;text-align:left}
+ #count{font-size:10px;color:#ffe2a7;letter-spacing:.16em}
+ #gems{justify-content:flex-start;margin:6px 0}
+}
+#illustration{position:relative;width:100%;margin:20px auto 12px;aspect-ratio:112/34;overflow:hidden;clip-path:polygon(0 12px,12px 0,calc(100% - 12px) 0,100% 12px,100% calc(100% - 12px),calc(100% - 12px) 100%,12px 100%,0 calc(100% - 12px))}
+#illustration:after{content:'';position:absolute;inset:5px;border:1px solid #ffdf9b60;clip-path:inherit}
+#view{animation:pan .9s ease-out}
+@keyframes pan{from{transform:scale(1.04);opacity:.4}}
+#dialog.atlas,#dialog.letter{background:radial-gradient(ellipse at 50% 5%,#50263cec,#1c162ef7 66%,#121128fa)}
+#dialog.atlas article,#dialog.letter article{width:min(89%,540px,68vh);padding:20px 0}
+.atlas #heading{font-size:clamp(35px,5.3vh,55px);margin:12px 0 19px}
+.atlas #choices .acts button {border-bottom:1px solid #ffdc8821;background:transparent;color:#d7b9ac;letter-spacing:.13em}
+.atlas #choices .acts button[aria-pressed=true]{background:linear-gradient(0deg,#efae4d19,transparent);color:#ffe5a2;border-bottom-color:#ffdd87}
+.atlas #choices p{font-size:clamp(18px,2.6vh,22px);margin:4px auto 7px}
+.atlas #choices{gap:5px}
+.atlas #choices>button{border:0;background:none;border-bottom:1px solid #ffdc992c;min-height:clamp(48px,7.4vh,68px);padding:0 7px}
+.atlas #choices>button:hover{background:#ffcc8812}
+.atlas #choices>button svg{stroke:none;width:30px;height:30px;margin-right:20px}
+.atlas #choices small{width:40px}
+.atlas #choices b{font-size:clamp(19px,3vh,27px)}
+.atlas #dismiss{margin-top:4px}
+#dialog.letter article{width:min(89%,525px,63vh)}
+.letter #trace svg{max-height:13vh;width:140px}
+.letter #heading{font-size:clamp(38px,6vh,62px);margin:2.6vh 0 1.2vh}
+.letter #copy{font-size:clamp(20px,3.1vh,28px);color:#f1d9c3;margin:auto;max-width:460px}
+.letter #next{display:flex;margin:3.7vh auto 1.4vh}
+.letter .link{display:inline-flex;padding:0 12px;letter-spacing:.14em;font-size:11px;margin:0}
+#postcard:before{content:'↓';color:#ffd793;margin-right:6px;font-size:17px}
+#dialog.letter #overline,#dialog.atlas #overline{font-size:clamp(9px,1.28vh,12px);letter-spacing:.18em}
+@media(max-width:410px){
+ .atlas #choices .acts button{font-size:10px;letter-spacing:.09em}
+ .atlas #choices>button svg{width:25px;height:25px;margin-right:12px}
+ .atlas #choices small{width:28px;font-size:10px}
+ .atlas #choices b{font-size:20px}
+ .atlas #choices span{font-size:11px}
+ .letter .link{padding:0 8px;font-size:10px}
+}
+@media(max-height:670px){
+ .atlas #illustration{display:none}
+ .atlas #choices>button{min-height:42px}
+ .atlas #choices p{font-size:17px}
+ .atlas #heading{margin:6px 0}
+ .letter #illustration{margin:10px auto}
+}
+@media(max-height:550px){
+ #dialog.atlas article,#dialog.letter article{width:min(92%,490px);padding:8px 0}
+ .atlas #heading,.letter #heading{font-size:30px;margin:6px 0}
+ .letter #illustration{max-width:220px}
+ .atlas #choices>button,.atlas #choices .acts button{min-height:32px}
+ .atlas #choices>button svg{height:21px}
+ .letter #next{margin:12px auto 2px;min-height:42px}
+ .atlas .note{display:none}
+}

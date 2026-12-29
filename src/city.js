@@ -1,4 +1,6 @@
-// Scenery is drawn at device resolution once per resize. Only birds, dust and silk move.
+import { bough, mirror, shimmer } from './lake.js'
+let midnight = false
+// Store painted scenery once per resize. The foreground has its own clock.
 const TAU = 2 * Math.PI
 let litWindows = [],
   recording = false,
@@ -154,12 +156,14 @@ export function paint(isTitle, stage = 0) {
   sx = w * (title ? (mobile ? 0.595 : 0.733) : 0.76)
   sy = ground - h * (title ? (mobile ? 0.192 : 0.285) : 0.134)
   rad = Math.min(w * (mobile ? 0.212 : 0.119), h * (title ? 0.198 : 0.091))
-  const night = !title && stage >= 12
+  const night = !title && stage >= 12,
+    teal = !title && stage >= 4 && stage < 8
+  midnight = night
   c.canvas.style.filter =
-    title || night
+    title || night || teal
       ? 'none'
       : 'hue-rotate(' +
-        [0, -19, 8, -28, 314, -10, 300, 13, -12, -24, -38, -53][stage] +
+        [0, -14, 9, -26, 174, 147, 192, 166, -17, -30, -41, -55][stage] +
         'deg)'
   c.fillStyle = gradient(c.createLinearGradient(0, 0, 0, ground), [
     '#241d41',
@@ -272,6 +276,7 @@ export function paint(isTitle, stage = 0) {
     c.fillRect(x, y, rand() * w * 0.048, rand() * 2 + 0.4)
   }
   c.globalAlpha = 1
+  mirror(c, w, h, ground, sx, rad, night, title)
   for (let m of [-1, 1]) {
     c.save()
     if (m < 0) {
@@ -294,7 +299,7 @@ export function paint(isTitle, stage = 0) {
     // A stepped landing with stone inlay
     const X = w * (mobile ? 0.27 : 0.591),
       Y = h * (mobile ? 0.823 : 0.764),
-      u = Math.min(h * 0.145, w * 0.189)
+      u = Math.min(h * 0.164, w * 0.221)
     hero = { x: X, y: Y, u }
     c.fillStyle = '#25182f'
     c.fillRect(X - u * 1.34, Y, u * 1.96, h - Y)
@@ -356,6 +361,23 @@ export function paint(isTitle, stage = 0) {
     '#130f21bb',
   )
   recording = false
+  if (teal) {
+    c.globalCompositeOperation = 'color'
+    c.fillStyle = gradient(c.createLinearGradient(0, 0, 0, h), [
+      '#253853',
+      '#609fa5',
+      '#1d727c',
+      '#21405e',
+      '#151b34',
+    ])
+    c.fillRect(0, 0, w, h)
+    c.globalCompositeOperation = 'source-over'
+    c.fillStyle = '#04284244'
+    c.fillRect(0, 0, w, h)
+    glow(c, sx, sy, rad * 2.05, '#fff2c0', '#ffe09a7d', '#f9af8200')
+    c.fillStyle = '#fff0be'
+    dot(c, sx, sy, rad * 0.94)
+  }
   if (night) {
     c.globalCompositeOperation = 'color'
     c.fillStyle = gradient(c.createLinearGradient(0, 0, 0, h), [
@@ -394,13 +416,25 @@ export function paint(isTitle, stage = 0) {
     }
   }
   // Re-establish the skyline in front of the moon.
-  if (night) {
+  if (night || teal) {
     c.save()
     c.beginPath()
-    c.rect(0,0,w,ground)
+    c.rect(0, 0, w, ground)
     c.clip()
-    palace(c, sx + rad * 0.15, ground, rad * 1.57, '#112e52', '#658eab')
+    palace(
+      c,
+      sx + rad * 0.15,
+      ground,
+      rad * 1.57,
+      teal ? '#173541' : '#112e52',
+      teal ? '#ffcb83' : '#658eab',
+    )
     c.restore()
+  }
+  if (title) {
+    const k = Math.min(w / 1090, h / 714)
+    bough(c, w, -9, k * (mobile ? 1.21 : 1))
+    if (!mobile) bough(c, 0, -22, k * 0.72, 29, -1)
   }
   // Film grain
   const grain = c.getImageData(0, 0, c.canvas.width, c.canvas.height)
@@ -436,7 +470,8 @@ export function breeze(t, filled = 0, reduced = false) {
     }
     c.restore()
   }
-  for (let i = 0; i < 64; i++) {
+  shimmer(c, w, h, ground, sx, rad, t, title, midnight, lightLevel)
+  for (let i = 0; i < 48; i++) {
     const x = rand() * w + Math.sin(t * 0.54 + i) * 11,
       y = (rand() * h + h - ((t * (rand() * 9 + 3)) % h)) % h
     c.fillStyle = 'rgba(255,225,153,' + (0.34 + Math.sin(t + i) * 0.28) + ')'
