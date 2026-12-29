@@ -2,7 +2,7 @@ import { recordWake, wakeBook, wakeAt, splitText } from './wake.mjs'
 import { advance, courses, launch, point, aimLamp } from './current.mjs'
 import { riverPaint, chart } from './river-paint.js'
 import { el, reduced } from './ui.js'
-import { warmBoard } from './assets.js'
+import { prepareShore, warmBoard } from './assets.js'
 import { ensurePainting } from './paintings.js'
 import { shoreName } from './shores.js'
 import { paint, breeze } from './city.js'
@@ -33,7 +33,7 @@ export function createRiver({ sound, storage, home, journey }) {
   let weatherAt = -Infinity
   function resize() {
     weatherAt = -Infinity
-    const d = Math.min(1.6, devicePixelRatio, Math.sqrt(1900000 / (innerWidth * innerHeight)))
+    const d = Math.min(1.4, devicePixelRatio, Math.sqrt(1600000 / (innerWidth * innerHeight)))
     const width = Math.round(innerWidth * d),
       height = Math.round(innerHeight * d)
     if (canvas.width !== width) canvas.width = width
@@ -43,7 +43,7 @@ export function createRiver({ sound, storage, home, journey }) {
     draw()
   }
   function draw() {
-    if (weatherAt === -Infinity || (!reduced && state.t - weatherAt >= 0.048)) {
+    if (weatherAt === -Infinity || (!reduced && state.t - weatherAt >= 0.062)) {
       breeze(reduced ? 0 : state.t, state.lit / courses[state.course].lights.length, reduced)
       weatherAt = state.t
     }
@@ -103,7 +103,7 @@ export function createRiver({ sound, storage, home, journey }) {
     sound.cue('lake')
     resize()
     if (story) {
-      warmBoard()
+      prepareShore()
       ensurePainting('horizons')
       ensurePainting(shoreName(innerWidth, innerHeight, 0))
     }
@@ -114,12 +114,15 @@ export function createRiver({ sound, storage, home, journey }) {
     if (panel.hidden) return
     stop()
     panel.hidden = true
-    if (next) journey()
-    else home()
+    if (next) {
+      warmBoard()
+      journey()
+    } else home()
   }
   function finish() {
     done = true
     stop()
+    if (main) warmBoard()
     const i = state.course
     const run = recorder.finish(state.snags)
     const time = run.time / 1000

@@ -6,6 +6,19 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 const loader = new GLTFLoader()
 export const pieces = {}
 const pending = new Map()
+const modelsOnLake = ['sun', 'tara', 'lantern', 'prism']
+const waiting = new Map()
+// Let the browser receive the model files while sailing, leaving texture
+// decoding and mesh construction until the boat lands or the player skips.
+export function prepareShore() {
+  if (!external(MODEL_DATA.sun)) return
+  for (const name of modelsOnLake)
+    if (!pending.has(name) && !waiting.has(name))
+      waiting.set(
+        name,
+        bytes(MODEL_DATA[name]).catch(() => null),
+      )
+}
 function request(name) {
   if (!pending.has(name))
     pending.set(
@@ -18,7 +31,10 @@ function request(name) {
   return pending.get(name)
 }
 async function load(name) {
-  const obj = (await loader.parseAsync(await bytes(MODEL_DATA[name]), '')).scene
+  const data = waiting.get(name)
+  waiting.delete(name)
+  const content = (data && (await data)) || (await bytes(MODEL_DATA[name]))
+  const obj = (await loader.parseAsync(content, '')).scene
   const mesh = obj.getObjectByProperty('isMesh', true)
   const tex = mesh.material.map
   tex.anisotropy = 4
@@ -38,7 +54,7 @@ async function load(name) {
 }
 let batch
 export function warmBoard() {
-  return (batch ??= Promise.all(['sun', 'tara', 'lantern', 'prism'].map(request)).then(() => {
+  return (batch ??= Promise.all(modelsOnLake.map(request)).then(() => {
     batch = null
     window.dispatchEvent(new Event('artready'))
   }))

@@ -87,6 +87,9 @@ with sync_playwright() as api:
                     page.wait_for_function(
                         "document.getElementById('postalCount').textContent.includes('1 / 3')"
                     )
+                    if mode == "normal":
+                        assert not page.get_attribute("html", "data-artwork")
+                        assert len([p for p in seen if p.endswith(".glb")]) == 4, seen
                     page.tap("#riverSkip")
                 page.wait_for_selector("#play")
                 page.tap("#right")
