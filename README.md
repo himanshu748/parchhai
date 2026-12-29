@@ -2,9 +2,9 @@
 
 # Parchhai
 
-A red-hooded Keeper carries the last lantern across a lake of sinking courtyards. Sixteen story chapters and a daily puzzle, playable with touch, mouse or keyboard.
+A red-hooded Keeper carries the last lantern across a lake of sinking courtyards. Sixteen story chapters, a daily puzzle and an editor for sending a friend a lake of their own. Play with touch, mouse or keyboard.
 
-[Gameplay · 22 seconds](docs/gameplay.mp4) &nbsp; / &nbsp; [How a Shadow Became a Bridge · 42 seconds](docs/making-of.mp4) &nbsp; / &nbsp; [Model credits](models/README.md)
+[Gameplay · 35 seconds](docs/gameplay.mp4) &nbsp; / &nbsp; [How a Shadow Became a Bridge · 42 seconds](docs/making-of.mp4) &nbsp; / &nbsp; [Model credits](models/README.md)
 
 ## Play offline
 
@@ -15,6 +15,22 @@ At the end of a chapter, **Save postcard** creates a 1200 × 1500 PNG with the v
 Choose **Watch crossing** after a win for a water-level replay of the actual route. Space pauses or resumes it. Escape returns to the letter. Reduced motion keeps an overhead view with stepped moves. **Chapters → Save atlas** exports a 1440 × 2000 illustrated map with your completion marks and gold seals. The atlas leaves out the solutions.
 
 **Daily** opens a common puzzle for the current UTC date. It rotates through 365 unique boards, then repeats. The clock is local to your device. A puzzle already in play stays put at midnight. Daily play leaves your story save untouched. Return to the title to start a new day's lake. Use #daily to launch directly. There is no server, account or leaderboard.
+
+## Paper Boats
+
+Open the paper boat at the bottom of the title screen. On the Solo example there are five ways home. Choose **Make unique**. A single lamp changes to a diagonal sign and only one route remains. Use Undo to see the difference. Solo and Twins have independent local drafts. The grid allows nine lamps and up to two long shadows.
+
+- Choose a brush and tap a square. The sun, moon and gate are fixed. A second tap with the same brush removes a lamp or sign.
+- **Play lake** and **Share puzzle** become available when at least one winning route exists. Multiple solutions are welcome. **Make unique** appears only if placing signs can isolate a single route.
+- **Share puzzle** creates a code or a link on a web host. Save invitation makes a PNG with the question and its code. A Daily win also offers a spoiler-free invitation, even after that UTC date has passed.
+- **Open code** accepts a code or a complete puzzle URL. Try `24GH-ZJ2A` for the one-sign solo example or `22YG-HK4J` for the twin challenge. Add `#boat=22YG-HK4J` to the game address on a fresh load. Opening a code goes straight to play. Choosing to edit the lake loads it into the corresponding draft with Undo available.
+- The code records the square types, start configuration and stretch allowance plus a check character for typos. It carries no solution, player details or file path. Completion, hints and undo in a boat leave your story progress and daily result alone.
+
+### How the editor finds the fewest signs
+
+Each solution records one bit per plain lamp, indicating whether the departure is diagonal. A sign keeps only the routes whose bit at that lamp agrees with the sign. The editor searches subsets of lamps in ascending order of size and stops as soon as one route can be isolated. Two routes with identical departure bits can never be distinguished by adding signs. If every route has a match, the editor suggests moving a lamp. This calculation runs locally on an edit.
+
+## Playing the story
 
 Choose Collection on the title screen to rotate the three models by dragging or using the arrow keys. Compare Paint, Clay and Wire to see the texture, surface and triangle structure.
 
@@ -27,10 +43,13 @@ Rotate the light. Your shadow becomes a bridge when it reaches a neighbouring la
 | Turn one step | Swipe left or right, or use the circle arrows | Left / right or A / D |
 | Aim at a lamp | Tap a neighbouring lamp | Turn until the bridge lights up |
 | Move | Tap the aligned lamp or press Cross | Space or Enter |
+| Preview one turn | Hold Cross or Stretch, then release | Hold P |
 | Undo | Curved back arrow | Z |
 | Find a viable next move | Light bulb | H |
 | Pause or read rules | Question mark | Escape |
 | Return to title | Back arrow at top left | Focus the arrow and press Enter |
+
+Hold a lit crossing to see all legal exits on the next turn. In Twins the arrows start at the other Keeper. A blue line spans a gap. The two downward chevrons show which stone will sink. Release to return with your gold eligibility intact. The preview uses movement rules only and makes no prediction about how a later choice will turn out.
 
 The hint button aims at a viable crossing. When a route becomes impossible, it offers to rewind to the nearest point with a winning continuation. At a dead end that option appears automatically. A new attempt earns gold if you reach the gate without hints or undo. Getting a hint never blocks a win. The game respects reduced motion preferences.
 
@@ -67,6 +86,9 @@ For browser tests install Python Playwright and its Chromium browser. Optionally
 
 | Command | Coverage |
 | --- | --- |
+| node check-boats.mjs | Check 1,460 editor cases. Validate route counts, single-symbol typo detection, sign changes and minimum sign counts on a sample of multi-sign puzzles. |
+| python paper.py | Check a complete invitation round trip, two-Keeper solve, responsive layouts and URL reopening. |
+| python lookahead.py | Check previews, short taps, long-shadow budgets, keyboard input, turn handoff and gold. |
 | python encore.py | Export the atlas, finish a two-Keeper daily across midnight, check its dated postcard, exit a paused replay and resume the saved story to gold. |
 | python album.py | Check the illustrated menu, sound controls and postcard downloads from the first and last chapters. |
 | python resume.py | Check launch links, saved routes, restored turns, gallery modes and invalid save handling. |
@@ -77,6 +99,8 @@ For browser tests install Python Playwright and its Chromium browser. Optionally
 | python smoke.py | Longer mixed touch and desktop run across all chapters. |
 
 - src/levels.mjs contains the maps, legal moves and route solver.
+- src/boats.mjs encodes levels and finds unique solutions. src/workshop.js handles drawing, sharing and editing.
+- src/preview.js projects the next legal exits without using the hint solver.
 - src/play.js handles input, progress, sound effects and the play loop.
 - src/city.js draws the skyline, water, birds and traveller in the opening.
 - src/lake.js paints flowering branches, mirrored water, drifting petals and floating lamps.

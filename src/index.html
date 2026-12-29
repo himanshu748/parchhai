@@ -7,16 +7,23 @@
 <symbol id="undo" viewBox="0 0 24 24"><path d="M3 9h11a6 6 0 0 1 0 12h-3M9 3 3 9l6 6"/></symbol>
 <symbol id="hint" viewBox="0 0 24 24"><path d="M10 21h4M9 18c0-4-4-4-4-9a7 7 0 0 1 14 0c0 5-4 5-4 9zM12 8v5m-2-3h4"/></symbol>
 <symbol id="rotate" viewBox="0 0 24 24"><path d="M5 16a8 8 0 1 1 13 2M5 10v6h6"/></symbol>
-<symbol id="arrow" viewBox="0 0 24 24"><path d="M2 12h20m-7-7 7 7-7 7"/></symbol></defs></svg>
+<symbol id="arrow" viewBox="0 0 24 24"><path d="M2 12h20m-7-7 7 7-7 7"/></symbol><symbol id="origami" viewBox="0 0 88 52">
+<path d="M11 38h66M25 42h42M17 46h17m6 0h10" stroke="#e8a972" fill="none"/>
+<path fill="#e59866" d="M3 14l40 10 42-10-15 20H19Z"/>
+<path fill="#ffda92" d="M19 25 41 3l25 23Z"/><path fill="#fff0ce" d="M41 3l6 23H19Z"/>
+<path fill="#fff1c9" d="M3 14l63 20H19Z"/><path fill="#f5bb78" d="M85 14 24 34h46Z"/>
+<path fill="#b15144" d="M24 34l19-6 20 6Z"/>
+</symbol></defs></svg>
 <section id="home">
 <div id="logo"><svg viewBox="0 0 160 64" id="seal" aria-hidden="true"></svg>
 <h1>Parchhai</h1>
 <div class="kicker">A tale of light &amp; shadow</div>
 <button id="start" class="primary"><span>Begin journey</span><svg><use href="#arrow"/></svg></button>
 <div class="sublinks"><button id="chapters" class="link">Chapters</button><i></i><button id="daily" class="link" title="A new lake at midnight UTC">Daily</button><i></i><button id="galleryBtn" class="link">Collection</button></div></div>
+<button id="boats" title="Paper Boats · Make a puzzle"><svg viewBox="0 0 88 52"><use href="#origami"/></svg><span>Paper Boats</span></button>
 </section>
 <nav><label id="audioState" for="sound">Sound off</label><button id="sound" class="disc" title="Turn on sound" aria-label="Turn on sound"><svg><use href="#mute"/></svg></button></nav>
-<section id="play" hidden>
+<section id="play" hidden><div id="forecast" aria-hidden="true" hidden></div>
 <header><button id="homeBtn" class="disc" aria-label="Return to title" title="Return to title"><svg><use href="#back"/></svg></button>
 <div><small id="num"></small><h2 id="name"></h2></div></header>
 <button id="rules" class="disc" aria-label="Rules and restart" title="Rules and restart">?</button><div id="status"><span id="count"></span><div id="gems"></div></div>
@@ -25,7 +32,7 @@
 <button id="reclaim" hidden></button><div id="controls">
 <button id="undoBtn" class="disc" title="Undo (Z)" aria-label="Undo"><svg><use href="#undo"/></svg></button>
 <button id="left" class="disc spin" title="Turn left (←)" aria-label="Turn shadow left"><svg><use href="#rotate"/></svg></button>
-<button id="cross" class="primary">Cross</button>
+<button id="cross" title="Tap to cross. Hold here or hold P to preview the next turn." class="primary">Cross</button>
 <button id="right" class="disc spin" title="Turn right (→)" aria-label="Turn shadow right"><svg><use href="#rotate"/></svg></button>
 <button id="help" class="disc" title="Hint (H) · forfeits gold for this run" aria-label="Hint"><svg><use href="#hint"/></svg></button>
 </div>
@@ -40,6 +47,39 @@
 <div id="relic"><button id="prevModel" class="disc" aria-label="Previous model"><svg><use href="#back"/></svg></button>
 <div id="vault"><canvas id="turntable" tabindex="0"></canvas></div>
 <button id="nextModel" class="disc" aria-label="Next model"><svg><use href="#arrow"/></svg></button></div>
-<small id="rotateLabel">Drag to rotate</small><div id="study"><button aria-pressed="true">Paint</button><button aria-pressed="false">Clay</button><button aria-pressed="false">Wire</button></div></div><div id="illustration" hidden><canvas id="view" width="1120" height="340"></canvas></div><div id="trace" hidden></div><h2 id="heading"></h2><p id="copy"></p><div id="credit"><span id="source"></span><br>Adapted for Parchhai · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a></div><div id="choices"></div><button class="primary" id="next"></button><button class="link" id="replay">Watch crossing</button><button class="link" id="atlasPrint">Save atlas</button><button class="link" id="dismiss"></button><button id="postcard" class="link" hidden>Save postcard</button></article></section>
+<small id="rotateLabel">Drag to rotate</small><div id="study"><button aria-pressed="true">Paint</button><button aria-pressed="false">Clay</button><button aria-pressed="false">Wire</button></div></div><div id="illustration" hidden><canvas id="view" width="1120" height="340"></canvas></div><div id="trace" hidden></div><h2 id="heading"></h2><p id="copy"></p><div id="credit"><span id="source"></span><br>Adapted for Parchhai · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a></div><div id="choices"></div><button class="primary" id="next"></button><button class="link" id="replay">Watch crossing</button><button class="link" id="atlasPrint">Save atlas</button><button class="link" id="dismiss"></button><button id="postcard" class="link" hidden>Save postcard</button><button id="invitation" class="link" hidden>Save puzzle for a friend</button></article></section>
+<section id="paper" role="dialog" aria-modal="true" aria-labelledby="paperTitle" hidden>
+  <div id="sheet">
+    <div class="paperHead">
+      <button class="disc" id="paperExit" aria-label="Return to title"><svg><use href="#back"/></svg></button>
+      <div><small>Make a puzzle</small><h2 id="paperTitle">Paper Boats</h2></div>
+      <svg viewBox="0 0 88 52" aria-hidden="true"><use href="#origami"/></svg>
+    </div>
+    <div id="lakePanel">
+      <div id="boatType">
+        <div id="keepers" role="group" aria-label="Keepers"><button>Solo</button><button>Twins</button></div>
+        <span id="boatTally"></span>
+      </div>
+      <div id="pond" role="group" aria-label="Design the lake"></div>
+      <div id="boatTools"><button id="boatUndo">Undo</button><button id="erase">Clear</button><button id="sample">Example</button></div>
+    </div>
+    <div id="paperTools">
+      <div id="brushes" role="group" aria-label="Choose a brush"></div>
+      <span id="brushTip" role="status"></span>
+      <div class="paperRow"><span>Long shadows</span><div id="lengths" role="group" aria-label="Long shadows"><button>0</button><button>1</button><button>2</button></div></div>
+      <div class="paperResult" aria-live="polite"><h3 id="oneWay"></h3><button id="carve"></button><span id="routeNote"></span></div>
+      <button id="sail" class="primary">Play lake <svg><use href="#arrow"/></svg></button>
+      <div class="mailActions"><button id="fold">Share puzzle</button><button id="readBoat">Open code</button></div>
+    </div>
+    <div id="paperMail" hidden>
+      <h3 id="mailTitle"></h3><p id="mailText"></p>
+      <input id="boatCode" aria-label="Boat code" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" maxlength="1024" placeholder="XXXX-XXXX">
+      <div id="outgoing"><button class="primary" id="copyBoat">Copy code</button><button class="link" id="saveBoat">Save invitation</button></div>
+      <button class="primary" id="receive">Play puzzle</button>
+      <div id="boatStatus" role="status"></div>
+      <button class="link" id="mailBack">Back to drawing</button>
+    </div>
+  </div>
+</section>
 <div id="fade"></div>
 <script>/*game*/</script></body></html>

@@ -3,13 +3,14 @@ from playwright.sync_api import sync_playwright
 from pathlib import Path
 import os
 with sync_playwright() as pp:
- b=pp.chromium.launch(executable_path=os.getenv('CHROME'),args=['--no-sandbox','--enable-unsafe-swiftshader','--use-angle=swiftshader'])
+ b=pp.chromium.launch(executable_path=os.getenv('CHROME'),args=['--disable-accelerated-2d-canvas','--disable-gpu-compositing','--no-sandbox','--enable-unsafe-swiftshader','--use-angle=swiftshader'])
  p=b.new_page(viewport=dict(width=390,height=844),reduced_motion="reduce")
  # Limit raster workload on CPU-only browsers without changing layout.
  p.add_init_script("Object.defineProperty(window,'devicePixelRatio',{get:()=>0.5})")
  errors=[]
  p.on('pageerror',lambda err:errors.append(err) or print('Error',err,flush=True))
  p.on('console',lambda m:print(m.text[:180],flush=True))
+ p.set_default_timeout(90000)
  p.goto(Path('Parchhai.html').resolve().as_uri())
  p.wait_for_selector('html[data-artwork="keeper lantern prism"]',state='attached')
  result=p.evaluate("""async()=>{

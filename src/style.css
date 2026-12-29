@@ -232,3 +232,120 @@ header{gap:10px}#guide{font-size:9px}#controls{gap:9px}#status{right:5vw;top:cal
 #atlasPrint{display:none}
 .atlas #atlasPrint,.atlas #dismiss{display:inline-flex;font-size:10px;padding:0 14px}
 .atlas #atlasPrint{color:var(--gold)}
+
+/* The boat sits in the water outside the title menu. */
+#boats{position:absolute;right:4vw;bottom:4vh;flex-direction:column;letter-spacing:.18em;text-transform:uppercase;font-size:11px;text-shadow:0 1px 6px #10091d,0 2px 12px #10091d;padding:6px}
+#boats svg{width:78px;height:auto;stroke:none;animation:floatBoat 4s ease infinite;filter:drop-shadow(0 3px 8px #ee7a4455)}
+#boats:hover{color:var(--gold)}
+@keyframes floatBoat{0%,100%{transform:rotate(-3deg)}50%{transform:translateY(-4px) rotate(3deg)}}
+@media(max-aspect-ratio:4/5){#boats{bottom:max(2vh,env(safe-area-inset-bottom));right:5vw;font-size:10px}#boats svg{width:60px}}
+#paper{
+  z-index:3;display:grid;overflow:auto;touch-action:pan-y;overscroll-behavior:contain;
+  background:radial-gradient(ellipse at 72% 0,#603047cf,transparent 72%),linear-gradient(#161426ea,#0c1227fa);
+  backdrop-filter:blur(14px);
+}
+#sheet{width:min(92vw,980px);padding:max(24px,env(safe-area-inset-top)) 0 max(18px,env(safe-area-inset-bottom));margin:auto;
+ display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);column-gap:7%;align-items:center;
+ grid-template-areas:'lake head' 'lake tools';text-align:center;color:#ffedcd}
+.paperHead{grid-area:head;display:flex;align-items:center;justify-content:space-between;gap:6px;align-self:end;margin-bottom:clamp(16px,3vh,30px)}
+.paperHead small{font-size:10px;letter-spacing:.28em}
+#paperTitle{font-size:clamp(36px,4vw,54px);line-height:1.07;letter-spacing:-.035em}
+.paperHead>svg{width:64px}
+#paperExit{margin:0 10px}
+#lakePanel{grid-area:lake;width:min(100%,66vh);min-width:276px;justify-self:center}
+#pond{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;padding:3%;position:relative;
+ border:1px solid #ffd99480;box-shadow:inset 0 0 0 4px #1a182f,inset 0 0 0 5px #f6bd7b45,0 18px 58px #0d061854;
+ background:repeating-linear-gradient(176deg,#b1e2ed05 0 1px,transparent 1px 6px),radial-gradient(ellipse at 70% 10%,#624151,#312d49 45%,#111933)}
+#pond button{aspect-ratio:1;position:relative;min-width:0;width:100%;padding:0;background:linear-gradient(#804e47,#482739);color:#ffdc90;
+ clip-path:polygon(12% 0,88% 0,100% 12%,100% 88%,88% 100%,12% 100%,0 88%,0 12%)}
+#pond button:before{content:'';position:absolute;inset:5%;border:1px solid #fbd59470}
+#pond button:focus-visible,#pond button:hover:enabled{background:#925654;box-shadow:inset 0 0 0 4px #ffdeab}
+#pond button[data-mark="."]{background:#01072316;color:#96b6d0a8}
+#pond [data-mark="."]:before{border:1px dashed #aed5ff25}
+#pond [data-mark="G"]{background:#1e5259;color:#fff2b6}
+#pond [data-mark="S"]{background:#963f32;color:#ffdc88}
+#pond button:disabled{opacity:1}
+#pond [data-mark="x"],#pond [data-mark="T"]{background:linear-gradient(#255767,#262a4d);color:#89edff}
+#pond button svg{width:59%;height:59%;filter:drop-shadow(0 0 6px #f9bc435c)}
+.inked{animation:inked .25s ease-out}
+@keyframes inked{from{transform:translateY(-7px) scale(1.2);opacity:0}}
+#boatType,.paperRow,#boatTools,.mailActions{display:flex;align-items:center;justify-content:space-between}
+#boatType{margin-bottom:12px}
+#boatTally,.paperRow{font-size:15px;color:#f7d8b6}
+#boatTools{margin-top:4px}
+#boatTools button,.mailActions button,#carve{font-size:13px;color:#ffe2ae;letter-spacing:.075em;min-height:42px}
+#boatTools button:enabled:hover,.mailActions button:enabled:hover{color:white;text-decoration:underline;text-underline-offset:6px}
+#keepers,#brushes,#lengths{display:flex;gap:2px;align-items:stretch}
+#paper button[aria-pressed]{background:#110c2488;border:1px solid #ffcf8c38;min-height:41px;color:#eed8c8;letter-spacing:.02em;font-size:14px;padding:0 14px}
+#paper button[aria-pressed=true]{border-color:#ffdc90;background:#ffda98;color:#20142b}
+#paper #brushes button{flex:1;flex-direction:column;padding:6px 3px;gap:3px}
+#brushes svg{width:24px;height:24px}
+#paperTools,#paperMail{grid-area:tools;align-self:start}
+#brushTip,#routeNote,#boatStatus{display:block;font-size:14px;color:#efd7ca;line-height:1.28;text-wrap:balance}
+#brushTip{min-height:50px;padding:9px 0 4px}
+.paperRow{border-block:1px solid #ffdda933;padding:12px 0}
+#paper h3{font:500 clamp(32px,4.4vh,44px)/1.05 CG;letter-spacing:-.03em;margin:0}
+.paperResult{display:flex;flex-direction:column;justify-content:center;align-items:center;min-height:124px}
+#carve{text-decoration:underline;text-underline-offset:5px}
+#routeNote:not(:empty){padding:8px 3px 0}
+#sail{min-width:60%}
+.mailActions{justify-content:center;gap:14px;margin-top:8px}
+#paperMail{align-self:center}
+#mailText{font-size:23px;margin:15px 0;text-wrap:balance}
+#boatCode{display:block;width:100%;user-select:text;-webkit-user-select:text;font:26px J;letter-spacing:.12em;color:#fff3d6;background:#17152ba6;border:1px solid #e4b679a1;text-align:center;padding:10px 8px;margin:16px 0 20px}
+#boatStatus{margin-top:10px}
+#paperMail .link{margin-top:0}
+@media(max-width:735px){
+ #sheet{grid-template-columns:1fr;grid-template-areas:'head' 'lake' 'tools';width:min(91vw,420px);padding-top:max(10px,env(safe-area-inset-top))}
+ #lakePanel{width:100%;min-width:0}
+ #pond{width:min(100%,36vh);min-width:min(100%,225px);margin:auto}
+ #paperTitle{font-size:34px}.paperHead{margin-bottom:6px}
+ #boatType{margin-bottom:6px}#boatTools{margin:0}
+ #paper button[aria-pressed]{min-height:35px}
+ #boatTools button,.mailActions button{min-height:36px}
+ #brushTip{min-height:39px;font-size:13px;padding:5px 0 3px}
+ .paperRow{padding:5px 0}
+ .paperResult{min-height:90px}
+ #paper h3{font-size:30px}
+ #routeNote{font-size:13px}
+ #sail{min-height:45px}
+ .mailActions{margin-top:1px}
+ #sheet:has(#paperMail:not([hidden])) #lakePanel{display:none}
+}
+
+#dialog{touch-action:pan-y}
+#forecast{position:absolute;inset:0;background:#170f2a48;pointer-events:none}
+#forecast svg{filter:drop-shadow(0 1px 2px #201329) drop-shadow(0 0 6px #5e3852)}
+#cross{touch-action:none;-webkit-touch-callout:none}
+#forecast:not([hidden]) ~ footer #cross{background:#f7e9c9}
+@media(max-height:545px) and (min-width:736px){
+ #sheet{padding:6px 0;column-gap:5%;grid-template-columns:1fr 1.15fr}
+ .paperHead{margin-bottom:5px}
+ .paperHead small{display:none}
+ #paperTitle{font-size:32px}
+ #lakePanel{min-width:242px;width:min(100%,72vh)}
+ #paper button[aria-pressed]{min-height:32px}
+ #boatType{margin-bottom:5px}
+ #boatTools,.mailActions{margin-top:0}
+ #boatTools button,.mailActions button{min-height:34px}
+ #brushTip{min-height:34px;padding:4px 0 0;font-size:13px}
+ .paperRow{padding:5px 0}
+ .paperResult{min-height:85px}
+ #routeNote{font-size:13px}
+ #sail{min-height:41px}
+}
+@media(max-height:700px) and (max-width:735px){
+ #paperTitle{font-size:29px}
+ .paperHead small{display:none}
+ #pond{min-width:min(100%,202px)}
+ #paper #brushes button{font-size:13px;padding:3px}
+ .paperResult{min-height:78px}
+ #paper h3{font-size:26px}
+}
+@media(max-height:545px) and (min-width:550px) and (max-width:735px){
+ #sheet{grid-template-columns:1fr 1.12fr;grid-template-areas:'lake head' 'lake tools';width:96vw;gap:0 3%}
+ #pond{width:100%}
+ .paperHead>svg{width:44px}
+ #paperExit{margin:0}
+}
+.letter #invitation{display:flex;margin:0 auto;min-height:38px;color:var(--gold)}

@@ -66,6 +66,9 @@ with sync_playwright() as pw:
     with page.expect_download() as event:
         click('postcard')
     assert event.value.suggested_filename == 'Parchhai-2027-01-02.png'
+    with page.expect_download() as event:
+        click('invitation')
+    assert event.value.suggested_filename.startswith('Paper-Boat-')
     click('next')
     wait('#home')
     assert page.text_content('#daily').lower()=='daily'

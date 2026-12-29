@@ -168,7 +168,7 @@ export function souvenir(stage, chapter, route, players, flawless, day) {
     c.fillText(s, x, y, 1040)
   }
   center('P A R C H H A I    /    ' + chapter, 490, '30px J', gold)
-  center(day ? 'Daily Lake' : levels[stage][0], 633, '114px CG')
+  center(day?.boat ? 'Paper Boats' : day ? 'Daily Lake' : levels[stage][0], 633, '114px CG')
   // Draw the traversed route, including both paths if the Keepers took turns.
   const width = Math.max(...route.map((q) => q.x)),
     height = Math.max(...route.map((q) => q.z))
@@ -298,5 +298,58 @@ export function atlas(cleared, gold) {
   const a = document.createElement('a')
   a.href = sheet.toDataURL('image/png')
   a.download = 'Parchhai-Atlas.png'
+  a.click()
+}
+
+// An invitation shows the question. Only a completed game prints the route.
+export function boatCard(draft, code) {
+  const card = document.createElement('canvas')
+  card.width = 1080
+  card.height = 1440
+  const c = card.getContext('2d')
+  const twin = draft.includes('T')
+  const gold = '#ffd699'
+  c.fillStyle = '#1a142b'
+  c.fillRect(0,0,1080,1440)
+  c.strokeStyle = '#c49964'
+  c.lineWidth = 2
+  for(const edge of [24,34]) c.strokeRect(edge,edge,1080-2*edge,1440-2*edge)
+  const header=document.createElement('canvas')
+  header.width=1120
+  header.height=340
+  panorama(header.getContext('2d'),twin?15:7)
+  c.drawImage(header,44,44,992,301)
+  c.textAlign='center'
+  function center(text,y,font,col=gold) {
+    c.font=font
+    c.fillStyle=col
+    c.fillText(text,540,y,940)
+  }
+  center('P A R C H H A I     /     P A P E R   B O A T S',425,'27px J')
+  center(twin?'Carry two lights home':'A lake for you',537,'88px CG','#fff1d9')
+  const count=Number(draft[16])
+  center(count===0?'No long shadows':count===1?'One long shadow':'Two long shadows',605,'32px J')
+  for(let i=0;i<16;i++) {
+    const x=330+(i%4)*140, y=700+(i>>2)*124, mark=draft[i]
+    if(mark==='.') {
+      circle(c,x,y,4,'#956d7e')
+      continue
+    }
+    const tone = 'Tx'.includes(mark) ? '#8ce4ff' : mark==='S' ? '#ff8b5c' : gold
+    circle(c,x,y,46,tone)
+    circle(c,x,y,43,'#302035')
+    if (mark==='o') circle(c,x,y,14,gold)
+    else {
+      c.fillStyle=tone
+      c.font='42px J'
+      c.fillText(mark==='x'?'×':mark==='G'?'G':mark==='S'?'S':mark==='T'?'M':'+',x,y+14)
+    }
+  }
+  center(code,1240,'70px J','#fff1d9')
+  center('Open Paper Boats in Parchhai and enter this code.',1312,'34px J')
+  center('S   Sun    /    '+(twin?'M   Moon    /    ':'')+'G   Gate    /    +   Straight    /    ×   Diagonal',1367,'25px J','#f2cebb')
+  const a=document.createElement('a')
+  a.href=card.toDataURL('image/png')
+  a.download='Paper-Boat-'+code+'.png'
   a.click()
 }

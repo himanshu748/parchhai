@@ -581,3 +581,11 @@ export function render(t, dt, route, d, target, walk, reduced, tracking=false) {
   if (tracking) trackingShot(t,p,target,waiting)
   else renderer.render(scene, camera)
 }
+
+// Use the same orthographic matrix as the board and pointer picking.
+export function project(cell) {
+  point.copy(cell.p)
+  point.y = 0.1
+  point.project(camera)
+  return [(point.x+1)*innerWidth/2,(1-point.y)*innerHeight/2, innerHeight/(camera.top*2)]
+}

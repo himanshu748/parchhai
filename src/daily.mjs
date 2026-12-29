@@ -10,5 +10,5 @@ export function lake(now = Date.now()) {
   const code = cycle[index]
   const cells = layout(code.slice(0, 16).match(/..../g), Number(code.at(-1)))
   const theme = cells.players === 2 ? 13 : cells.limit ? 9 : 6
-  return { cells, date, theme, index }
+  return { cells, date, theme, index, map: code }
 }

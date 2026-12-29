@@ -1,5 +1,8 @@
+import { forecast } from './preview.js'
+import { workshop } from './workshop.js'
+import { unseal, inspect, seal, slip } from './boats.mjs'
 import { lake } from './daily.mjs'
-import { illustrate, souvenir, atlas } from './album.js'
+import { illustrate, souvenir, atlas, boatCard } from './album.js'
 import { hideGallery, viewGallery } from './gallery.js'
 import { paint, breeze } from './city.js'
 import {
@@ -36,7 +39,7 @@ const names = [
   'XV',
   'XVI',
 ]
-let daily = null, theatre = null
+let extra = null, theatre = null
 let active = false,
   modal = false,
   stage = 0,
@@ -194,7 +197,7 @@ try {
   }
 } catch {}
 function saveRun() {
-  if (daily) return
+  if (extra) return
   bookmark =
     past.length && !complete(cells, route)
       ? { i: stage, moves: past.slice(), dir, hints, undos }
@@ -215,7 +218,7 @@ function refreshLake() {
   el('daily').title = date + ' · A new lake at midnight UTC'
 }
 function title() {
-  daily = null
+  extra = null
   refreshLake()
   dirty = true
   active = false
@@ -251,7 +254,7 @@ function change(fn) {
 }
 function close() {
   hideGallery()
-  el('trace').hidden = el('postcard').hidden = el('illustration').hidden = true
+  el('invitation').hidden = el('trace').hidden = el('postcard').hidden = el('illustration').hidden = true
   el('dialog').classList.remove('letter')
   el('dialog').classList.remove('atlas', 'paused')
   for (let id of ['play', 'home']) el(id).inert = false
@@ -262,7 +265,7 @@ function close() {
 }
 function dialog(top, name, text, btn, fn, secondary, other) {
   el('dialog').classList.remove('atlas', 'paused')
-  el('trace').hidden = el('postcard').hidden = el('illustration').hidden = true
+  el('invitation').hidden = el('trace').hidden = el('postcard').hidden = el('illustration').hidden = true
   el('dialog').classList.remove('letter')
   for (let id of ['play', 'home', 'sound']) el(id).inert = true
   modal = true
@@ -365,6 +368,7 @@ function pause() {
   const rules = [
     'Visit each lamp once, then reach the dome. The stone behind you sinks. Tap a stone to aim and tap again to cross.',
   ]
+  rules.push('Hold Cross or Stretch, or hold P, to see the next turn. Release without moving. Hints and undo cost gold. Looking ahead is free.')
   if (cells.some((c) => c.kind === 'x' || c.kind === '+'))
     rules.push('Leave + in a straight line and × diagonally.')
   if (cells.limit)
@@ -376,18 +380,18 @@ function pause() {
       'Move the marked Keeper. Turns alternate. Both must reach the gate and share any long shadows.',
     )
   dialog(
-    daily?.date ?? 'Chapter ' + names[stage],
+    extra?.code ?? extra?.date ?? 'Chapter ' + names[stage],
     el('name').textContent,
     rules.join('\n'),
     'Resume',
     close,
-    daily ? 'Restart daily' : 'Restart chapter',
-    () => change(() => enter(stage, null, daily)),
+    extra?.boat ? 'Restart boat' : extra ? 'Restart daily' : 'Restart chapter',
+    () => change(() => enter(stage, null, extra)),
   )
   el('dialog').classList.add('paused')
   let map = document.createElement('button')
-  map.textContent = 'Choose chapter'
-  map.onclick = () => chapters(Math.floor(stage / 4))
+  map.textContent = extra?.boat ? 'Edit this boat' : 'Choose chapter'
+  map.onclick = extra?.boat ? editBoat : () => chapters(Math.floor(stage / 4))
   el('choices').append(map)
 }
 function showTrace() {
@@ -451,11 +455,11 @@ function showTrace() {
     '</svg>'
 }
 function enter(i, saved = null, day = null) {
-  daily = day
+  extra = day
   close()
   stage = i
-  // Geometry is attached to cells, so a daily restart needs a fresh layout.
-  cells = day ? lake(Date.parse(day.date)).cells : board(i)
+  // Restarting requires fresh cells because the stage attaches geometry to them.
+  cells = day?.boat ? slip(day.boat) : day ? lake(Date.parse(day.date)).cells : board(i)
   route = start(cells)
   rewind = hints = undos = 0
   past = []
@@ -485,8 +489,8 @@ function enter(i, saved = null, day = null) {
   el('home').hidden = true
   el('world').hidden = el('play').hidden = false
   active = true
-  el('num').textContent = day ? day.date+' · UTC' : 'Chapter  ' + names[i] + '  /  XVI'
-  el('name').textContent = day ? 'Daily Lake' : levels[i][0]
+  el('num').textContent = day?.boat ? 'Boat  ·  '+day.code : day ? day.date+' · UTC' : 'Chapter  ' + names[i] + '  /  XVI'
+  el('name').textContent = day?.boat ? 'Paper Boats' : day ? 'Daily Lake' : levels[i][0]
   for (const id of ['air', 'sky']) el(id).classList.remove('daybreak')
   paint(false, i)
   update()
@@ -495,24 +499,33 @@ function enter(i, saved = null, day = null) {
 function win() {
   const flawless = !hints && !undos
   fx(610, 1.7)
-  if (daily) {
+  if (extra?.boat) {
+    dialog((flawless ? '◆ Gold  ·  ' : '') + extra.code, 'Paper Boats',
+      extra.line, 'Back to drawing', editBoat,
+      flawless ? 'Play again' : 'Try for gold', () => change(() => enter(stage,null,extra)))
+  } else if (extra) {
     try {
       const last = JSON.parse(localStorage.getItem('parchhai.day'))
-      const gold = flawless || (last?.date === daily.date && last.gold)
-      if (!last?.date || last.date <= daily.date)
-        localStorage.setItem('parchhai.day',JSON.stringify({ date:daily.date, gold }))
+      const gold = flawless || (last?.date === extra.date && last.gold)
+      if (!last?.date || last.date <= extra.date)
+        localStorage.setItem('parchhai.day',JSON.stringify({ date:extra.date, gold }))
     } catch {}
-    dialog((flawless ? '◆ Gold  ·  ' : '') + daily.date, 'Daily Lake',
-      daily.line, 'Return to title', () => change(title),
-      flawless ? 'Play again' : 'Try for gold', () => change(() => enter(stage,null,daily)))
+    dialog((flawless ? '◆ Gold  ·  ' : '') + extra.date, 'Daily Lake',
+      extra.line, 'Return to title', () => change(title),
+      flawless ? 'Play again' : 'Try for gold', () => change(() => enter(stage,null,extra)))
   } else {
     finishChapter(flawless)
   }
   el('dialog').classList.add('letter')
   illustrate(stage)
+  el('invitation').hidden = !extra?.date
+  if (extra?.date) {
+    const draft = extra.map
+    el('invitation').onclick = () => boatCard(draft,seal(draft))
+  }
   el('postcard').hidden = false
   el('postcard').onclick = () =>
-    souvenir(stage, daily?.date ?? names[stage], route, cells.players, flawless, daily)
+    souvenir(stage, extra?.code ?? extra?.date ?? names[stage], route, cells.players, flawless, extra)
   showTrace()
 }
 function finishChapter(flawless) {
@@ -582,7 +595,9 @@ function update(message) {
   el('guide').textContent =
     stage === 0
       ? 'Turn the sun  ·  Cross the shadow'
-      : 'Tap a stone to aim  ·  Tap again to cross'
+      : goal && !walk
+        ? 'Hold ' + (long ? 'Stretch' : 'Cross') + ' to see the next turn'
+        : 'Tap a stone to aim  ·  Tap again to cross'
   const info = []
   if (pair) info.push(blue ? 'Moon’s turn' : 'Sun’s turn')
   if (cells.limit)
@@ -620,7 +635,9 @@ function update(message) {
           ? 'Tap the lamp or turn right once.'
           : 'Aim the shadow at the glowing lamp.',
     )
-  if (daily && !count)
+  if (extra?.boat && !count)
+    return tip(pair ? 'Take turns. Both Keepers must reach the gate.' : 'Light every lamp, then enter the gate.')
+  if (extra && !count)
     return tip(pair ? 'Take turns. Share one long shadow.' :
       cells.limit ? 'Save one stretch for an empty gap.' : 'Leave + straight and × diagonally.')
   if (!count && stage === 8)
@@ -649,7 +666,7 @@ function locateFork() {
   el('reclaim').hidden = false
 }
 function locked() {
-  return !active || modal || busy || walk || finished
+  return !active || modal || busy || walk || finished || peek
 }
 function aim(n) {
   if (locked()) return
@@ -659,6 +676,7 @@ function aim(n) {
 }
 function cross() {
   if (locked() || !target()) return
+  clearTimeout(hold)
   rewind = 0
   const long = distance(actor(cells, route), target()) === 2
   walk = {
@@ -688,7 +706,21 @@ function help() {
   const path = solve(cells, route)
   if (path) {
     aim(path[0])
-    tip('The shadow points along a safe path.')
+    const to=target()
+    const nextStep=path[1]
+    if (to.kind==='G') tip(path.length===1 ? 'The last crossing. Step through the gate.' : 'Enter the gate. Your partner follows.')
+    else if (distance(actor(cells,route),to)===2) {
+      const gap=cells.rays[actor(cells,route).id][dir][0]
+      tip(gap ? 'Stretch across the stone that sank.' : 'Use a long shadow across the water.')
+    } else if (to.kind==='x' || to.kind==='+') {
+      tip(to.kind==='x' ? 'Take the blue ×. Leave it diagonally.' : 'Take the gold +. Leave it straight.')
+    } else if (cells.players===2) tip(route.length%2 ? 'Move Moon here. Sun goes next.' : 'Move Sun here. Moon goes next.')
+    else if (nextStep!=null) {
+      const after=next(cells,[...route,to],nextStep)
+      tip(after.kind==='G' ? 'Take the last lamp, then the gate.' :
+        distance(to,after)===2 ? 'Cross here. Save your stretch for the next move.' :
+        'Cross here. Your next exit is '+(nextStep%2?'diagonal.':'straight.'))
+    }
   } else {
     locateFork()
     const n = rewind
@@ -697,6 +729,21 @@ function help() {
     )
   }
 }
+function editBoat() {
+  const draft = extra.boat
+  change(() => {
+    title()
+    openBoats(draft)
+  })
+}
+function playBoat(boat) {
+  const code = seal(boat)
+  const twin = boat.includes('T')
+  const line = twin ? 'Two hands unfold the same sheet of paper.' :
+    'The lake fits in my pocket, folded into four.'
+  change(() => enter(twin ? 14 : boat[16] === '0' ? 5 : 10, null, { boat, code, line }))
+}
+const openBoats = workshop(playBoat,fx)
 el('start').onclick = () =>
   change(() => enter(bookmark?.i ?? progress % levels.length, bookmark))
 el('daily').onclick = () => {
@@ -722,7 +769,61 @@ el('homeBtn').onclick = () => {
 }
 el('left').onclick = () => aim(dir - 1)
 el('right').onclick = () => aim(dir + 1)
-el('cross').onclick = cross
+// Preview only while held. A release after a long press never commits a move.
+let peek = null, hold = null, blockClick = false
+const crossButton=el('cross')
+function preview(input) {
+  if (locked() || !target()) return
+  peek = { input, tip: el('tip').textContent, turn:el('turn').textContent, guide:el('guide').textContent }
+  const look = forecast(cells, route, target())
+  el('forecast').innerHTML = look.html
+  el('forecast').hidden = false
+  tip(look.description)
+  el('turn').textContent = look.sub
+  el('guide').textContent = 'Release to return  ·  No move spent'
+  crossButton.textContent = 'Looking'
+}
+function endPreview() {
+  clearTimeout(hold)
+  hold = null
+  if (!peek) return
+  el('forecast').hidden = true
+  el('turn').textContent=peek.turn
+  el('guide').textContent=peek.guide
+  tip(peek.tip)
+  crossButton.textContent=target() && distance(actor(cells,route),target())===2 ? 'Stretch' : 'Cross'
+  peek = null
+}
+crossButton.onpointerdown=e=>{
+  if (!e.isPrimary || e.button!==0 || locked()) return
+  blockClick=false
+  crossButton.setPointerCapture(e.pointerId)
+  hold=setTimeout(()=>{
+    blockClick=true
+    preview('touch')
+  },380)
+}
+crossButton.oncontextmenu=e=>e.preventDefault()
+crossButton.onlostpointercapture=crossButton.onpointercancel=crossButton.onpointerup=e=>{
+  if (e.isPrimary && peek?.input!=='keyboard') {
+    if (e.type==='pointerup') {
+      const r=crossButton.getBoundingClientRect()
+      if (e.clientX<r.left || e.clientX>r.right || e.clientY<r.top || e.clientY>r.bottom) blockClick=true
+    }
+    endPreview()
+  }
+}
+crossButton.onclick=e=>{
+  if (blockClick && e.detail!==0) {blockClick=false;return}
+  cross()
+}
+window.addEventListener('keyup',e=>{
+  if (peek?.input==='keyboard' && e.key.toLowerCase()==='p') endPreview()
+})
+window.addEventListener('blur',endPreview)
+window.addEventListener('resize',endPreview)
+document.addEventListener('visibilitychange',endPreview)
+
 el('undoBtn').onclick = () => undo()
 el('help').onclick = help
 let down,
@@ -770,6 +871,10 @@ el('world').onpointerup = (e) => {
     tip('Tap again or press Cross.')
 }
 window.addEventListener('keydown', (e) => {
+  if (!el('paper').hidden) {
+    if (e.key==='Escape') el('paperExit').click()
+    return
+  }
   if (e.metaKey || e.altKey || e.ctrlKey || busy) return
   if (e.key === 'Tab') {
     tabbing = true
@@ -782,6 +887,16 @@ window.addEventListener('keydown', (e) => {
       e.preventDefault()
       pauseFilm()
     }
+    return
+  }
+  if (peek) {
+    if (k === 'escape') endPreview()
+    e.preventDefault()
+    return
+  }
+  if (k === 'p' && !e.repeat && !modal && active) {
+    e.preventDefault()
+    preview('keyboard')
     return
   }
   if (k === 'escape') {
@@ -842,7 +957,7 @@ el('replay').onclick = () => {
   el('dialog').hidden = el('play').hidden = true
   el('cinema').hidden = false
   el('freeze').textContent = 'Pause'
-  el('slate').textContent = daily ? daily.date : names[stage] + '  /  ' + levels[stage][0]
+  el('slate').textContent = extra ? (extra.code ?? extra.date) : names[stage] + '  /  ' + levels[stage][0]
   if (tabbing) el('freeze').focus({preventScroll:true})
   for (const c of cells) c.sink = 0
   projectFilm(performance.now())
@@ -888,7 +1003,7 @@ function frame(now) {
     dirty = false
     return
   }
-  if (modal || (reduced && !dirty && !walk && !finished)) return
+  if (!el('paper').hidden || modal || (reduced && !dirty && !walk && !finished)) return
   // Keep the slow drift when watching a still board, full speed while aiming.
   if (!walk && !finished && !dirty && now - old < 29) return
   dirty = false
@@ -941,11 +1056,17 @@ window.addEventListener('resize', () => {
 window.addEventListener('artready', () => (dirty = true))
 title()
 const link = /^#chapter=(1[0-6]|[1-9])$/.exec(location.hash)
+const hasBoat = location.hash.startsWith('#boat=')
+if (hasBoat) {
+  const draft = unseal(location.hash.slice(6))
+  if (draft && inspect(draft).wins) playBoat(draft)
+  else openBoats(null,'This boat code is invalid. Open a code to try again.')
+}
 if (link) enter(Number(link[1]) - 1)
 if (location.hash === '#daily') el('daily').click()
 if (location.hash === '#collection') el('galleryBtn').click()
 // Consume a launch link once so a refresh can offer the current save.
-if (link || location.hash === '#collection' || location.hash === '#daily') {
+if (hasBoat || link || location.hash === '#collection' || location.hash === '#daily') {
   try {
     history.replaceState(null, '', location.href.split('#')[0])
   } catch {}
