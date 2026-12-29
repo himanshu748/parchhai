@@ -1,4 +1,5 @@
-import { illustrate, souvenir } from './album.js'
+import { lake } from './daily.mjs'
+import { illustrate, souvenir, atlas } from './album.js'
 import { hideGallery, viewGallery } from './gallery.js'
 import { paint, breeze } from './city.js'
 import {
@@ -35,6 +36,7 @@ const names = [
   'XV',
   'XVI',
 ]
+let daily = null, theatre = null
 let active = false,
   modal = false,
   stage = 0,
@@ -59,9 +61,9 @@ let cleared = new Set(Array.from({ length: progress }, (_, i) => i)),
   undos = 0
 try {
   const stats = JSON.parse(localStorage.getItem('parchhai.v2'))
-  if (stats) {
-    cleared = new Set(stats.cleared)
-    gold = new Set(stats.gold)
+  if (Array.isArray(stats?.cleared) && Array.isArray(stats.gold)) {
+    cleared = new Set(stats.cleared.filter(i => Number.isInteger(i) && levels[i]))
+    gold = new Set(stats.gold.filter(i => cleared.has(i)))
   }
 } catch {}
 function checkpoint() {
@@ -89,7 +91,20 @@ function fx(hz = 500, decay = 0.2) {
     osc.stop(s + decay + 0.01)
   }
 }
-el('sound').onclick = () => {
+let soundWanted = false
+try { soundWanted = localStorage.getItem('parchhai.sound') === 'yes' } catch {}
+function labelAudio() {
+  el('audioState').textContent = soundWanted ? 'Sound on' : 'Sound off'
+  el('sound').querySelector('use').setAttribute('href',soundWanted ? '#speaker' : '#mute')
+  el('sound').title = soundWanted ? 'Mute' : 'Turn on sound'
+  el('sound').setAttribute('aria-label', el('sound').title)
+}
+labelAudio()
+function sound(enabled) {
+  soundWanted = enabled
+  labelAudio()
+  try { localStorage.setItem('parchhai.sound',enabled ? 'yes' : 'no') } catch {}
+  if (!enabled && !audio) return
   if (!audio) {
     audio = new AudioContext()
     vol = audio.createGain()
@@ -109,15 +124,19 @@ el('sound').onclick = () => {
     n.connect(f).connect(g).connect(vol)
     n.start()
   }
-  on = !on
+  on = enabled
   audio.resume()
   vol.gain.setTargetAtTime(on ? 1 : 0, audio.currentTime, 0.04)
-  el('sound')
-    .querySelector('use')
-    .setAttribute('href', on ? '#speaker' : '#mute')
-  el('sound').title = on ? 'Mute' : 'Turn on sound'
-  el('sound').setAttribute('aria-label', el('sound').title)
+}
+el('sound').onclick = () => {
+  sound(!soundWanted)
   fx(570, 0.65)
+}
+// Browsers require a gesture before restoring a previously enabled soundscape.
+for (const event of ['pointerdown','keydown']) {
+  window.addEventListener(event, e => {
+    if (soundWanted && !audio && !el('sound').contains(e.target)) sound(true)
+  },true)
 }
 // Each sinking stone displaces water. A filtered rush trails the impact.
 function splash(pan, long) {
@@ -175,6 +194,7 @@ try {
   }
 } catch {}
 function saveRun() {
+  if (daily) return
   bookmark =
     past.length && !complete(cells, route)
       ? { i: stage, moves: past.slice(), dir, hints, undos }
@@ -184,7 +204,19 @@ function saveRun() {
     else localStorage.removeItem('parchhai.run')
   } catch {}
 }
+function refreshLake() {
+  const date = lake().date
+  let badge = ''
+  try {
+    const last = JSON.parse(localStorage.getItem('parchhai.day'))
+    if (last?.date === date) badge = last.gold ? ' ◆' : ' ✓'
+  } catch {}
+  el('daily').textContent = 'Daily' + badge
+  el('daily').title = date + ' · A new lake at midnight UTC'
+}
 function title() {
+  daily = null
+  refreshLake()
   dirty = true
   active = false
   close()
@@ -226,6 +258,7 @@ function close() {
   el('sound').inert = false
   modal = false
   el('dialog').hidden = true
+  dirty = true
 }
 function dialog(top, name, text, btn, fn, secondary, other) {
   el('dialog').classList.remove('atlas', 'paused')
@@ -260,6 +293,7 @@ function chapters(page = Math.floor((progress % levels.length) / 4)) {
     close,
   )
   el('dialog').classList.add('atlas')
+  el('atlasPrint').onclick = () => atlas(cleared, gold)
   illustrate(page * 4)
   const rail = document.createElement('div')
   rail.className = 'acts'
@@ -342,13 +376,13 @@ function pause() {
       'Move the marked Keeper. Turns alternate. Both must reach the gate and share any long shadows.',
     )
   dialog(
-    'Chapter ' + names[stage],
-    levels[stage][0],
+    daily?.date ?? 'Chapter ' + names[stage],
+    el('name').textContent,
     rules.join('\n'),
     'Resume',
     close,
-    'Restart chapter',
-    () => change(() => enter(stage)),
+    daily ? 'Restart daily' : 'Restart chapter',
+    () => change(() => enter(stage, null, daily)),
   )
   el('dialog').classList.add('paused')
   let map = document.createElement('button')
@@ -416,10 +450,12 @@ function showTrace() {
     pts +
     '</svg>'
 }
-function enter(i, saved = null) {
+function enter(i, saved = null, day = null) {
+  daily = day
   close()
   stage = i
-  cells = board(i)
+  // Geometry is attached to cells, so a daily restart needs a fresh layout.
+  cells = day ? lake(Date.parse(day.date)).cells : board(i)
   route = start(cells)
   rewind = hints = undos = 0
   past = []
@@ -449,16 +485,38 @@ function enter(i, saved = null) {
   el('home').hidden = true
   el('world').hidden = el('play').hidden = false
   active = true
-  el('num').textContent = 'Chapter  ' + names[i] + '  /  XVI'
-  el('name').textContent = levels[i][0]
+  el('num').textContent = day ? day.date+' · UTC' : 'Chapter  ' + names[i] + '  /  XVI'
+  el('name').textContent = day ? 'Daily Lake' : levels[i][0]
   for (const id of ['air', 'sky']) el(id).classList.remove('daybreak')
   paint(false, i)
   update()
   fx(434, 0.93)
 }
 function win() {
-  cleared.add(stage)
   const flawless = !hints && !undos
+  fx(610, 1.7)
+  if (daily) {
+    try {
+      const last = JSON.parse(localStorage.getItem('parchhai.day'))
+      const gold = flawless || (last?.date === daily.date && last.gold)
+      if (!last?.date || last.date <= daily.date)
+        localStorage.setItem('parchhai.day',JSON.stringify({ date:daily.date, gold }))
+    } catch {}
+    dialog((flawless ? '◆ Gold  ·  ' : '') + daily.date, 'Daily Lake',
+      daily.line, 'Return to title', () => change(title),
+      flawless ? 'Play again' : 'Try for gold', () => change(() => enter(stage,null,daily)))
+  } else {
+    finishChapter(flawless)
+  }
+  el('dialog').classList.add('letter')
+  illustrate(stage)
+  el('postcard').hidden = false
+  el('postcard').onclick = () =>
+    souvenir(stage, daily?.date ?? names[stage], route, cells.players, flawless, daily)
+  showTrace()
+}
+function finishChapter(flawless) {
+  cleared.add(stage)
   if (flawless) gold.add(stage)
   checkpoint()
   try {
@@ -468,7 +526,6 @@ function win() {
       JSON.stringify({ cleared: [...cleared], gold: [...gold] }),
     )
   } catch {}
-  fx(610, 1.7)
   const last = stage === levels.length - 1
   dialog(
     (flawless ? '◆ Gold  ·  ' : '') +
@@ -491,12 +548,6 @@ function win() {
     flawless ? 'Play again' : 'Try for gold',
     () => change(() => enter(stage)),
   )
-  el('dialog').classList.add('letter')
-  illustrate(stage)
-  el('postcard').hidden = false
-  el('postcard').onclick = () =>
-    souvenir(stage, names[stage], route, cells.players, flawless)
-  showTrace()
 }
 function target() {
   return next(cells, route, dir)
@@ -566,9 +617,12 @@ function update(message) {
       goal
         ? 'The bridge is lit. Press Cross.'
         : dir === 0
-          ? 'Turn right once to reach the lamp.'
+          ? 'Tap the lamp or turn right once.'
           : 'Aim the shadow at the glowing lamp.',
     )
+  if (daily && !count)
+    return tip(pair ? 'Take turns. Share one long shadow.' :
+      cells.limit ? 'Save one stretch for an empty gap.' : 'Leave + straight and × diagonally.')
   if (!count && stage === 8)
     return tip('Tap the upper left lamp to stretch across the gap.')
   if (!count && stage === 12)
@@ -645,6 +699,20 @@ function help() {
 }
 el('start').onclick = () =>
   change(() => enter(bookmark?.i ?? progress % levels.length, bookmark))
+el('daily').onclick = () => {
+  const day = lake()
+  const lines = [
+    'A paper boat reaches the shore before I do.',
+    'The tea stall opens. Two glasses wait on the sill.',
+    'One more courtyard slips beneath the lilies.',
+    'The first kite of the morning catches on the dome.',
+    'In the still water, the city has twice as many windows.',
+    'She waves from the other bank. This time I wave first.',
+    'We walk home by different streets. Our shadows meet at the door.',
+  ]
+  day.line = lines[day.index % 7]
+  change(() => enter(day.theme,null,day))
+}
 el('chapters').onclick = () => chapters()
 el('rules').onclick = pause
 el('reclaim').onclick = () => undo(rewind)
@@ -686,6 +754,8 @@ el('world').onpointerup = (e) => {
   if (c.kind === 'G' && route.length < cells.length - 1)
     return tip('Light every lamp to open the gate.')
   if (d < 0 || len > 2) return tip('Aim along a straight line or diagonal.')
+  if (p.kind === '+' && d % 2) return tip('Leave the gold + straight, never diagonally.')
+  if (p.kind === 'x' && !(d % 2)) return tip('Leave the blue × diagonally.')
   if (len === 2 && !remaining(cells, route))
     return tip(
       cells.limit
@@ -706,6 +776,14 @@ window.addEventListener('keydown', (e) => {
     return
   }
   const k = e.key.toLowerCase()
+  if (theatre) {
+    if (k === 'escape') stopFilm()
+    if (k === ' ' && !tabbing) {
+      e.preventDefault()
+      pauseFilm()
+    }
+    return
+  }
   if (k === 'escape') {
     if (modal && el('dialog').classList.contains('paused')) close()
     else if (modal && el('next').hidden) el('dismiss').click()
@@ -740,13 +818,79 @@ window.addEventListener('keydown', (e) => {
   if (k === 'h') help()
   if (k === 'z') undo()
 })
+// Read the winning trail. Replays have their own clock and never call move,
+// saveRun or win. A slow frame or a suspended tab cannot skip a crossing.
+const beat = 1720
+function stopFilm() {
+  theatre = null
+  el('cinema').hidden = true
+  el('play').hidden = el('dialog').hidden = false
+  fit()
+  render(0, 0, route, dir, null, null, true)
+  if (tabbing) el('replay').focus({preventScroll:true})
+}
+function pauseFilm() {
+  theatre.paused = !theatre.paused
+  theatre.last = null
+  el('freeze').textContent = theatre.paused ? 'Resume' : 'Pause'
+}
+el('freeze').onclick = pauseFilm
+el('endFilm').onclick = stopFilm
+el('replay').onclick = () => {
+  if (busy || theatre || !complete(cells, route)) return
+  theatre = { elapsed: 0, last: null, paused: false, step: -1 }
+  el('dialog').hidden = el('play').hidden = true
+  el('cinema').hidden = false
+  el('freeze').textContent = 'Pause'
+  el('slate').textContent = daily ? daily.date : names[stage] + '  /  ' + levels[stage][0]
+  if (tabbing) el('freeze').focus({preventScroll:true})
+  for (const c of cells) c.sink = 0
+  projectFilm(performance.now())
+}
+function projectFilm(now) {
+  const film = theatre
+  const dt = film.last === null || film.paused ? 0 : Math.max(0, Math.min(150, now - film.last))
+  film.elapsed += dt
+  film.last = now
+  const length = past.length * beat + 1350
+  if (film.elapsed >= length) return stopFilm()
+  const i = Math.floor(film.elapsed / beat)
+  const r = route.slice(0, cells.players + i)
+  const goal = route[r.length]
+  const moved = film.step !== i
+  if (moved && i) {
+    splash(-vectors[past[i-1]][0],distance(r.at(-1),r[i-1]) === 2)
+    fx(goal ? 776 : 610, 1.1)
+  }
+  film.step = i
+  const fraction = film.elapsed / beat - i
+  const q = Math.max(0, Math.min(1, (fraction - 0.21) / 0.79))
+  const motion = !reduced && goal ? { end:goal, phase:q*q*(3-2*q) } : null
+  const t = reduced ? 0 : film.elapsed / 1000
+  el('take').textContent = Math.min(i+1,past.length) + ' / ' + past.length
+  el('timebar').firstChild.style.transform = 'scaleX(' + film.elapsed/length + ')'
+  breeze(t, lamps(cells,r)/cells.total, reduced)
+  render(t, dt/1000, r, past[i] ?? dir, goal, motion, reduced, !reduced)
+}
+document.addEventListener('visibilitychange', () => {
+  if (theatre) theatre.last = null
+  if (!active && !document.hidden) refreshLake()
+})
 let old = 0,
   dirty = true
 function frame(now) {
   requestAnimationFrame(frame)
   if (document.hidden || now - old < (active && (!reduced || walk) ? 14 : 32))
     return
-  if (reduced && !dirty && !walk && !finished) return
+  if (theatre) {
+    old = now
+    if (dirty || !theatre.paused) projectFilm(now)
+    dirty = false
+    return
+  }
+  if (modal || (reduced && !dirty && !walk && !finished)) return
+  // Keep the slow drift when watching a still board, full speed while aiming.
+  if (!walk && !finished && !dirty && now - old < 29) return
   dirty = false
   const dt = Math.min(0.15, (now - old) / 1000)
   old = now
@@ -784,15 +928,24 @@ function frame(now) {
 window.addEventListener('resize', () => {
   dirty = true
   paint(!active, stage)
-  if (active) fit()
+  if (active) {
+    fit()
+    if (theatre) {
+      theatre.last = null
+      projectFilm(performance.now())
+    } else if (modal) {
+      render(reduced ? 0 : performance.now()/1000, 0, route, dir, target(), null, reduced)
+    }
+  }
 })
 window.addEventListener('artready', () => (dirty = true))
 title()
 const link = /^#chapter=(1[0-6]|[1-9])$/.exec(location.hash)
 if (link) enter(Number(link[1]) - 1)
+if (location.hash === '#daily') el('daily').click()
 if (location.hash === '#collection') el('galleryBtn').click()
 // Consume a launch link once so a refresh can offer the current save.
-if (link || location.hash === '#collection') {
+if (link || location.hash === '#collection' || location.hash === '#daily') {
   try {
     history.replaceState(null, '', location.href.split('#')[0])
   } catch {}

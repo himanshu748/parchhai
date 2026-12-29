@@ -142,7 +142,7 @@ export function illustrate(i) {
   panorama(v.getContext('2d'), i)
   v.parentElement.hidden = false
 }
-export function souvenir(stage, chapter, route, players, flawless) {
+export function souvenir(stage, chapter, route, players, flawless, day) {
   const sheet = document.createElement('canvas')
   sheet.width = 1200
   sheet.height = 1500
@@ -168,7 +168,7 @@ export function souvenir(stage, chapter, route, players, flawless) {
     c.fillText(s, x, y, 1040)
   }
   center('P A R C H H A I    /    ' + chapter, 490, '30px J', gold)
-  center(levels[stage][0], 633, '114px CG')
+  center(day ? 'Daily Lake' : levels[stage][0], 633, '114px CG')
   // Draw the traversed route, including both paths if the Keepers took turns.
   const width = Math.max(...route.map((q) => q.x)),
     height = Math.max(...route.map((q) => q.z))
@@ -198,7 +198,7 @@ export function souvenir(stage, chapter, route, players, flawless) {
     if (!'STG'.includes(stone.kind)) circle(c, ...xy(stone), 8, ink)
   }
   c.font = '49px CG'
-  const prose = levels[stage][2],
+  const prose = day?.line ?? levels[stage][2],
     words = prose.split(' ')
   let lines = [prose]
   if (c.measureText(prose).width > 920) {
@@ -231,4 +231,72 @@ export function souvenir(stage, chapter, route, players, flawless) {
   save.href = sheet.toDataURL('image/png')
   save.download = 'Parchhai-' + chapter + '.png'
   save.click()
+}
+
+// A spoiler-free souvenir of the entire journey. Map dots encode only the
+// printed board. No hint or winning move is ever written to the sheet.
+export function atlas(cleared, gold) {
+  const sheet = document.createElement('canvas')
+  sheet.width = 1440
+  sheet.height = 2000
+  const c = sheet.getContext('2d')
+  const paper = '#1b142b', gilt = '#efbf79', ivory = '#ffeac4'
+  c.fillStyle = paper
+  c.fillRect(0, 0, sheet.width, sheet.height)
+  c.strokeStyle = gilt
+  c.lineWidth = 2
+  for (const m of [32, 43]) c.strokeRect(m, m, 1440 - 2*m, 2000 - 2*m)
+  c.textAlign = 'center'
+  function type(text, x, y, font, ink = ivory) {
+    c.fillStyle = ink
+    c.font = font
+    c.fillText(text, x, y)
+  }
+  type('Parchhai', 720, 182, '125px CG')
+  type('A T L A S    O F    T H E    L A K E', 720, 246, '26px J', gilt)
+  const acts = ['Sunrise', 'Signs', 'Dusk', 'Twins']
+  for (let act = 0; act < 4; act++) {
+    const top = 308 + 375 * act
+    const mini = document.createElement('canvas')
+    mini.width = 1120
+    mini.height = 340
+    panorama(mini.getContext('2d'), act * 4 + 3)
+    // Show the middle of the panoramic engraving at its original aspect ratio.
+    c.drawImage(mini, 0, 94, 1120, 184, 92, top, 1256, 206)
+    const shade = c.createLinearGradient(92, 0, 640, 0)
+    shade.addColorStop(0, paper + 'f8')
+    shade.addColorStop(1, paper + '00')
+    c.fillStyle = shade
+    c.fillRect(92, top, 550, 206)
+    type(acts[act], 246, top + 122, '62px CG')
+    for (let j = 0; j < 4; j++) {
+      const i = act * 4 + j, [name, rows] = levels[i]
+      const x = 249 + 314*j
+      const ink = gold.has(i) ? gilt : cleared.has(i) ? ivory : '#af9398'
+      for (let r = 0; r < rows.length; r++) {
+        for (const [col, mark] of [...rows[r]].entries()) {
+          if (mark === '.') continue
+          circle(c, x + (col-(rows[r].length-1)/2)*20,
+            top + 262 + (r-(rows.length-1)/2)*18, 'STG'.includes(mark) ? 6 : 3.8,
+            mark === 'T' ? '#83e1ee' : mark === 'S' ? '#ff8e70' : ink)
+        }
+      }
+      type(name, x, top+343, '34px CG', ink)
+      if (cleared.has(i)) {
+        c.save()
+        c.translate(x + 70, top + 262)
+        c.rotate(Math.PI/4)
+        c.strokeStyle = c.fillStyle = ink
+        if (gold.has(i)) c.fillRect(-7, -7, 14, 14)
+        else c.strokeRect(-7, -7, 14, 14)
+        c.restore()
+      }
+    }
+  }
+  type(cleared.size + '  /  16   C H A P T E R S       ·       ' +
+    gold.size + '   G O L D', 720, 1904, '27px J', gilt)
+  const a = document.createElement('a')
+  a.href = sheet.toDataURL('image/png')
+  a.download = 'Parchhai-Atlas.png'
+  a.click()
 }

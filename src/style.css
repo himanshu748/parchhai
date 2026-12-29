@@ -199,3 +199,36 @@ header{gap:10px}#guide{font-size:9px}#controls{gap:9px}#status{right:5vw;top:cal
  .letter #next{margin:12px auto 2px;min-height:42px}
  .atlas .note{display:none}
 }
+
+/* A third title link and a quiet sound indicator. */
+#home[hidden] ~ nav #audioState, #replay, body:has(#cinema:not([hidden])) nav{display:none}
+#home:not([hidden]) ~ nav{gap:10px}
+#audioState{font-size:10px;letter-spacing:.14em;color:#ffe7bb}
+@media(max-width:720px){
+  .sublinks .link{padding-inline:clamp(8px,3vw,13px);letter-spacing:.12em;font-size:10px}
+  #audioState{font-size:9px}
+}
+.letter #replay{display:flex;margin:auto;min-height:36px;color:var(--gold)}
+#replay:before{content:'';margin-right:9px;border:5px solid transparent;border-left:8px solid currentColor;border-right:0}
+#cinema{z-index:3;display:flex;flex-direction:column;justify-content:space-between;background:linear-gradient(#140f29d9,transparent 24%,transparent 74%,#140f29eb)}
+#cinema>div{display:flex;align-items:center;gap:18px;padding:0 5vw;min-height:max(11vh,58px)}
+#cinema .link{margin:0;padding:0;letter-spacing:.15em}
+#cinema small{font-size:11px;letter-spacing:.15em}
+#cinema #slate{flex:1}
+#timebar{height:2px;background:#ffdc8a35;flex:1}
+#timebar i{display:block;background:var(--gold);height:100%;transform-origin:left}
+@media(max-height:670px){
+ .letter #trace svg{max-height:10vh}
+ .letter #heading{margin:8px auto}
+ .letter #next{margin:12px auto 0}
+ .letter #illustration{max-width:260px;margin:10px auto}
+}
+#audioState{cursor:pointer;text-transform:uppercase;text-shadow:0 1px 5px #100b19}
+#home:not([hidden]) ~ nav{background:#1913299c;border-radius:32px;padding-left:16px}
+#cinema button:focus-visible{outline:1px dotted var(--gold);outline-offset:2px}
+@media(min-width:681px) and (min-aspect-ratio:4/5){
+ #status{border:0;background:linear-gradient(to right,transparent,#19132991 40%,#191329ba);padding-left:25px;border-radius:24px 3px 3px 24px}
+}
+#atlasPrint{display:none}
+.atlas #atlasPrint,.atlas #dismiss{display:inline-flex;font-size:10px;padding:0 14px}
+.atlas #atlasPrint{color:var(--gold)}

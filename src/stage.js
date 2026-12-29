@@ -332,7 +332,7 @@ export function fit() {
   const W = innerWidth,
     H = innerHeight,
     aspect = W / H
-  renderer.setPixelRatio(Math.min(1.8, devicePixelRatio))
+  renderer.setPixelRatio(Math.min(1.8, devicePixelRatio, Math.sqrt(3200000/(W*H))))
   renderer.setSize(W, H, false)
   let depth = Math.max(...cells.map((c) => c.z)) * space,
     width = Math.max(...cells.map((c) => c.x)) * space
@@ -369,7 +369,38 @@ export function pick(x, y) {
   }
   return best
 }
-export function render(t, dt, route, d, target, walk, reduced) {
+// Track the actual moving mesh. Keep the gameplay camera intact for picking.
+// The camera cuts between the alternating Keepers, following each at water level.
+const shot = new T.OrthographicCamera(-4, 4, 4, -4, 0.1, 100)
+const center = new T.Vector3()
+const eye = new T.Vector3()
+function trackingShot(t, p, target, waiting) {
+  const aspect = innerWidth / innerHeight
+  const half = Math.max(2.8, 1.88 / aspect)
+  shot.top = half
+  shot.right = half * aspect
+  shot.bottom = -half
+  shot.left = -shot.right
+  const yaw = 0.52 * Math.sin(0.46*t - 0.7)
+  const pitch = 0.38 + 0.09 * Math.sin(0.7*t)
+  eye.set(Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),Math.cos(yaw)*Math.cos(pitch))
+  center.copy(player.position)
+  center.y = 0.76
+  shot.position.copy(center).addScaledVector(eye,26)
+  shot.lookAt(center)
+  shot.updateProjectionMatrix()
+  // Nearby rooftops between the lens and the moving actor can obscure a landing.
+  for (const c of cells) {
+    if (c === p || c === target) continue
+    const dx = c.p.x-center.x, dz = c.p.z-center.z
+    if (dx*eye.x+dz*eye.z > 1.35 && Math.abs(dx*eye.z-dz*eye.x)<1.52) {
+      c.tower.visible = c.shade.visible = false
+      if (c === waiting) twin.visible = false
+    }
+  }
+  renderer.render(scene,shot)
+}
+export function render(t, dt, route, d, target, walk, reduced, tracking=false) {
   const p = actor(cells, route),
     f = walk?.phase || 0
   const pair = cells.players === 2,
@@ -457,7 +488,10 @@ export function render(t, dt, route, d, target, walk, reduced) {
     wake.position.copy(route.at(-1 - cells.players).p)
     wake.position.y = -0.76
   }
-  if (previousLength > route.length) sankAt = -10
+  if (previousLength > route.length) {
+    sankAt = arrival = -10
+    lastStone = null
+  }
   previousLength = route.length
   for (const [i, m] of wake.children.entries()) {
     const q = (t - sankAt - i * 0.19) / 1.12
@@ -544,5 +578,6 @@ export function render(t, dt, route, d, target, walk, reduced) {
       )
     }
   }
-  renderer.render(scene, camera)
+  if (tracking) trackingShot(t,p,target,waiting)
+  else renderer.render(scene, camera)
 }

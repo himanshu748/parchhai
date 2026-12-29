@@ -9,6 +9,6 @@
   "private": true,
   "scripts": {
     "build": "node build.mjs",
-    "test": "node integrity.mjs && node check.mjs"
+    "test": "node integrity.mjs && node check.mjs && node calendar.mjs && node check.mjs --daily"
   }
 }

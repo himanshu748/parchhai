@@ -13,9 +13,14 @@ import {
   vectors,
   lamps,
 } from './src/levels.mjs'
+import { lake } from './src/daily.mjs'
+const daily = process.argv.includes('--daily')
 const reports = []
-for (let i = 0; i < levels.length; i++) {
-  const b = board(i),
+const epoch = Date.UTC(2026,11,28)
+assert.equal(lake(epoch - 1).index,364)
+assert.equal(lake(epoch + 365 * 86400000).index,0)
+for (let i = 0; i < (daily ? 365 : levels.length); i++) {
+  const b = daily ? lake(epoch+i*86400000).cells : board(i),
     first = start(b),
     gate = b.find((x) => x.kind === 'G'),
     players = first.length
@@ -23,7 +28,7 @@ for (let i = 0; i < levels.length; i++) {
   assert.equal(first[0].kind, 'S')
   const stats = {
     chapter: i + 1,
-    name: levels[i][0],
+    name: daily ? 'Lake '+i : levels[i][0],
     steps: b.length - 1,
     visits: 0,
     forks: 0,
@@ -119,9 +124,15 @@ for (let i = 0; i < levels.length; i++) {
     'unsolvable ' + stats.name,
   )
   assert(stats.wins > 0)
+  if(daily) {
+    assert.equal(stats.wins,1)
+    assert.equal(stats.usesSunk+stats.usesWater,b.limit)
+    assert(stats.forks>=6)
+  }
   reports.push(stats)
 }
-console.table(reports)
+if(!daily) console.table(reports)
+else console.log('Validated',reports.length,'daily lakes')
 console.log(
   'Total winning moves',
   reports.reduce((a, b) => a + b.steps, 0),

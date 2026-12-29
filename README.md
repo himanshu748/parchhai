@@ -2,15 +2,19 @@
 
 # Parchhai
 
-A red-hooded Keeper carries the last lantern across a lake of sinking courtyards. A 16-chapter 3D puzzle game for touch, mouse and keyboard.
+A red-hooded Keeper carries the last lantern across a lake of sinking courtyards. Sixteen story chapters and a daily puzzle, playable with touch, mouse or keyboard.
 
 [Gameplay · 22 seconds](docs/gameplay.mp4) &nbsp; / &nbsp; [How a Shadow Became a Bridge · 42 seconds](docs/making-of.mp4) &nbsp; / &nbsp; [Model credits](models/README.md)
 
 ## Play offline
 
-Download the repository ZIP and extract it. Open [docs/index.html](docs/index.html) in a WebGL 2 browser. The HTML includes the game, effects, fonts and licenses. Sound starts muted. Every chapter is playable immediately. Wins and gold seals are saved locally when browser storage is available. Resume restores a single unfinished route, including the turn, help history and long shadows. Starting another chapter replaces that save. Continue opens the earliest unfinished chapter. File previews in some apps disable scripts, so use a browser to play.
+Download the repository ZIP and extract it. Open [docs/index.html](docs/index.html) in a WebGL 2 browser. The HTML includes the game, effects, fonts and licenses. Sound starts muted and remembers your choice on your next interaction. Every chapter is playable immediately. Wins and gold seals are saved locally when browser storage is available. Resume restores a single unfinished route, including the turn, help history and long shadows. Starting another chapter replaces that save. Continue opens the earliest unfinished chapter. File previews in some apps disable scripts, so use a browser to play.
 
 At the end of a chapter, **Save postcard** creates a 1200 × 1500 PNG with the view from that chapter, your actual route, the closing line and your result. Gold and blue paths trace the two Keepers separately. Each print is drawn locally. Nothing is uploaded.
+
+Choose **Watch crossing** after a win for a water-level replay of the actual route. Space pauses or resumes it. Escape returns to the letter. Reduced motion keeps an overhead view with stepped moves. **Chapters → Save atlas** exports a 1440 × 2000 illustrated map with your completion marks and gold seals. The atlas leaves out the solutions.
+
+**Daily** opens a common puzzle for the current UTC date. It rotates through 365 unique boards, then repeats. The clock is local to your device. A puzzle already in play stays put at midnight. Daily play leaves your story save untouched. Return to the title to start a new day's lake. Use #daily to launch directly. There is no server, account or leaderboard.
 
 Choose Collection on the title screen to rotate the three models by dragging or using the arrow keys. Compare Paint, Clay and Wire to see the texture, surface and triangle structure.
 
@@ -55,12 +59,15 @@ npm run build
 
 The build writes Parchhai.html at the project root and refreshes docs/index.html. Both contain the same game.
 
+The daily calendar is deterministic. Run `node calendar.mjs --write` to rebuild it. A candidate must have exactly one winning route, at least six branching positions and require its entire long-shadow budget. The extra searches run at build or test time. Players load the compact maps directly. Tests count 14,443 campaign path prefixes and 71,449 daily path prefixes.
+
 The independent checker explores every legal move sequence, tests early gate access, movement, budgets and turns, and checks that hints lead to a winning continuation whenever one exists. The checker does not simulate human difficulty.
 
 For browser tests install Python Playwright and its Chromium browser. Optionally set CHROME to a local Chromium executable.
 
 | Command | Coverage |
 | --- | --- |
+| python encore.py | Export the atlas, finish a two-Keeper daily across midnight, check its dated postcard, exit a paused replay and resume the saved story to gold. |
 | python album.py | Check the illustrated menu, sound controls and postcard downloads from the first and last chapters. |
 | python resume.py | Check launch links, saved routes, restored turns, gallery modes and invalid save handling. |
 | python campaign.py | Finish 16 chapters through the hint controls and verify all route traces. |

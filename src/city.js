@@ -10,8 +10,11 @@ function rand() {
   seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0
   return seed / 4294967296
 }
+function scale() {
+  return Math.min(2, devicePixelRatio, Math.sqrt(3600000 / (w * h)))
+}
 function setup(canvas) {
-  const d = Math.min(2, devicePixelRatio)
+  const d = scale()
   canvas.width = w * d
   canvas.height = h * d
   const c = canvas.getContext('2d', { willReadFrequently: canvas.id === 'sky' })
@@ -41,7 +44,7 @@ function glow(c, x, y, r, ...cols) {
 function arch(c, x, y, b, H) {
   if (recording) {
     const m = c.getTransform(),
-      d = Math.min(2, devicePixelRatio)
+      d = scale()
     const xx = (m.a * x + m.e) / d,
       yy = (m.d * y + m.f) / d,
       bb = (Math.abs(m.a) * b) / d,
