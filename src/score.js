@@ -1,3 +1,4 @@
+import { bytes } from './resources.js'
 // Decode only after the first audio gesture. Keep the lake and the score on
 // the same master so muting or backgrounding the page also silences the film.
 export function scorePlayer() {
@@ -21,8 +22,7 @@ export function scorePlayer() {
   }
   async function start(audio, out) {
     ctx = audio
-    const raw = Uint8Array.from(atob(SCORE), (c) => c.charCodeAt(0))
-    const buffer = await ctx.decodeAudioData(raw.buffer)
+    const buffer = await ctx.decodeAudioData(await bytes(SCORE))
     const source = ctx.createBufferSource()
     source.buffer = buffer
     source.loop = true

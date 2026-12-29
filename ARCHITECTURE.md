@@ -23,10 +23,18 @@ src/progress.mjs accepts a Storage-compatible object. It keeps the latest route 
 
 Medals use parchhai.v2, with the first eight chapters also readable by the earlier v1 counter. A second assisted win preserves existing gold. Daily results use their UTC date. A paper boat has its own draft and never writes a campaign result. Storage errors leave the in-memory game usable. Multiple tabs do not synchronize progress.
 
+## Loading a scene
+
+Both editions use the same entry point and game rules. The offline page embeds every asset. The hosted build assigns content hashes to the files in `dist/assets/`. Its HTML must remain below 320,000 bytes after gzip. This budget covers the engine, UI, fonts, rules and asset paths. The cover is a separate image. To regenerate the AVIF from the original WebP, run `node prepare/cover.mjs` with the optional preparation dependencies installed.
+
+On the title screen the cover loads first. The opening shore follows it. Starting the story requests the four board models during the boat ride. Opening the collection also requests the earlier Keeper study. A chapter link skips the cover. The renderer can draw a legal move with built-in geometry while files are in flight. Each scene paint has a revision so a late image cannot replace the current shore. Failed requests are removed from the cache to allow a later retry.
+
+To compare builds, run `python performance.py dist --samples 5 --mbps 10 --latency 60` and substitute the other build directory for `dist`. Set `CHROME` to select a local Chromium executable. The harness serves gzipped HTML, opens a fresh browser context with a 390 × 844 touch viewport at 2× scale, waits for the cover paint signal and taps the start button. It measures canvas draws during the opening boat ride with software rendering. Device refresh rate and GPU performance require separate measurements on hardware. Run `python network.py` to exercise the slow and failed download paths.
+
 ## Drawing the lake
 
 - src/paintings.js loads the illustrations. src/city.js and src/lake.js draw the shoreline, lit windows and the water. src/sound.js controls the sound effects and their lifetime.
-- src/assets.js decodes the embedded models. src/sculpt.js supplies the procedural stonework and fallback geometry. src/gallery.js uses the original models. src/stride.js prepares two stride poses on a separate geometry so the Keeper and shadow share a single pair of animation weights.
+- src/assets.js decodes the models once per successful load. src/sculpt.js supplies the procedural stonework and fallback geometry. src/gallery.js uses the original models. src/stride.js prepares two stride poses on a separate geometry so the Keeper and shadow share a single pair of animation weights.
 - src/stage.js owns the camera and every scene node. Its view objects point to board cells. The rule engine can run without a DOM or WebGL. src/bridge.js owns the woven crossing.
 - src/batches.js copies visible world matrices for pieces sharing geometry and material. It frees instance buffers on each board change. Order-sensitive glows stay separate. Changing a shared material affects every copy. Give a unique prop a separate material if it needs independent paint.
 

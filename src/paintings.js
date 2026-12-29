@@ -1,13 +1,36 @@
-// WebP sheets travel inside the offline HTML. Decode once and sample on demand.
+import { external } from './resources.js'
 export const paintings = {}
-export const ready = Promise.allSettled(
-  Object.entries(PAINTINGS).map(async ([name, data]) => {
-    const img = new Image()
-    img.src = 'data:image/webp;base64,' + data
-    await img.decode()
-    paintings[name] = img
-  }),
-)
+const requests = new Map()
+export function ensurePainting(name) {
+  if (requests.has(name)) return requests.get(name)
+  const source = PAINTINGS[name]
+  const img = new Image()
+  img.decoding = 'async'
+  img.fetchPriority = name === 'sisters' ? 'high' : 'auto'
+  const fallback = external(source) ? source : 'data:image/webp;base64,' + source
+  const compact = name === 'sisters' && PAINTINGS.compactCover
+  img.src = compact || fallback
+  const task = img
+    .decode()
+    .catch((error) => {
+      if (!compact) throw error
+      img.src = fallback
+      return img.decode()
+    })
+    .then(() => {
+      paintings[name] = img
+      return img
+    })
+    .catch(() => {
+      requests.delete(name)
+      console.warn('Artwork unavailable', name)
+    })
+  requests.set(name, task)
+  return task
+}
+export const ready = external(PAINTINGS.sisters)
+  ? null
+  : Promise.all(Object.keys(PAINTINGS).map(ensurePainting))
 
 // Three pixels of inset keep adjacent paintings out of the interpolated edge.
 export function plate(c, i, x, y, width, height) {

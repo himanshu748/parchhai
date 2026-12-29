@@ -5,10 +5,13 @@ const shores = ['stepwell', 'garden', 'ferry', 'palace']
 const darkness = ['#200f20', '#081d20', '#260d26', '#070e2d']
 
 // Portrait plates are different compositions. Never crop a 16:9 lake down to a sliver.
+export function shoreName(w, h, stage) {
+  return w / h < 1.12 ? 'shores' : shores[stage >> 2]
+}
 export function backdrop(c, w, h, stage) {
   const act = stage >> 2
   const portrait = w / h < 1.12
-  const plate = paintings[portrait ? 'shores' : shores[act]]
+  const plate = paintings[shoreName(w, h, stage)]
   if (!plate) return null
   let x = 0,
     y = 0,

@@ -122,8 +122,8 @@ export function advance(s, elapsed, dx, dy) {
       if (s.lit === lights.length) break
     }
   }
-  s.rings = s.rings.filter((r) => s.t - r.t < 1.1)
+  while (s.rings.length && s.t - s.rings[0].t >= 1.1) s.rings.shift()
   if (!s.trail.length || s.t - s.trail.at(-1).t > 0.03)
     s.trail.push({ x: s.x, y: s.y, t: s.t })
-  s.trail = s.trail.filter((p) => s.t - p.t < 1.8)
+  while (s.trail.length && s.t - s.trail[0].t >= 1.8) s.trail.shift()
 }

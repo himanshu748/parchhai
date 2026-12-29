@@ -1,6 +1,7 @@
 import { dice } from './lake.js'
 import { paintings } from './paintings.js'
 
+let grain
 export function cover(c, w, h) {
   const portrait = w <= h
   const art = paintings.sisters
@@ -47,12 +48,20 @@ export function cover(c, w, h) {
   vignette.addColorStop(1, '#03151b97')
   c.fillStyle = vignette
   c.fillRect(0, 0, w, h)
-  c.fillStyle = '#e9bf73'
-  for (let i = 0; i < (w * h) / 9; i++) {
-    c.globalAlpha = r() * 0.11
-    c.fillRect(r() * w, r() * h, 1 + r() * 0.7, 1)
+  // The same ink grain can tile across the cover without thousands of canvas calls.
+  if (!grain) {
+    const tile = document.createElement('canvas')
+    tile.width = tile.height = 192
+    const ink = tile.getContext('2d')
+    ink.fillStyle = '#e9bf73'
+    for (let i = 0; i < 4096; i++) {
+      ink.globalAlpha = r() * 0.11
+      ink.fillRect(r() * 192, r() * 192, 1 + r() * 0.7, 1)
+    }
+    grain = tile
   }
-  c.globalAlpha = 1
+  c.fillStyle = c.createPattern(grain, 'repeat')
+  c.fillRect(0, 0, w, h)
   return {
     x: left + cropW * 0.254,
     y: top + cropH * 0.46,

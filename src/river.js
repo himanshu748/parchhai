@@ -1,6 +1,9 @@
 import { advance, courses, launch, point } from './current.mjs'
 import { riverPaint } from './river-paint.js'
 import { el, reduced } from './ui.js'
+import { warmBoard } from './assets.js'
+import { ensurePainting } from './paintings.js'
+import { shoreName } from './shores.js'
 import { paint, breeze } from './city.js'
 export function createRiver({ sound, storage, home, journey }) {
   const panel = el('post'),
@@ -13,16 +16,23 @@ export function createRiver({ sound, storage, home, journey }) {
     pointer = null
     last = null
   }
+  let weatherAt = -Infinity
   function resize() {
-    const d = Math.min(2, devicePixelRatio)
-    canvas.width = innerWidth * d
-    canvas.height = innerHeight * d
+    weatherAt = -Infinity
+    const d = Math.min(1.6, devicePixelRatio, Math.sqrt(1900000 / (innerWidth * innerHeight)))
+    const width = Math.round(innerWidth * d),
+      height = Math.round(innerHeight * d)
+    if (canvas.width !== width) canvas.width = width
+    if (canvas.height !== height) canvas.height = height
     c.setTransform(d, 0, 0, d, 0, 0)
     paint(false, courses[state.course].stage)
     draw()
   }
   function draw() {
-    breeze(reduced ? 0 : state.t, state.lit / courses[state.course].lights.length, reduced)
+    if (weatherAt === -Infinity || (!reduced && state.t - weatherAt >= 0.048)) {
+      breeze(reduced ? 0 : state.t, state.lit / courses[state.course].lights.length, reduced)
+      weatherAt = state.t
+    }
     riverPaint(c, state, innerWidth, innerHeight, reduced)
   }
   function status() {
@@ -58,6 +68,11 @@ export function createRiver({ sound, storage, home, journey }) {
     status()
     sound.cue('lake')
     resize()
+    if (story) {
+      warmBoard()
+      ensurePainting('horizons')
+      ensurePainting(shoreName(innerWidth, innerHeight, 0))
+    }
     canvas.tabIndex = 0
     canvas.focus({ preventScroll: true })
   }
@@ -109,7 +124,7 @@ export function createRiver({ sound, storage, home, journey }) {
     el('riverEnd').querySelector('.primary').focus({ preventScroll: true })
   }
   function frame(now) {
-    if (done || paused) return
+    if (done || paused || (reduced && !state.started && !keys.size)) return
     const lit = state.lit,
       snags = state.snags,
       moving = state.started
@@ -120,6 +135,7 @@ export function createRiver({ sound, storage, home, journey }) {
     const slow = !!state.drag
     advance(state, last === null ? 0 : (now - last) / 1000, dx, dy)
     last = now
+    if (lit !== state.lit) weatherAt = -Infinity
     if (lit !== state.lit) sound.fx([392, 493, 587, 784, 987][lit], 1)
     if (snags !== state.snags) sound.splash(0, false)
     if (lit !== state.lit || moving !== state.started || slow !== !!state.drag) status()

@@ -109,7 +109,7 @@ npm ci
 npm run verify
 ```
 
-The verification command checks lint and formatting, runs the tests and builds the game. The build writes Parchhai.html at the project root and refreshes docs/index.html. Both contain the same game.
+The verification command checks lint and formatting, runs the tests and builds the game. The build writes Parchhai.html at the project root and refreshes docs/index.html. Both files are self-contained for offline play. For web hosting, publish the entire `dist/` directory instead. Its smaller entry page loads the paintings and models as you play. Keep the relative paths under `assets/` intact.
 
 The daily calendar is deterministic. Run `node calendar.mjs --write` to rebuild it. A candidate must have exactly one winning route, at least six branching positions and require its entire long-shadow budget. The extra searches run at build or test time. Players load the compact maps directly. Tests count 14,443 campaign path prefixes and 71,449 daily path prefixes.
 
@@ -137,6 +137,8 @@ For browser tests install Python Playwright and its Chromium browser. Optionally
 | python prove10.py | Verify the 3D collection with software rendering and test all menu buttons at four sizes. |
 | python ink.py | Run the entire campaign and verify every illustrated page with WebGL disabled. |
 | python routes.py | Check the route comparison, keyboard dismissal and four responsive layouts. |
+| python network.py | Check the hosted build with delayed and missing artwork, with and without WebGL. |
+| python performance.py dist --samples 5 | Measure cold starts and drawing during boat steering under a simulated 10 Mbps connection. |
 | python gold.py | Use solver-derived routes with the directional controls. Check all 16 gold awards without pressing hint or undo, then turn through all 16 distinct pages. |
 | python recovery.py | Test twin alternation, stretch refunds, rewind and progress on a phone viewport. |
 | python motion.py | Check regular motion, gallery, keyboard, tapping and save persistence. |

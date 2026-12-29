@@ -117,7 +117,8 @@ export function riverPaint(c, s, w, h, reduced) {
     c.restore()
   }
   c.clearRect(0, 0, w, h)
-  if (!reduced)
+  if (!reduced) {
+    c.beginPath()
     for (let j = 1; j <= 115; j++) {
       const y = 0.306 + 0.55 * ((j * 0.618) % 1),
         x =
@@ -126,8 +127,13 @@ export function riverPaint(c, s, w, h, reduced) {
             (Math.cos(y * 15 + t * 1.2) * (0.043 + 0.025 * s.course)) / 1.2) %
           1
       if (x < 0.14 || x > 0.86) continue
-      oval(c, x * w, y * h, 3 + Math.abs(drift(s, y)) * 80, 0.75, '#ffd9a62e')
+      const radius = 3 + Math.abs(drift(s, y)) * 80
+      c.moveTo(x * w + radius, y * h)
+      c.ellipse(x * w, y * h, radius, 0.75, 0, 0, tau)
     }
+    c.fillStyle = '#ffd9a62e'
+    c.fill()
+  }
   for (const [x, y] of pads(s)) at(x, y, () => lotus(c, t))
   const [x, y] = course.lights[s.lit] || []
   if (x !== undefined) {
@@ -149,7 +155,18 @@ export function riverPaint(c, s, w, h, reduced) {
     if (j < s.lit) at(a, b, () => oval(c, 0, 0, 14, 5, '#ffca6899', true))
     else at(a, b, () => lamp(c, t + j, j === s.lit), j === s.lit ? 1.18 : 0.81)
   }
+  // Keep the fine shape of the wake, but don't stroke two near-identical
+  // ellipses on consecutive samples when the helm comes to rest.
+  let lastWake
   for (const p of s.trail) {
+    if (
+      lastWake &&
+      s.t - p.t > 0.08 &&
+      p.t - lastWake.t < 0.065 &&
+      Math.abs(p.x - lastWake.x) * w + Math.abs(p.y - lastWake.y) * h < 3
+    )
+      continue
+    lastWake = p
     const a = (s.t - p.t) / 1.8
     c.globalAlpha = (1 - a) * 0.41
     oval(c, p.x * w, p.y * h, (19 + a * 42) * u, (5 + a * 19) * u, '#ffeab5', true)

@@ -79,7 +79,10 @@ export function lithograph(canvas) {
   function drawModel(name, size, moon = false, angle = 0, base = 0) {
     if (!pieces[name]) return false
     const key = name + '-' + moon + '-' + angle
-    if (!cache.has(key)) cache.set(key, miniature(pieces[name], angle, 176, 0, moon))
+    if (!cache.has(key)) {
+      const edge = name === 'prism' ? 80 : name === 'lantern' ? 112 : 176
+      cache.set(key, miniature(pieces[name], angle, edge, 0, moon))
+    }
     c.drawImage(cache.get(key), -size * 0.5, base - size * 0.9, size, size)
     return true
   }
@@ -198,8 +201,8 @@ export function lithograph(canvas) {
     live = cells.filter(
       (p) => !route.includes(p) || p === current || p === waiting || p.kind === 'G',
     )
-    for (const p of live)
-      tile(p, p === target, t, d, route.includes(p), gateOpen(cells, route))
+    const open = gateOpen(cells, route)
+    for (const p of live) tile(p, p === target, t, d, route.includes(p), open)
     if (complete(cells, route)) return
     const [x, y] = point(current),
       to = walk?.end || target

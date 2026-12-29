@@ -1,4 +1,4 @@
-import { plate, vista, ready, paintings } from './paintings.js'
+import { plate, vista, ensurePainting, paintings } from './paintings.js'
 import { levels } from './levels.mjs'
 const colors = [
   ['#492646', '#f38761', '#ffdb85', '#482336', '#fff2ac'],
@@ -28,10 +28,12 @@ export function illustrate(i, story = false) {
   }
   v.dataset.page = String(i) + story
   v.ariaLabel = story ? levels[i][2] : 'The city across the lake'
-  if (paintings.pages && paintings.horizons) render()
-  else ready.then(render)
+  const key = story ? 'pages' : 'horizons'
+  if (paintings[key]) render()
+  else ensurePainting(key).then(render)
 }
-export function souvenir(stage, chapter, route, players, flawless, day) {
+export async function souvenir(stage, chapter, route, players, flawless, day) {
+  await Promise.all([ensurePainting('horizons'), ensurePainting('pages')])
   const sheet = document.createElement('canvas')
   sheet.width = 1200
   sheet.height = 1500
@@ -132,7 +134,8 @@ export function souvenir(stage, chapter, route, players, flawless, day) {
 
 // A spoiler-free souvenir of the entire journey. Map dots encode only the
 // printed board. No hint or winning move is ever written to the sheet.
-export function atlas(cleared, gold) {
+export async function atlas(cleared, gold) {
+  await ensurePainting('horizons')
   const sheet = document.createElement('canvas')
   sheet.width = 1440
   sheet.height = 2000
@@ -211,7 +214,8 @@ export function atlas(cleared, gold) {
 }
 
 // An invitation shows the question. Only a completed game prints the route.
-export function boatCard(draft, code) {
+export async function boatCard(draft, code) {
+  await ensurePainting('horizons')
   const card = document.createElement('canvas')
   card.width = 1080
   card.height = 1440

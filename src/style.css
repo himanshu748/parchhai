@@ -306,7 +306,7 @@ p {
 #fade {
   background: #1b152c;
   opacity: 0;
-  transition: opacity 0.32s;
+  transition: opacity 0.17s;
   z-index: 4;
 }
 @keyframes up {

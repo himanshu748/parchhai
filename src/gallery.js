@@ -1,6 +1,6 @@
 import { miniature } from './miniature.js'
 import * as T from 'three'
-import { pieces, loaded } from './assets.js'
+import { pieces, collection } from './assets.js'
 const items = [
   [
     'sun',
@@ -180,6 +180,12 @@ export function viewGallery(dialog, close) {
     angle = key === 'sun' ? 0.22 : -0.31
     if (piece) scene.remove(piece)
     if (!pieces[key]) {
+      piece = null
+      if (renderer.isWebGLRenderer) renderer.clear()
+      else {
+        const c = el('turntable')
+        c.getContext('2d').clearRect(0, 0, c.width, c.height)
+      }
       el('source').textContent = 'Model unavailable'
       return
     }
@@ -192,7 +198,9 @@ export function viewGallery(dialog, close) {
     layout()
     setFinish(finish)
   }
-  loaded
+  if (items.some(([key]) => !pieces[key]))
+    dialog('The collection', 'Unpacking the figures…', '', '', null, 'Return', close)
+  collection()
     .then(() => {
       if (request !== generation) return
       if (!renderer) init()

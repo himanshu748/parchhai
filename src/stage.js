@@ -9,7 +9,7 @@ import { createBridge } from './bridge.js'
 import { createBatches } from './batches.js'
 import { prepareStride, stride } from './stride.js'
 import { actor, complete, remaining, distance } from './levels.mjs'
-import { pieces, loaded } from './assets.js'
+import { pieces, warmBoard } from './assets.js'
 import * as T from 'three'
 import { court, gate, traveller, gem, aura } from './sculpt.js'
 
@@ -194,13 +194,13 @@ function init() {
   activeLight.position.y = 0.104
   player.add(activeLight)
   putKeeper()
-  loaded.then(() => {
-    putKeeper()
-    veranda = undefined
-    for (const c of tiles) install(c)
-    batches.rebuild(tiles)
-    window.dispatchEvent(new Event('artready'))
-  })
+  if (!keeper || !pieces.prism || !pieces.lantern)
+    warmBoard().then(() => {
+      putKeeper()
+      veranda = undefined
+      for (const c of tiles) install(c)
+      batches.rebuild(tiles)
+    })
   const fill = new T.DirectionalLight(0xfff1d7, 1.24)
   fill.position.set(-2, 2, 5)
   scene.add(fill)
@@ -232,6 +232,7 @@ export function setupBoard(list, d) {
     if (canvas.getContext('webgl2', { alpha: true, antialias: true })) init()
     else {
       paperStage = lithograph(canvas)
+      warmBoard()
       document.documentElement.dataset.stage = 'ink'
     }
   }
@@ -324,8 +325,12 @@ export function fit() {
   const W = innerWidth,
     H = innerHeight,
     aspect = W / H
-  renderer.setPixelRatio(Math.min(1.8, devicePixelRatio, Math.sqrt(3200000 / (W * H))))
-  renderer.setSize(W, H, false)
+  const ratio = Math.min(1.8, devicePixelRatio, Math.sqrt(2600000 / (W * H)))
+  // setPixelRatio also resizes the drawing buffer. Reuse it between chapters.
+  if (renderer.getPixelRatio() !== ratio) renderer.setPixelRatio(ratio)
+  const canvas = renderer.domElement
+  if (canvas.width !== Math.floor(W * ratio) || canvas.height !== Math.floor(H * ratio))
+    renderer.setSize(W, H, false)
   let depth = Math.max(...cells.map((c) => c.z)) * space,
     width = Math.max(...cells.map((c) => c.x)) * space
   let span = Math.max(
@@ -430,20 +435,22 @@ export function render(t, dt, route, d, target, walk, reduced, tracking = false)
     glow.position.x = Math.sin(keeper.rotation.y) * 0.26
     glow.position.z *= Math.cos(keeper.rotation.y)
   }
-  const attr = scarf.geometry.attributes.position
-  for (let i = 0; i < attr.count; i++) {
-    const q = (i % 19) / 18
-    attr.setXYZ(
-      i,
-      -0.06 - q * 0.778,
-      0.763 +
-        0.095 * Math.sin(6 * q + 5 * t) * q -
-        0.13 * q -
-        (i >= 19 ? 0.114 - 0.075 * q : 0),
-      -0.12 - q * 0.32,
-    )
+  if (scarf.visible) {
+    const attr = scarf.geometry.attributes.position
+    for (let i = 0; i < attr.count; i++) {
+      const q = (i % 19) / 18
+      attr.setXYZ(
+        i,
+        -0.06 - q * 0.778,
+        0.763 +
+          0.095 * Math.sin(6 * q + 5 * t) * q -
+          0.13 * q -
+          (i >= 19 ? 0.114 - 0.075 * q : 0),
+        -0.12 - q * 0.32,
+      )
+    }
+    attr.needsUpdate = true
   }
-  attr.needsUpdate = true
   // A sinking courtyard sends two waves across its own position, even
   // when the turn has already passed to the other Keeper.
   if (previousLength && previousLength + 1 === route.length && !reduced) {

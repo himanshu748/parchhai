@@ -94,7 +94,7 @@ function refreshLake() {
   el('daily').textContent = 'Daily' + badge
   el('daily').title = date + ' · A new lake at midnight UTC'
 }
-function title() {
+function title(draw = true) {
   lens.reset()
   film.skip(false)
   sound.cue('title')
@@ -118,7 +118,7 @@ function title() {
         ? 'Play again'
         : 'Continue'
   for (const id of ['air', 'sky']) el(id).classList.remove('daybreak')
-  paint(true)
+  if (draw) paint(true)
 }
 function change(fn) {
   if (busy) return
@@ -134,7 +134,7 @@ function change(fn) {
         el('fade').style.opacity = 0
       }
     },
-    reduced ? 0 : 340,
+    reduced ? 0 : 180,
   )
 }
 function close() {
@@ -407,7 +407,7 @@ function cross() {
     end: move.end,
     start: performance.now(),
     phase: 0,
-    duration: lens.view ? (move.long ? 1880 : 1430) : move.long ? 1020 : 735,
+    duration: lens.view ? (move.long ? 1880 : 1430) : move.long ? 825 : 545,
   }
   update()
   sound.cue('step', Math.sign(vectors[run.dir][0]))
@@ -599,8 +599,10 @@ function frame(now) {
   requestAnimationFrame(frame)
   if (
     document.hidden ||
+    el('trailer').open ||
+    el('patterns').open ||
     (graphicsLost && active) ||
-    now - old < (active && (!reduced || walk) ? 14 : 32)
+    now - old < (post.active || (active && (!reduced || walk)) ? 14 : 32)
   )
     return
   if (post.active) {
@@ -622,7 +624,7 @@ function frame(now) {
   }
   if (!el('paper').hidden || modal || (reduced && !dirty && !walk && !finished)) return
   // Keep the slow drift when watching a still board, full speed while aiming.
-  if (!walk && !finished && !dirty && now - old < 29) return
+  if (!walk && !finished && !dirty && now - old < (active ? 29 : 46)) return
   dirty = false
   const dt = Math.min(0.15, (now - old) / 1000)
   old = now
@@ -697,9 +699,9 @@ window.addEventListener('resize', () => {
   }
 })
 window.addEventListener('artready', () => (dirty = true))
-title()
 const link = /^#chapter=(1[0-6]|[1-9])$/.exec(location.hash)
 const tug = /^#tugs=([1-4])$/.exec(location.hash)
+title(!link && location.hash !== '#river')
 if (tug) startPattern(Number(tug[1]) - 1)
 const hasBoat = location.hash.startsWith('#boat=')
 if (hasBoat) {

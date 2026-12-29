@@ -1,7 +1,7 @@
-import { backdrop, weather } from './shores.js'
+import { backdrop, weather, shoreName } from './shores.js'
 import { cover } from './frontispiece.js'
 import { dice, shimmer } from './lake.js'
-import { ready, vista } from './paintings.js'
+import { ready, vista, paintings, ensurePainting } from './paintings.js'
 
 // The foreground and the static painting live on separate surfaces. Resize
 // repaints the environment. Only glints, lamps and petals need another frame.
@@ -23,11 +23,17 @@ const dot = (c, x, y, r) => {
 }
 function surface(name) {
   const canvas = document.getElementById(name)
-  const scale = Math.min(2, devicePixelRatio, Math.sqrt(3600000 / (w * h)))
-  canvas.width = Math.round(w * scale)
-  canvas.height = Math.round(h * scale)
+  const scale =
+    name === 'air'
+      ? Math.min(1.15, devicePixelRatio, Math.sqrt(1500000 / (w * h)))
+      : Math.min(2, devicePixelRatio, Math.sqrt(3600000 / (w * h)))
+  const width = Math.round(w * scale),
+    height = Math.round(h * scale)
+  if (canvas.width !== width) canvas.width = width
+  if (canvas.height !== height) canvas.height = height
   const c = canvas.getContext('2d')
-  c.scale(scale, scale)
+  c.setTransform(scale, 0, 0, scale, 0, 0)
+  c.clearRect(0, 0, w, h)
   c.imageSmoothingQuality = 'high'
   return c
 }
@@ -129,7 +135,12 @@ function panorama(c) {
   ])
 }
 
-let low = false
+let low = false,
+  revision = 0
+function paintedScene() {
+  document.documentElement.dataset.paint = 'ready'
+  window.dispatchEvent(new Event('artready'))
+}
 export function paint(isTitle, index = 0, waterLevel = false) {
   low = waterLevel
   title = isTitle
@@ -137,26 +148,47 @@ export function paint(isTitle, index = 0, waterLevel = false) {
   level = 0
   w = Math.max(1, innerWidth)
   h = Math.max(1, innerHeight)
+  const id = ++revision
+  const image = title ? 'sisters' : low ? 'horizons' : shoreName(w, h, stage)
+  // Late downloads may populate the cache, never repaint a newer scene.
+  if (!ready && !paintings[image]) {
+    ensurePainting(image).then((img) => {
+      if (id !== revision) return
+      if (img) paint(title, stage, low)
+      else paintedScene()
+      if (title) ensurePainting(shoreName(w, h, 8))
+    })
+  }
   const sky = surface('sky')
   air = surface('air')
   frame = null
   painted = false
   lamps = []
-  if (title) frame = cover(sky, w, h)
-  else {
+  bank = sun = undefined
+  if (title) {
+    sky.fillStyle = '#092f32'
+    sky.fillRect(0, 0, w, h)
+    frame = cover(sky, w, h)
+  } else {
     const place = !low && backdrop(sky, w, h, index)
     if (place) {
       painted = true
       bank = place.bank
       sun = place.sun
-    } else panorama(sky)
+    } else if (paintings.horizons) panorama(sky)
+    else
+      gradient(sky, 0, 0, 0, h, [
+        [0, water[stage >> 2][0]],
+        [1, water[stage >> 2][2]],
+      ])
   }
+  if (!ready && paintings[image]) paintedScene()
 }
-ready.then(() => {
-  paint(title, stage, low)
-  document.documentElement.dataset.paint = 'ready'
-  window.dispatchEvent(new Event('artready'))
-})
+if (ready)
+  ready.then(() => {
+    paint(title, stage, low)
+    paintedScene()
+  })
 
 function firelight(t) {
   if (!frame) return
@@ -236,7 +268,8 @@ export function breeze(t, filled = 0, reduced = false) {
     }
     air.restore()
     if (painted) weather(air, w, h, stage, t, bank, sun, level)
-    else shimmer(air, w, h, bank, sun, h * 0.082, t, stage >= 12, level)
+    else if (paintings.horizons && bank != null)
+      shimmer(air, w, h, bank, sun, h * 0.082, t, stage >= 12, level)
   }
   const rand = dice(151)
   for (let i = 0; i < 39; i++) {
