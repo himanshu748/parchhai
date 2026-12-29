@@ -4,6 +4,8 @@
 
 A red-hooded Keeper carries the last lantern across a lake of sinking courtyards. A 16-chapter 3D puzzle game for touch, mouse and keyboard.
 
+[Gameplay · 22 seconds](docs/gameplay.mp4) &nbsp; / &nbsp; [How a Shadow Became a Bridge · 42 seconds](docs/making-of.mp4) &nbsp; / &nbsp; [Model credits](models/README.md)
+
 ## Play offline
 
 Download the repository ZIP and extract it. Open [docs/index.html](docs/index.html) in a WebGL 2 browser. The HTML includes the game, effects, fonts and licenses. Sound starts muted. Every chapter is playable immediately. Wins and gold seals are saved locally when browser storage is available. Resume restores a single unfinished route, including the turn, help history and long shadows. Starting another chapter replaces that save. Continue opens the earliest unfinished chapter. File previews in some apps disable scripts, so use a browser to play.

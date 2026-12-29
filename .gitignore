@@ -6,3 +6,5 @@ raw/
 .env*
 .DS_Store
 __pycache__/
+!docs/film.jpg
+Parchhai.html
