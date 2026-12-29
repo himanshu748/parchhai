@@ -8,9 +8,9 @@ Turn the sun. Walk across the lake on your shadow. Each stone sinks as you leave
 
 Sail a folded letter through the lotus beds, then cross the lake on foot. Sixteen illustrated chapters tell the sisters’ story. Four additional puzzles take you back to the afternoon they invented their signal. There’s also a daily lake and a folding table where you can make a puzzle for a friend. Play with touch, mouse or keyboard.
 
-[Play this build](https://parchhai-waterline.vercel.app/) &nbsp; / &nbsp; [30-second widescreen trailer](https://parchhai-waterline.vercel.app/gameplay.mp4) &nbsp; / &nbsp; [Original YC build](https://parchhai-lake.vercel.app/) &nbsp; / &nbsp; [How a Shadow Became a Bridge · 42 seconds](docs/making-of.mp4) &nbsp; / &nbsp; [Model credits](models/README.md)
+[Play this build](https://parchhai-waterline.vercel.app/) &nbsp; / &nbsp; [YouTube trailer](https://youtu.be/jcAF_3R7UEw) &nbsp; / &nbsp; [1080p MP4](https://parchhai-waterline.vercel.app/gameplay.mp4) &nbsp; / &nbsp; [Original YC build](https://parchhai-lake.vercel.app/) &nbsp; / &nbsp; [How a Shadow Became a Bridge · 42 seconds](docs/making-of.mp4) &nbsp; / &nbsp; [Model credits](models/README.md)
 
-Turn on sound for **Two Tugs**, an original score made with OpenAI Sound. The first play opens under a sandstone arch. Look across the lake when the bells ring. You can skip both scenes with Escape or the on-screen button. Reduced motion goes straight to the puzzle.
+Turn on sound for **Two Tugs**, an original score made with OpenAI Sound. On a first visit, steer the paper boat to three lamps or skip directly to chapter one. In the 3D version, look through the sandstone arch when the bells ring. Escape skips a cinematic and pauses a boat. Reduced motion skips the cinematics.
 
 Try **Paper Boats → Routes** to compare the five ways out of the opening example. Step through the diagrams to see where the proposed sign cuts off a path. Then choose **Make unique** and test the remaining route yourself.
 
