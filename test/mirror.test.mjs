@@ -1,0 +1,27 @@
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import { reflectionBudget } from '../src/mirror.mjs'
+test('Only sustained slow live frames trim reflections. View changes always redraw.', () => {
+  const b = reflectionBudget()
+  for (let i = 0; i < 15; i++) b.update(0.11, false)
+  assert.equal(b.limited, false)
+  for (let i = 0; i < 3; i++) b.update(0.09, true)
+  assert.equal(b.limited, false)
+  b.update(0.09, true)
+  assert.equal(b.limited, true)
+  assert.equal(b.refresh(1, false), true)
+  assert.equal(b.refresh(1.07, false), false)
+  assert.equal(b.refresh(1.08, true), true)
+  assert.equal(b.refresh(1.21, false), true)
+  assert.equal(b.refresh(0, false), true)
+  for (let i = 0; i < 30; i++) b.update(0.032, true)
+  assert.equal(b.limited, false)
+  assert.equal(b.refresh(0.01, false), true)
+})
+test('A replay clears the slow live lens state', () => {
+  const b = reflectionBudget()
+  for (let i = 0; i < 5; i++) b.update(0.08, true)
+  assert.ok(b.limited)
+  b.update(0.08, false)
+  assert.equal(b.limited, false)
+})

@@ -93,6 +93,40 @@ export function createSound() {
       true,
     )
   }
+  // Short noise bursts give the cloth bridge a brush, sandstone a low tap,
+  // and the metal threshold a brighter edge. No samples or timers to fetch.
+  function footfall(pan, surface) {
+    if (!on || !audio || !noiseBuffer) return
+    const soft = surface === 'cloth',
+      metal = surface === 'gate'
+    const now = audio.currentTime,
+      side = audio.createStereoPanner()
+    side.pan.value = pan * 0.68
+    side.connect(vol)
+    function grain(hz, peak, duration, lag, q) {
+      const src = audio.createBufferSource(),
+        filter = audio.createBiquadFilter(),
+        gain = audio.createGain()
+      src.buffer = noiseBuffer
+      filter.type = 'bandpass'
+      filter.frequency.value = hz
+      filter.Q.value = q
+      gain.gain.setValueAtTime(0.0001, now + lag)
+      gain.gain.exponentialRampToValueAtTime(peak, now + lag + 0.004)
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + lag + duration)
+      src.connect(filter).connect(gain).connect(side)
+      src.start(now + lag, Math.random() * 3, duration)
+    }
+    grain(soft ? 290 : 182, soft ? 0.21 : 0.5, soft ? 0.105 : 0.18, 0, 1.25)
+    grain(
+      soft ? 2200 : metal ? 3150 : 1100,
+      soft ? 0.045 : 0.092,
+      soft ? 0.16 : 0.093,
+      0.009,
+      metal ? 4 : 0.9,
+    )
+    if (!soft) grain(440, 0.055, 0.12, 0.085, 1.65)
+  }
   // Each sinking stone displaces water. A filtered rush trails the impact.
   function splash(pan, long) {
     if (!on || !audio) return
@@ -121,6 +155,7 @@ export function createSound() {
   return {
     fx,
     splash,
+    footfall,
     cue: score.cue,
     duck(quiet) {
       if (audio) vol.gain.setTargetAtTime(on && !quiet ? 1 : 0, audio.currentTime, 0.04)

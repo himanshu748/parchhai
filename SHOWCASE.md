@@ -4,6 +4,16 @@ For seven monsoons the Keeper has left a lamp burning for her sister. Tonight a 
 
 Cross on the Keeper’s shadow. Every step sinks a courtyard. Late in the journey, she needs those missing stones to reach the other side.
 
+## First Light
+
+[Play the crossing](https://parchhai-waterline.vercel.app/#water). Turn on sound and press Cross. The bridge carries the brush of a footstep to the other bank. The splash comes from the stone you left behind.
+
+| Earlier build | Current build |
+| --- | --- |
+| ![Earlier camera framing](docs/first-light-before.jpg) | ![The lamp, woven bridge and next landing in the new framing](docs/first-light-after.jpg) |
+
+Both frames come directly from the same 390 × 844 Chromium viewport at the same point in First Light. The camera now looks towards the next lamp. The wick follows the bowl, the shadow softens at the feet, and the woven pattern stays sharp at an angle. The stone has a darker band where it meets the water.
+
 ## A one-minute tour
 
 | Time | What to show |

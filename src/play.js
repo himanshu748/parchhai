@@ -1,3 +1,4 @@
+import { stepAt, bankPan } from './footfall.mjs'
 import { createRiver } from './river.js'
 import { createLens } from './lens.js'
 import { patterns, weave, mending, mend } from './tugs.mjs'
@@ -20,7 +21,7 @@ import { lake } from './daily.mjs'
 import { illustrate, souvenir, boatCard } from './album.js'
 import { hideGallery, viewGallery } from './gallery.js'
 import { paint, breeze } from './city.js'
-import { levels, board, vectors, lamps } from './levels.mjs'
+import { levels, board, vectors, lamps, actor } from './levels.mjs'
 import { setupBoard, fit, render, supportsFilm } from './stage.js'
 
 let storage
@@ -214,7 +215,7 @@ function pause() {
   el('choices').append(map)
   if (focusMode.keyboard) el('next').focus({ preventScroll: true })
 }
-function enter(i, saved = library.resume(i), day = null) {
+function enter(i, saved = library.resume(i), day = null, water = false) {
   sound.cue('lake')
   extra = day
   close()
@@ -279,7 +280,9 @@ function enter(i, saved = library.resume(i), day = null) {
           ? 'Daily Lake'
           : levels[i][0]
   for (const id of ['air', 'sky']) el(id).classList.remove('daybreak')
-  paint(false, i)
+  if (water && !restored) run.turn(1)
+  if (water && supportsFilm()) lens.toggle()
+  else paint(false, i)
   update()
   fx(434, 0.93)
 }
@@ -430,6 +433,8 @@ function cross() {
   controls.cancel()
   walk = {
     move,
+    from: actor(run.cells, run.route),
+    step: 0,
     end: move.end,
     start: performance.now(),
     phase: 0,
@@ -670,12 +675,19 @@ function frame(now) {
   const dt = Math.min(0.15, (now - old) / 1000)
   old = now
   const t = reduced ? 0 : now * 0.001
-  const { cells, route, dir } = run ?? {}
+  const { cells, route } = run ?? {}
   breeze(t, active ? lamps(cells, route) / cells.total : 0, reduced)
   if (!active || modal) return
   if (walk) {
     let f = Math.max(0, Math.min(1, (now - walk.start) / (reduced ? 65 : walk.duration)))
     walk.phase = f * f * (3 - 2 * f)
+    if (!reduced && f < 1 && walk.duration > 1000) {
+      const contact = stepAt(walk.phase)
+      if (contact > walk.step) {
+        walk.step = contact
+        sound.footfall(bankPan(cells, walk.from, walk.end, walk.phase), 'cloth')
+      }
+    }
     if (f >= 1) {
       const knots = cells.knots && woven(cells, route)
       if (!run.land(walk.move)) throw new Error('Stale crossing')
@@ -706,7 +718,11 @@ function frame(now) {
       if (run.won) library.finish(stage, run, extra)
       else saveRun()
       sound.cue('lake', cells.players === 2 ? (route.length % 2 ? 1 : -1) : 0)
-      splash(-vectors[dir][0], walk.move.long)
+      sound.footfall(
+        bankPan(cells, walk.from, walk.end, 1),
+        walk.end.kind === 'G' ? 'gate' : 'stone',
+      )
+      splash(bankPan(cells, walk.from, walk.end, 0), walk.move.long)
       walk = null
       overhead()
       if (run.won) {
@@ -759,7 +775,9 @@ window.addEventListener('resize', () => {
 window.addEventListener('artready', () => (dirty = true))
 const link = /^#chapter=(1[0-6]|[1-9])$/.exec(location.hash)
 const tug = /^#(tugs|mend)=([1-4])$/.exec(location.hash)
-title(!link && !tug && location.hash !== '#river')
+const waterStart = location.hash === '#water'
+title(!waterStart && !link && !tug && location.hash !== '#river')
+if (waterStart) enter(0, library.resume(0), null, true)
 if (tug) enterPattern(Number(tug[2]) - 1, tug[1] === 'mend')
 const hasBoat = location.hash.startsWith('#boat=')
 if (hasBoat) {
@@ -774,6 +792,7 @@ if (location.hash === '#collection') el('galleryBtn').click()
 if (location.hash === '#river') post.open()
 if (
   location.hash === '#river' ||
+  waterStart ||
   tug ||
   hasBoat ||
   link ||

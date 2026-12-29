@@ -1,3 +1,4 @@
+import { contact } from './patina.js'
 import { gateOpen } from './knots.mjs'
 import { reflections } from './reflections.js'
 import { waterline } from './waterline.js'
@@ -36,7 +37,19 @@ function makeWater() {
   }
   return group
 }
-let cast, renderer, scene, camera, light, player, scarf, bridge, glow, door, ring
+let foot,
+  waitingFoot,
+  cast,
+  renderer,
+  scene,
+  camera,
+  light,
+  player,
+  scarf,
+  bridge,
+  glow,
+  door,
+  ring
 let cells = [],
   models = {},
   keeper,
@@ -68,10 +81,11 @@ function init() {
   wake = makeWater()
   scene.add(lake, wake)
   camera = new T.OrthographicCamera(-6, 6, 6, -6, 0.1, 100)
-  scene.add(new T.HemisphereLight(0xffedd9, 0xdf8fbb, 1.48))
+  const skylight = new T.HemisphereLight(0xffe4d4, 0x84619a, 1.14)
+  scene.add(skylight)
   light = new T.DirectionalLight(0xffdf9e, 2.13)
   scene.add(light)
-  const rim = new T.DirectionalLight(0xff9766, 1.3)
+  const rim = new T.DirectionalLight(0xffb879, 1.68)
   rim.position.set(-4, 3, -4)
   scene.add(rim)
   player = new T.Group()
@@ -84,10 +98,9 @@ function init() {
   scarf.frustumCulled = false
   player.add(scarf)
   scene.add(player)
-  const shadow = new T.Mesh(new T.CircleGeometry(0.37, 24), basic(0x1c1831))
-  shadow.rotation.x = -pi / 2
-  shadow.position.y = 0.044
-  player.add(shadow)
+  foot = contact()
+  waitingFoot = contact()
+  scene.add(foot, waitingFoot)
   bridge = createBridge()
   scene.add(bridge.root)
   // Flatten the traveller's geometry along the light ray, retaining the staff and hood.
@@ -201,9 +214,10 @@ function init() {
       for (const c of tiles) install(c)
       batches.rebuild(tiles)
     })
-  const fill = new T.DirectionalLight(0xfff1d7, 1.24)
+  const fill = new T.DirectionalLight(0xfff1d7, 0.79)
   fill.position.set(-2, 2, 5)
   scene.add(fill)
+  for (const source of [skylight, light, rim, fill]) source.layers.enable(2)
 }
 function install(c) {
   if (c.kind === 'G' && pieces.prism && !c.prism) {
@@ -283,12 +297,15 @@ export function setupBoard(list, d) {
     lake.add(c.shade)
     scene.add(t)
     c.stone = (models[carving(c)] || models.o).clone()
+    c.stone.layers.enable(2)
     t.add(c.stone)
     if (c.kind === 'G') {
       door = glow.clone()
       door.scale.set(2.8, 3.5, 1)
       door.position.set(0, 0.73, 0.16)
-      t.add(models.gate.clone(), door)
+      const arch = models.gate.clone()
+      arch.layers.enable(2)
+      t.add(arch, door)
     } else if (c.kind !== 'S' && c.kind !== 'T') {
       c.lamp = models.gem.clone()
       c.pedestal = c.lamp.children[0]
@@ -397,7 +414,7 @@ export function render(t, dt, route, d, target, walk, reduced, tracking = false)
     cast.geometry = keeper.geometry
     cast.morphTargetInfluences = keeper.morphTargetInfluences
     glow.material.color.set(blue ? 0x74daff : 0xffc04f)
-    glow.position.set(0, blue ? 0.956 : 1.02, blue ? 0.245 : 0.31)
+    glow.position.set(0, blue ? 1.038 : 1.127, blue ? 0.205 : 0.256)
   }
   indicator.visible = activeLight.visible = pair && !walk && !end
   indicator.material.color.set(blue ? 0x86fbff : 0xffdc68)
@@ -411,29 +428,39 @@ export function render(t, dt, route, d, target, walk, reduced, tracking = false)
   compass.position.copy(p.p)
   compass.position.y = 0.093
   compass.rotation.y = -a
-  compass.visible = !walk && !end
+  compass.visible = !walk && !end && !tracking
+  waitingFoot.visible = twin.visible
+  if (twin.visible) {
+    waitingFoot.position.copy(twin.position)
+    waitingFoot.position.y = 0.081
+  }
   light.position.set(-6 * Math.sin(a), 7, 6 * Math.cos(a))
   player.position.copy(p.p)
-  player.position.y = 0.078
-  if (walk) {
-    player.position.lerp(tiles[walk.end.id].p, f)
-    player.position.y += 0.085 + 0.036 * Math.abs(Math.sin(f * 6 * pi))
-  }
+  const tread = walk && !reduced ? Math.sin(pi * f * 6) : 0
+  const onBridge = walk ? Math.min(1, Math.min(f, 1 - f) * 12) : 0
+  if (walk) player.position.lerp(tiles[walk.end.id].p, f)
+  player.position.y = 0.058 + 0.031 * onBridge + 0.022 * tread * tread
+  foot.visible = !end
+  foot.position.copy(player.position)
+  foot.position.y = 0.085 + 0.006 * onBridge
+  foot.rotation.z = -a
+  foot.scale.set(1 - 0.44 * onBridge, 1 + 0.16 * onBridge, 1)
+  foot.material.opacity = 0.93 - 0.23 * tread * tread
   const facing = Math.sin(a) * 0.68
   player.rotation.y = facing
   if (keeper) {
     stride(keeper, walk && !reduced ? f : 0)
     keeper.rotation.x = tracking ? 0 : -0.12
-    keeper.rotation.z = walk && !reduced ? 0.032 * Math.sin(6 * pi * f) : 0
+    keeper.rotation.z = 0.024 * tread
     keeper.rotation.y =
       walk && !reduced
-        ? Math.sin(pi * f) *
+        ? T.MathUtils.smoothstep(Math.min(f, 1 - f), 0, 0.19) *
           Math.atan2(Math.sin(Math.PI - a - facing), Math.cos(Math.PI - a - facing))
         : 0
     glow.visible = true
     glow.scale.setScalar(0.31 + 0.04 * Math.cos(6 * t))
-    glow.position.x = Math.sin(keeper.rotation.y) * 0.26
-    glow.position.z *= Math.cos(keeper.rotation.y)
+    // Position the wick in the moving model's local coordinates.
+    glow.position.applyQuaternion(keeper.quaternion)
   }
   if (scarf.visible) {
     const attr = scarf.geometry.attributes.position
@@ -506,11 +533,11 @@ export function render(t, dt, route, d, target, walk, reduced, tracking = false)
     direction: d,
     spacing: space,
     long,
-    showSteps: ready && !walk,
+    showSteps: ready && !walk && !tracking,
     t,
   })
   ring.material.color.set(long ? 0x78ffff : 0xfff3b1)
-  ring.visible = ready && !walk
+  ring.visible = ready && !walk && !tracking
   if (target) {
     ring.position.copy(target.p)
     ring.position.y = 0.065
@@ -544,9 +571,12 @@ export function render(t, dt, route, d, target, walk, reduced, tracking = false)
     c.shade.scale.setScalar((1 - f) * (1.04 + 0.032 * Math.cos(1.74 * t + c.id)))
     if (c.lamp) {
       c.lamp.visible = !route.includes(c.source)
-      c.lamp.position.y = 0.072 + 0.061 * Math.sin(t * 2 + c.x + c.z * 3)
+      c.lamp.position.y = 0.056 + (tracking ? 0.004 : 0.036) * Math.sin(t * 2 + c.x + c.z * 3)
       c.lamp.rotation.y = c.kind === 'o' ? 0.5 * Math.sin(t + c.x) + 0.24 : 0
-      c.flare.scale.setScalar(c.kind === 'o' ? (c === target ? 1.25 : 0.68) : 0.5)
+      if (c.relic) {
+        c.flare.position.set(0, 0.42, tracking ? 0.16 : 0.21)
+        c.flare.scale.setScalar(tracking ? 0.63 : c === target ? 1.1 : 0.68)
+      } else c.flare.scale.setScalar(0.5)
     }
   }
   if (tracking) {
@@ -562,6 +592,9 @@ export function render(t, dt, route, d, target, walk, reduced, tracking = false)
       waiting,
       twin,
       typeof tracking === 'object' ? tracking : null,
+      waitingFoot,
+      dt,
+      route.length,
     )
   } else batches.draw(renderer, camera)
 }

@@ -39,6 +39,7 @@ export function createBridge() {
   ctx.fillRect(-12, -12, 24, 24)
   const fabric = new T.CanvasTexture(weave)
   fabric.colorSpace = T.SRGBColorSpace
+  fabric.anisotropy = 4
   fabric.wrapT = T.RepeatWrapping
   fabric.repeat.y = 7
   const ribbon = new T.Mesh(
@@ -63,10 +64,13 @@ export function createBridge() {
     fabric.repeat.y = (long ? 2 : 1) * (direction % 2 ? 9 : 6)
     bridge.position.copy(origin)
     bridge.rotation.y = pi - angle
+    // Leave room on the landing for the Keeper’s feet and contact shadow.
+    bridge.position.x += Math.sin(angle) * 0.33
+    bridge.position.z -= Math.cos(angle) * 0.33
     bridge.scale.z =
       (spacing * (long ? 2 : 1)) /
         Math.max(Math.abs(Math.cos(angle)), Math.abs(Math.sin(angle))) -
-      0.35
+      0.68
     steps.visible = showSteps
     steps.position.z = (t * 0.22) % 0.28
   }

@@ -9,7 +9,7 @@ export function createLens(onChange, locked) {
   let orbit = null,
     active = null
   function set(enabled) {
-    active = enabled ? { yaw: -0.33, pitch: 0.18 } : null
+    active = enabled ? { yaw: innerWidth < innerHeight ? -0.43 : -0.21, pitch: 0.19 } : null
     orbit = null
     document.body.classList.toggle('closeup', enabled)
     button.setAttribute('aria-pressed', String(enabled))

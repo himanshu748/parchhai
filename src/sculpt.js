@@ -1,4 +1,5 @@
 import * as T from 'three'
+import { stoneFinish } from './patina.js'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 
 const TAU = 2 * Math.PI,
@@ -8,11 +9,7 @@ const TAU = 2 * Math.PI,
   sepia = 0x532644,
   marble = 0xffd696,
   ink = 0x321e38
-const lit = new T.MeshLambertMaterial({
-  vertexColors: true,
-  flatShading: true,
-  side: T.DoubleSide,
-})
+const lit = stoneFinish()
 export function art() {
   const parts = []
   function add(g, c, x, y, z, r = 0) {
@@ -110,11 +107,13 @@ export function court(k) {
   return finish()
 }
 export function gate() {
-  const { box, cyl, bead, add, finish } = art()
+  const { box, cyl, bead, ring, add, finish } = art()
   for (const x of [-0.59, 0.59])
     for (const z of [-0.45, 0.22]) {
       box(x, 0.17, z, 0.28, 0.34, 0.28, stone)
       cyl(x, 0.78, z, 0.097, 0.12, 1, clay, 8)
+      for (const h of [0.13, 0.26, 0.49, 1.09])
+        ring(x, h, z, h < 0.3 ? 0.143 : 0.117, 0.014, marble, 12)
       for (const h of [0.35, 0.42, 1.14, 1.23]) box(x, h, z, 0.24, 0.052, 0.24, sun)
     }
   for (const z of [-0.45, 0.22]) {
@@ -139,12 +138,53 @@ export function gate() {
       z - 0.06,
     )
   }
+  // Brass edging follows the pointed arch above the entry.
+  for (const side of [-1, 1]) {
+    const a = new T.CubicBezierCurve3(
+      new T.Vector3(0.49 * side, 0.9, 0.3),
+      new T.Vector3(0.46 * side, 1.31, 0.3),
+      new T.Vector3(0.21 * side, 1.19, 0.3),
+      new T.Vector3(0, 1.45, 0.3),
+    )
+    add(new T.TubeGeometry(a, 14, 0.017, 5, false), marble, 0, 0, 0)
+    for (let j = 0; j < 7; j++) {
+      const p = a.getPointAt(j / 7)
+      add(new T.OctahedronGeometry(0.026), sun, p.x + side * 0.037, p.y + 0.047, 0.29)
+    }
+    for (let j = 0; j < 3; j++) {
+      const x = (0.49 + 0.052 * j) * side
+      cyl(x, 1.388, 0.3, 0.015, 0.015, 0.128, marble, 6)
+    }
+  }
+  box(0, 1.492, -0.12, 1.59, 0.041, 1.175, sepia)
+  for (let i = -7; i <= 7; i++)
+    box(i * 0.103, 1.538, 0.497, 0.044, 0.043, 0.021, i % 2 ? marble : sepia, Math.PI / 4)
   box(0, 1.54, -0.12, 1.65, 0.1, 1.22, clay)
   box(0, 1.62, -0.12, 1.78, 0.065, 1.33, sun)
   box(0, 1.69, -0.12, 1.43, 0.093, 1.18, stone)
   for (let i = -3; i <= 3; i++) cyl(i * 0.195, 1.79, 0.385, 0.022, 0.085, 0.18, marble, 4)
   cyl(0, 1.8, -0.12, 0.5, 0.55, 0.15, sepia)
-  bead(0, 2, -0.12, 0.5, 0.405, 0x279298)
+  bead(0, 2, -0.12, 0.5, 0.405, 0x257575)
+  for (let j = 0; j < 12; j++) {
+    const a = (j * TAU) / 12
+    const pts = Array.from({ length: 9 }, (_, i) => {
+      const b = i * 0.155 - 0.22
+      return new T.Vector3(
+        0.5 * Math.sin(a) * Math.cos(b),
+        0.405 * Math.sin(b),
+        0.5 * Math.cos(a) * Math.cos(b),
+      )
+    })
+    add(
+      new T.TubeGeometry(new T.CatmullRomCurve3(pts), 8, 0.008, 4, false),
+      0xe5ac4f,
+      0,
+      2,
+      -0.12,
+    )
+  }
+  ring(0, 1.91, -0.12, 0.499, 0.019, sun)
+  ring(0, 1.865, -0.12, 0.493, 0.014, marble)
   cyl(0, 2.377, -0.12, 0.085, 0.354, 0.189, sun)
   bead(0, 2.49, -0.12, 0.08, 0.092, clay)
   cyl(0, 2.65, -0.12, 0, 0.046, 0.27, sun)

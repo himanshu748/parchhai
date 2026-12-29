@@ -10,6 +10,8 @@ Sail a folded letter through the lotus beds, then cross the lake on foot. Sixtee
 
 [Play this build](https://parchhai-waterline.vercel.app/) &nbsp; / &nbsp; [YouTube trailer](https://youtu.be/jcAF_3R7UEw) &nbsp; / &nbsp; [1080p MP4](https://parchhai-waterline.vercel.app/gameplay.mp4) &nbsp; / &nbsp; [Original YC build](https://parchhai-lake.vercel.app/) &nbsp; / &nbsp; [How a Shadow Became a Bridge · 42 seconds](docs/making-of.mp4) &nbsp; / &nbsp; [Model credits](models/README.md)
 
+[Start at water level](https://parchhai-waterline.vercel.app/#water) and press **Cross**. Drag to look around the shrine. When your feet touch the next court the view returns overhead. A floating diya marks the stone that sank. The same link starts on the illustrated board if your browser lacks WebGL.
+
 Turn on sound for **Two Tugs**, an original score made with OpenAI Sound. On a first visit, steer the paper boat to three lamps or skip directly to chapter one. In the 3D version, look through the sandstone arch when the bells ring. Escape skips a cinematic and pauses a boat. Reduced motion skips the cinematics.
 
 Try **Paper Boats → Routes** to compare the five ways out of the opening example. Step through the diagrams to see where the proposed sign cuts off a path. Then choose **Make unique** and test the remaining route yourself.
@@ -69,6 +71,8 @@ Each solution records one bit per plain lamp, indicating whether the departure i
 Open **?** or press **Esc** to see a short illustrated lesson. It starts with the current chapter’s mechanic. On a marked stone it starts with the exit rule instead. The arrows turn pages. Use Resume or Esc to return to the board. Daily lakes and Paper Boats use the rules on their own maps.
 
 Drag from the Keeper and release on a highlighted stone to cross in one gesture. Drag clear of the halo into open water to cancel. For your first crossing, you can also tap the lamp in the middle, tap it again, then tap the domed gate. With a keyboard, press Right once and Space twice, waiting for each landing. The first chapter teaches you to cross. The second teaches you what it costs to leave.
+
+A gold diya follows Sun and a blue one follows Moon. These floating lights show where stones used to be. You can stretch across the gap.
 
 With WebGL, aim a bridge and choose **Water view** or press V. Drag to look around, then press Cross to walk with the Keeper. The view returns overhead when you land. Tap Overhead or press Escape to return without spending a move. Tap aiming and the hold preview work in the overhead view.
 
@@ -143,6 +147,7 @@ For browser tests install Python Playwright and its Chromium browser. Optionally
 | python campaign.py | Finish 16 chapters through the hint controls and verify all route traces. |
 | python lessons.py | Check illustrated chapters and navigation with touch and keyboard across five sizes. |
 | python waterline.py | Check the replay camera, turn timing, resizing, pause and save isolation. |
+| python first_light.py | Launch at water level and on Canvas, confirm audio output and mute, and earn gold. |
 | python mending.py | Earn and spend stretches, rewind a dead end, test a late turn and win all four new patterns. |
 | python wake.py | Race a saved boat, compare splits, retry, resize and reload with and without reduced motion. |
 | python tugs.py | Drag, cancel, untie and restore a knot. Complete all four patterns through the controls. |

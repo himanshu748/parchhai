@@ -8,7 +8,10 @@ export function createBatches(scene) {
   const batches = []
   function clear() {
     for (const { mesh, sources } of batches) {
-      for (const source of sources) source.layers.enable(0)
+      for (const source of sources) {
+        source.layers.enable(0)
+        if (mesh.layers.isEnabled(2)) source.layers.enable(2)
+      }
       scene.remove(mesh)
       mesh.dispose()
     }
@@ -33,9 +36,13 @@ export function createBatches(scene) {
       if (sources.length < 2) continue
       const { geometry, material } = sources[0]
       const mesh = new T.InstancedMesh(geometry, material, sources.length)
+      if (sources[0].layers.isEnabled(2)) mesh.layers.enable(2)
       mesh.instanceMatrix.setUsage(T.DynamicDrawUsage)
       mesh.frustumCulled = false
-      for (const source of sources) source.layers.disable(0)
+      for (const source of sources) {
+        source.layers.disable(0)
+        if (mesh.layers.isEnabled(2)) source.layers.disable(2)
+      }
       scene.add(mesh)
       batches.push({ mesh, sources })
     }

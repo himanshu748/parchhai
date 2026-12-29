@@ -1,5 +1,6 @@
 import * as T from 'three'
 import { art, gate, traveller, aura } from './sculpt.js'
+import { contact } from './patina.js'
 import { stride } from './stride.js'
 
 // A carved veranda seen once from the steps, once from inside the tea stall.
@@ -104,15 +105,10 @@ export function createGhat(renderer, red, moon) {
       body.rotation.set(0, 0, 0)
       body.visible = true
     }
-    const shade = new T.Mesh(
-      new T.CircleGeometry(0.32, 32),
-      new T.MeshBasicMaterial({ color: 0x392036, transparent: true, opacity: 0.48 }),
-    )
-    shade.rotation.x = -Math.PI / 2
-    shade.position.y = 0.012
-    shade.scale.y = 0.61
+    const shade = contact()
+    shade.position.y = 0.025
     const glow = aura()
-    glow.position.set(0, i ? 0.94 : 1.01, i ? 0.245 : 0.3)
+    glow.position.set(0, i ? 1.038 : 1.127, i ? 0.205 : 0.256)
     glow.material.color.set(i ? 0x75ddff : 0xffb742)
     root.add(body, shade, glow)
     set.add(root)

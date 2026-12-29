@@ -1,14 +1,18 @@
 import * as T from 'three'
+import { reflectionBudget } from './mirror.mjs'
 
 // A second, lower-resolution view reflects the actual moving geometry.
 // Draw it for a replay or a water-level crossing. Overhead picking stays stable.
 export function waterline(scene) {
+  const budget = reflectionBudget()
+  const previousEye = new T.Vector3(Infinity, Infinity, Infinity)
+  let prevYaw, prevPitch, prevAspect, prevBoard, prevTarget, prevCount
   const shot = new T.PerspectiveCamera(36, 1, 0.12, 88)
   const mirror = new T.PerspectiveCamera()
   const center = new T.Vector3(),
     eye = new T.Vector3(),
     look = new T.Vector3()
-  const tex = new T.WebGLRenderTarget(640, 360, { depthBuffer: true })
+  const tex = new T.WebGLRenderTarget(480, 270, { depthBuffer: true })
   const uniforms = {
     view: { value: tex.texture },
     time: { value: 0 },
@@ -54,17 +58,39 @@ export function waterline(scene) {
   surface.visible = false
   scene.add(surface)
   const clipPlane = [new T.Plane(new T.Vector3(0, 1, 0), -level)]
-  return (renderer, batches, t, player, tiles, current, target, waiting, twin, orbit) => {
+  return (
+    renderer,
+    batches,
+    t,
+    player,
+    tiles,
+    current,
+    target,
+    waiting,
+    twin,
+    orbit,
+    waitingFoot,
+    dt,
+    count,
+  ) => {
     const aspect = innerWidth / innerHeight
+    budget.update(dt, !!orbit)
+    if (aspect < 1 && tex.width !== 270) tex.setSize(270, 480)
+    if (aspect >= 1 && tex.width !== 480) tex.setSize(480, 270)
     shot.aspect = aspect
     const yaw = orbit?.yaw ?? 0.49 * Math.sin(0.52 * t - 0.68)
     const pitch = orbit?.pitch ?? 0.19 + 0.091 * Math.sin(0.83 * t - 0.32)
     eye.set(Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch), Math.cos(yaw) * Math.cos(pitch))
     center.copy(player.position)
-    center.y = 0.69
+    center.y = 0.685
+    if (target) {
+      const lead = Math.min(0.24, 0.15 / aspect)
+      center.x += (target.p.x - player.position.x) * lead
+      center.z += (target.p.z - player.position.z) * lead
+    }
     const dist = Math.max(
       orbit ? 6.45 : 5.9 + 0.63 * Math.cos(t * 0.86),
-      (orbit ? 3.6 : 4.93) / aspect,
+      (orbit ? 3.94 : 4.93) / aspect,
     )
     shot.position.copy(center).addScaledVector(eye, dist)
     shot.lookAt(center)
@@ -81,25 +107,58 @@ export function waterline(scene) {
         !(c === target && c.kind !== 'G')
       ) {
         c.tower.visible = c.shade.visible = false
-        if (c === waiting) twin.visible = false
+        if (c === waiting) waitingFoot.visible = twin.visible = false
       }
     }
     uniforms.time.value = t
     uniforms.tint.value.set(waiting ? 0x102447 : 0x391633)
-    mirror.copy(shot)
-    mirror.position.y = 2 * level - shot.position.y
-    look.copy(center)
-    look.y = 2 * level - look.y
-    mirror.lookAt(look)
-    const oldTarget = renderer.getRenderTarget(),
-      oldPlanes = renderer.clippingPlanes
-    try {
-      renderer.setRenderTarget(tex)
-      renderer.clippingPlanes = clipPlane
-      batches.draw(renderer, mirror)
-    } finally {
-      renderer.setRenderTarget(oldTarget)
-      renderer.clippingPlanes = oldPlanes
+    const changed =
+      prevYaw !== yaw ||
+      prevPitch !== pitch ||
+      prevAspect !== aspect ||
+      prevBoard !== tiles ||
+      prevTarget !== target ||
+      prevCount !== count ||
+      previousEye.distanceToSquared(shot.position) > 0.0025
+    if (budget.refresh(t, changed)) {
+      previousEye.copy(shot.position)
+      prevYaw = yaw
+      prevPitch = pitch
+      prevAspect = aspect
+      prevBoard = tiles
+      prevTarget = target
+      prevCount = count
+      mirror.copy(shot)
+      mirror.position.y = 2 * level - shot.position.y
+      look.copy(center)
+      look.y = 2 * level - look.y
+      mirror.lookAt(look)
+      const oldTarget = renderer.getRenderTarget(),
+        oldPlanes = renderer.clippingPlanes
+      try {
+        // The bottom of the mirror is outside the water plane. Bound the
+        // reflected region by the projected horizon for this camera pitch.
+        const horizon = Math.min(
+          1,
+          0.55 + Math.tan(pitch) / (2 * Math.tan((shot.fov * Math.PI) / 360)),
+        )
+        tex.scissor.set(
+          0,
+          Math.floor(tex.height * (1 - horizon)),
+          tex.width,
+          Math.ceil(tex.height * horizon),
+        )
+        tex.scissorTest = true
+        renderer.setRenderTarget(tex)
+        renderer.clippingPlanes = clipPlane
+        // In a slow lens the mirrored plane keeps the solid architecture.
+        // Skip the tiny bright overlays and moving meshes in that pass only.
+        if (budget.limited) mirror.layers.set(2)
+        batches.draw(renderer, mirror)
+      } finally {
+        renderer.setRenderTarget(oldTarget)
+        renderer.clippingPlanes = oldPlanes
+      }
     }
     surface.visible = true
     try {

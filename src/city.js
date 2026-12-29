@@ -117,6 +117,30 @@ function panorama(c) {
     }
   }
   const depth = h - bank
+  // Reflect the painted bank in uneven horizontal strips. This runs only
+  // on a change of scenery or viewport, using a read-only copy of the sky.
+  const shore = document.createElement('canvas')
+  shore.width = Math.min(1800, Math.round(w * d))
+  shore.height = Math.max(1, Math.round((bank * shore.width) / w))
+  const cut = shore.getContext('2d')
+  cut.translate(0, shore.height)
+  cut.scale(1, -1)
+  cut.drawImage(c.canvas, 0, 0, w * d, bank * d, 0, 0, shore.width, shore.height)
+  let displacement = 0
+  const ripple = dice(771 + stage)
+  for (let row = 0; row < depth; ) {
+    const p = row / depth
+    const step = 0.65 + (0.95 + 2 * p) * ripple()
+    displacement = 0.45 * displacement + (ripple() - 0.5) * (6 + 98 * p)
+    const y = Math.min(
+      shore.height - 1,
+      Math.max(0, (Math.pow(p, 0.72) + (ripple() - 0.5) * (0.018 + 0.12 * p)) * shore.height),
+    )
+    c.globalAlpha = (0.083 + 0.61 * (1 - p) ** 3) * (0.42 + 0.56 * ripple())
+    c.drawImage(shore, 0, y, shore.width, 1, displacement - 3, bank + row, w + 6, step + 0.4)
+    row += step
+  }
+  c.globalAlpha = 1
   for (let i = 0; i < 3300; i++) {
     const v = rand() ** 1.75
     const glint = i % 4 === 0
