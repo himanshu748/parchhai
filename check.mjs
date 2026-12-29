@@ -16,11 +16,11 @@ import {
 import { lake } from './src/daily.mjs'
 const daily = process.argv.includes('--daily')
 const reports = []
-const epoch = Date.UTC(2026,11,28)
-assert.equal(lake(epoch - 1).index,364)
-assert.equal(lake(epoch + 365 * 86400000).index,0)
+const epoch = Date.UTC(2026, 11, 28)
+assert.equal(lake(epoch - 1).index, 364)
+assert.equal(lake(epoch + 365 * 86400000).index, 0)
 for (let i = 0; i < (daily ? 365 : levels.length); i++) {
-  const b = daily ? lake(epoch+i*86400000).cells : board(i),
+  const b = daily ? lake(epoch + i * 86400000).cells : board(i),
     first = start(b),
     gate = b.find((x) => x.kind === 'G'),
     players = first.length
@@ -28,7 +28,7 @@ for (let i = 0; i < (daily ? 365 : levels.length); i++) {
   assert.equal(first[0].kind, 'S')
   const stats = {
     chapter: i + 1,
-    name: daily ? 'Lake '+i : levels[i][0],
+    name: daily ? 'Lake ' + i : levels[i][0],
     steps: b.length - 1,
     visits: 0,
     forks: 0,
@@ -37,15 +37,7 @@ for (let i = 0; i < (daily ? 365 : levels.length); i++) {
     usesWater: 0,
     usesSunk: 0,
   }
-  function traverse(
-    trail,
-    at,
-    lit,
-    who,
-    budget,
-    jumpedWater = false,
-    jumpedSunk = false,
-  ) {
+  function traverse(trail, at, lit, who, budget, jumpedWater = false, jumpedSunk = false) {
     stats.visits++
     assert.equal(actor(b, trail), at[who])
     assert.equal(remaining(b, trail), budget)
@@ -69,8 +61,7 @@ for (let i = 0; i < (daily ? 365 : levels.length); i++) {
     const valid = []
     for (let d = 0; d < 8; d++) {
       const [dx, dz] = vectors[d]
-      const tile = (k) =>
-        b.find((c) => c.x === a.x + k * dx && c.z === a.z + k * dz)
+      const tile = (k) => b.find((c) => c.x === a.x + k * dx && c.z === a.z + k * dz)
       let expected = null,
         long = false
       if (!(a.kind === '+' && dx * dz) && !(a.kind === 'x' && dx * dz === 0)) {
@@ -119,20 +110,17 @@ for (let i = 0; i < (daily ? 365 : levels.length); i++) {
     if (canWin) assert(valid.includes(hint[0]))
     return canWin
   }
-  assert(
-    traverse(first, first, new Set(first), 0, b.limit),
-    'unsolvable ' + stats.name,
-  )
+  assert(traverse(first, first, new Set(first), 0, b.limit), 'unsolvable ' + stats.name)
   assert(stats.wins > 0)
-  if(daily) {
-    assert.equal(stats.wins,1)
-    assert.equal(stats.usesSunk+stats.usesWater,b.limit)
-    assert(stats.forks>=6)
+  if (daily) {
+    assert.equal(stats.wins, 1)
+    assert.equal(stats.usesSunk + stats.usesWater, b.limit)
+    assert(stats.forks >= 6)
   }
   reports.push(stats)
 }
-if(!daily) console.table(reports)
-else console.log('Validated',reports.length,'daily lakes')
+if (!daily) console.table(reports)
+else console.log('Validated', reports.length, 'daily lakes')
 console.log(
   'Total winning moves',
   reports.reduce((a, b) => a + b.steps, 0),

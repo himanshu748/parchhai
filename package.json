@@ -9,6 +9,19 @@
   "private": true,
   "scripts": {
     "build": "node build.mjs",
-    "test": "node integrity.mjs && node check.mjs && node calendar.mjs && node check.mjs --daily && node check-boats.mjs"
+    "test": "node --test test/*.test.mjs && node integrity.mjs && node check.mjs && node calendar.mjs && node check.mjs --daily && node check-boats.mjs",
+    "lint": "eslint src test build.mjs calendar.mjs check.mjs check-boats.mjs integrity.mjs eslint.config.mjs",
+    "format:check": "prettier --check src test package.json build.mjs calendar.mjs check.mjs check-boats.mjs integrity.mjs eslint.config.mjs",
+    "verify": "npm run lint && npm run format:check && npm test && npm run build"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "eslint": "10.17.0",
+    "globals": "17.15.1",
+    "prettier": "3.6.2"
+  },
+  "type": "module",
+  "engines": {
+    "node": ">=22.13"
   }
 }

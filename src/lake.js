@@ -49,8 +49,7 @@ export function shimmer(c, w, h, bank, sun, rad, t, night, progress) {
     const s = rand(),
       v = rand() * 0.72,
       x = sun + (s - 0.5) * rad * (1 + v * 1.7)
-    c.globalAlpha =
-      (1 - v) ** 2 * (0.5 + 0.5 * Math.sin(i * 4.3 + t * (1 + rand()))) ** 3
+    c.globalAlpha = (1 - v) ** 2 * (0.5 + 0.5 * Math.sin(i * 4.3 + t * (1 + rand()))) ** 3
     c.fillStyle = night ? '#ccfcff' : '#ffeca4'
     c.fillRect(
       x + Math.sin(i + t) * 3,
@@ -63,9 +62,7 @@ export function shimmer(c, w, h, bank, sun, rad, t, night, progress) {
   const r = Math.min(h / 780, w / 540)
   for (let i = 0; i < 3 + Math.round(progress * 8); i++) {
     const u = (i * 0.61803 + 0.36) % 1
-    const x = i % 2
-        ? (0.015 + u * 0.17) * w
-        : (0.805 + u * 0.18) * w
+    const x = i % 2 ? (0.015 + u * 0.17) * w : (0.805 + u * 0.18) * w
     let v = 0.12 + ((i * 1.417 + 0.73) % 1) * 0.66
     if (w / h < 0.97) v = 0.515 + v * 0.108
     diya(

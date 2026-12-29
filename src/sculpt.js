@@ -26,8 +26,7 @@ function art() {
     g.setAttribute('color', new T.BufferAttribute(colors, 3))
     parts.push(g)
   }
-  const box = (x, y, z, a, b, d, c, r) =>
-    add(new T.BoxGeometry(a, b, d), c, x, y, z, r)
+  const box = (x, y, z, a, b, d, c, r) => add(new T.BoxGeometry(a, b, d), c, x, y, z, r)
   const cyl = (x, y, z, a, b, H, c, n = 16, r = 0) =>
     add(new T.CylinderGeometry(a, b, H, n), c, x, y, z, r)
   const bead = (x, y, z, a, H, c) =>
@@ -46,16 +45,7 @@ export function court(k) {
   cyl(0, -0.58, 0, 0.78, 0.78, 0.09, sepia, 8)
   for (let i = 0; i < 8; i++) {
     let a = (TAU * i) / 8
-    cyl(
-      Math.sin(a) * 0.56,
-      -0.64,
-      Math.cos(a) * 0.56,
-      0.125,
-      0.046,
-      0.4,
-      clay,
-      6,
-    )
+    cyl(Math.sin(a) * 0.56, -0.64, Math.cos(a) * 0.56, 0.125, 0.046, 0.4, clay, 6)
   }
   box(0, -0.48, 0, 1.48, 0.16, 1.48, stone)
   box(0, -0.39, 0, 1.61, 0.045, 1.61, sun)
@@ -114,16 +104,7 @@ export function court(k) {
         k === 'x' ? 0x44ece6 : ink,
         a,
       )
-      box(
-        0.328 * Math.sin(a),
-        0.072,
-        0.328 * Math.cos(a),
-        0.04,
-        0.012,
-        0.44,
-        sun,
-        a,
-      )
+      box(0.328 * Math.sin(a), 0.072, 0.328 * Math.cos(a), 0.04, 0.012, 0.44, sun, a)
     }
   return finish()
 }
@@ -133,8 +114,7 @@ export function gate() {
     for (const z of [-0.45, 0.22]) {
       box(x, 0.17, z, 0.28, 0.34, 0.28, stone)
       cyl(x, 0.78, z, 0.097, 0.12, 1, clay, 8)
-      for (const h of [0.35, 0.42, 1.14, 1.23])
-        box(x, h, z, 0.24, 0.052, 0.24, sun)
+      for (const h of [0.35, 0.42, 1.14, 1.23]) box(x, h, z, 0.24, 0.052, 0.24, sun)
     }
   for (const z of [-0.45, 0.22]) {
     const a = new T.Shape()
@@ -161,8 +141,7 @@ export function gate() {
   box(0, 1.54, -0.12, 1.65, 0.1, 1.22, clay)
   box(0, 1.62, -0.12, 1.78, 0.065, 1.33, sun)
   box(0, 1.69, -0.12, 1.43, 0.093, 1.18, stone)
-  for (let i = -3; i <= 3; i++)
-    cyl(i * 0.195, 1.79, 0.385, 0.022, 0.085, 0.18, marble, 4)
+  for (let i = -3; i <= 3; i++) cyl(i * 0.195, 1.79, 0.385, 0.022, 0.085, 0.18, marble, 4)
   cyl(0, 1.8, -0.12, 0.5, 0.55, 0.15, sepia)
   bead(0, 2, -0.12, 0.5, 0.405, 0x279298)
   cyl(0, 2.377, -0.12, 0.085, 0.354, 0.189, sun)

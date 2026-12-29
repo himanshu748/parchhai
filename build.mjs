@@ -1,4 +1,4 @@
-import { build } from 'esbuild'
+import { build, transform } from 'esbuild'
 import fs from 'node:fs'
 const read = (f) => fs.readFileSync(f, 'utf8'),
   data = (f) => fs.readFileSync(f).toString('base64')
@@ -10,21 +10,24 @@ const js = await build({
   write: false,
   minify: true,
   define: {
-    PAINTINGS: JSON.stringify(Object.fromEntries(
-      ['threshold','threshold-tall','horizons','pages'].map(name => [name, data('artwork/'+name+'.webp')])
-    )),
-    MODEL_DATA: JSON.stringify(
+    PAINTINGS: JSON.stringify(
       Object.fromEntries(
-        models.map((key) => [key, data('models/' + key + '.glb')]),
+        ['threshold', 'threshold-tall', 'horizons', 'pages'].map((name) => [
+          name,
+          data('artwork/' + name + '.webp'),
+        ]),
       ),
+    ),
+    MODEL_DATA: JSON.stringify(
+      Object.fromEntries(models.map((key) => [key, data('models/' + key + '.glb')])),
     ),
   },
 })
+const styles = ['src/style.css', 'src/workshop.css'].map(read).join('\n')
+const css = await transform(styles, { loader: 'css', minify: true })
 let html = read('src/index.html')
-  .replace('/*styles*/', () => read('src/style.css'))
-  .replace('/*game*/', () =>
-    js.outputFiles[0].text.replace(/<\/script/gi, '<\\/script'),
-  )
+  .replace('/*styles*/', () => css.code)
+  .replace('/*game*/', () => js.outputFiles[0].text.replace(/<\/script/gi, '<\\/script'))
 for (const f of fonts)
   html = html.replace(
     f + '-file',
@@ -34,10 +37,17 @@ for (const f of fonts)
         '/files/' +
         f +
         '-latin-' +
-        (f == 'jost' ? 400 : 500) +
+        (f === 'jost' ? 400 : 500) +
         '-normal.woff2',
     ),
   )
+if (
+  !html.includes('<script>') ||
+  !html.includes('data:image/webp;base64,') ||
+  !html.includes('data:font/woff2;base64,') ||
+  /\/\*(game|styles)\*\//.test(html)
+)
+  throw new Error('The standalone game is missing an embedded resource')
 fs.writeFileSync(
   'Parchhai.html',
   html +

@@ -1,3 +1,6 @@
+import { createBridge } from './bridge.js'
+import { createBatches } from './batches.js'
+import { prepareStride, stride } from './stride.js'
 import { actor, complete, remaining, distance } from './levels.mjs'
 import { pieces, loaded } from './assets.js'
 import * as T from 'three'
@@ -26,21 +29,12 @@ function makeWater() {
   }
   return group
 }
-let renderer,
-  scene,
-  camera,
-  light,
-  player,
-  scarf,
-  bridge,
-  glow,
-  steps,
-  door,
-  ring
+let renderer, scene, camera, light, player, scarf, bridge, glow, door, ring
 let cells = [],
   models = {},
   keeper,
-  feet,
+  batches,
+  tiles = [],
   currentGate,
   angle = 0,
   compass,
@@ -62,6 +56,7 @@ function init() {
     antialias: true,
   })
   scene = new T.Scene()
+  batches = createBatches(scene)
   lake = new T.Group()
   wake = makeWater()
   scene.add(lake, wake)
@@ -86,57 +81,8 @@ function init() {
   shadow.rotation.x = -pi / 2
   shadow.position.y = 0.044
   player.add(shadow)
-  bridge = new T.Group()
-  function block(x, y, z, w, b, d, color) {
-    const m = new T.Mesh(new T.BoxGeometry(w, b, d), basic(color))
-    m.position.set(x, y, z)
-    bridge.add(m)
-    return m
-  }
-  block(0, -0.004, 0.5, 0.49, 0.174, 1, 0x161326)
-  for (let x of [-0.255, 0.255]) block(x, 0.085, 0.5, 0.025, 0.018, 1, 0xffdb92)
-  // The red thread from the sisters’ shawl runs through a woven indigo band.
-  // All repeats share one texture and one draw, including on long crossings.
-  const weave = document.createElement('canvas')
-  weave.width = weave.height = 128
-  const ctx = weave.getContext('2d')
-  ctx.fillStyle = '#251633'
-  ctx.fillRect(0,0,128,128)
-  for (const x of [7,117]) {
-    ctx.fillStyle = '#a0655c'
-    ctx.fillRect(x,0,4,128)
-  }
-  ctx.strokeStyle = '#985555'
-  ctx.lineWidth = 5
-  ctx.beginPath()
-  ctx.moveTo(64,0)
-  ctx.lineTo(111,64)
-  ctx.lineTo(64,128)
-  ctx.lineTo(17,64)
-  ctx.closePath()
-  ctx.stroke()
-  ctx.fillStyle = '#dd7050'
-  ctx.fillRect(62,0,4,128)
-  ctx.translate(64,64)
-  ctx.rotate(pi/4)
-  ctx.fillStyle = '#edb374'
-  ctx.fillRect(-12,-12,24,24)
-  const fabric = new T.CanvasTexture(weave)
-  fabric.colorSpace = T.SRGBColorSpace
-  fabric.wrapT = T.RepeatWrapping
-  fabric.repeat.y = 7
-  const ribbon = new T.Mesh(new T.PlaneGeometry(0.485,1), new T.MeshBasicMaterial({map:fabric}))
-  ribbon.position.set(0,0.085,0.5)
-  ribbon.rotation.x = -pi / 2
-  bridge.add(ribbon)
-  steps = new T.Group()
-  bridge.add(steps)
-  for (let j = 0; j < 3; j++) {
-    const m = new T.Mesh(new T.OctahedronGeometry(0.064), basic(0xffe3a6))
-    m.position.set(0, 0.13, 0.37 + j * 0.071)
-    steps.add(m)
-  }
-  scene.add(bridge)
+  bridge = createBridge()
+  scene.add(bridge.root)
   // Flatten the traveller's geometry along the light ray, retaining the staff and hood.
   projection = new T.Group()
   const cast = new T.Mesh(player.children[0].geometry, basic(0x1b152a))
@@ -166,10 +112,7 @@ function init() {
   scene.add(burst)
   // A sun bead moves opposite the shadow on a brass orbit.
   compass = new T.Group()
-  const orbit = new T.Mesh(
-    new T.TorusGeometry(0.68, 0.014, 4, 48),
-    basic(0xffde91),
-  )
+  const orbit = new T.Mesh(new T.TorusGeometry(0.68, 0.014, 4, 48), basic(0xffde91))
   orbit.rotation.x = -pi / 2
   compass.add(orbit)
   marker = new T.Mesh(new T.SphereGeometry(0.091, 10, 8), basic(0xfffbca))
@@ -212,19 +155,7 @@ function init() {
   const putKeeper = () => {
     if (!pieces.keeper || keeper) return
     keeper = pieces.keeper.clone()
-    keeper.geometry = keeper.geometry.clone()
-    // GLB vertex buffers may interleave UVs and normals with positions.
-    const positions = keeper.geometry.attributes.position
-    feet = new Float32Array(positions.count * 3)
-    for (let i = 0; i < positions.count; i++) {
-      feet[i * 3] = positions.getX(i)
-      feet[i * 3 + 1] = positions.getY(i)
-      feet[i * 3 + 2] = positions.getZ(i)
-    }
-    keeper.geometry.setAttribute(
-      'position',
-      new T.BufferAttribute(feet.slice(), 3).setUsage(T.DynamicDrawUsage),
-    )
+    prepareStride(keeper, cast)
     player.children[0].visible = false
     player.add(keeper)
     red = keeper.material
@@ -246,7 +177,6 @@ function init() {
     twin.add(other)
     glow.position.set(-0.42, 0.59, 0.145)
     glow.scale.setScalar(0.43)
-    cast.geometry = keeper.geometry
     cast.scale.set(1, 0.9, 0.012)
     scarf.visible = false
   }
@@ -260,17 +190,15 @@ function init() {
   token.position.y = 1.72
   indicator = token
   player.add(token)
-  activeLight = new T.Mesh(
-    new T.TorusGeometry(0.65, 0.033, 6, 36),
-    basic(0xffed96),
-  )
+  activeLight = new T.Mesh(new T.TorusGeometry(0.65, 0.033, 6, 36), basic(0xffed96))
   activeLight.rotation.x = -pi / 2
   activeLight.position.y = 0.104
   player.add(activeLight)
   putKeeper()
   loaded.then(() => {
     putKeeper()
-    for (const c of cells) install(c)
+    for (const c of tiles) install(c)
+    batches.rebuild(tiles)
     window.dispatchEvent(new Event('artready'))
   })
   const fill = new T.DirectionalLight(0xfff1d7, 1.24)
@@ -295,7 +223,8 @@ function install(c) {
 }
 export function setupBoard(list, d) {
   if (!renderer) init()
-  for (let c of cells) scene.remove(c.tower)
+  batches.clear()
+  for (let c of tiles) scene.remove(c.tower)
   currentGate = null
   sankAt = -10
   previousLength = 0
@@ -317,13 +246,20 @@ export function setupBoard(list, d) {
   light.color.set(cool ? 0xffedcd : 0xffdf9e)
   light.intensity = cool ? 1.2 : 1.82
   for (const [i, m] of wake.children.entries())
-    m.material.color.set(
-      cool ? (i ? 0x51b9fc : 0x9ccffe) : i ? 0xfd995e : 0xffedb4,
-    )
+    m.material.color.set(cool ? (i ? 0x51b9fc : 0x9ccffe) : i ? 0xfd995e : 0xffedb4)
   cells = list
+  // Only this view owns scene nodes. The logical board is reusable and
+  // can be frozen, serialized, or passed to a second view without mutation.
+  tiles = list.map((source) => ({
+    source,
+    id: source.id,
+    kind: source.kind,
+    x: source.x,
+    z: source.z,
+  }))
   const centerX = Math.max(...cells.map((c) => c.x)) * 0.5,
     centerZ = Math.max(...cells.map((c) => c.z)) * 0.5
-  for (let c of cells) {
+  for (const c of tiles) {
     c.p = new T.Vector3((c.x - centerX) * space, 0, (c.z - centerZ) * space)
     const t = (c.tower = new T.Group())
     t.position.copy(c.p)
@@ -332,7 +268,8 @@ export function setupBoard(list, d) {
     c.shade.position.y = -0.91
     lake.add(c.shade)
     scene.add(t)
-    t.add((models[c.kind] || models.o).clone())
+    c.stone = (models[c.kind] || models.o).clone()
+    t.add(c.stone)
     if (c.kind === 'G') {
       door = glow.clone()
       door.scale.set(2.8, 3.5, 1)
@@ -340,6 +277,7 @@ export function setupBoard(list, d) {
       t.add(models.gate.clone(), door)
     } else if (c.kind !== 'S' && c.kind !== 'T') {
       c.lamp = models.gem.clone()
+      c.pedestal = c.lamp.children[0]
       t.add(c.lamp)
       c.flare = glow.clone()
       c.flare.position.set(0, 0.41, 0)
@@ -354,17 +292,24 @@ export function setupBoard(list, d) {
     }
     install(c)
   }
+  batches.rebuild(tiles)
   angle = (d * pi) / 4
   lastStone = null
   arrival = -10
   fit()
+}
+export function resetWater() {
+  for (const tile of tiles) tile.sink = 0
+  previousLength = 0
+  lastStone = null
+  arrival = sankAt = -10
 }
 export function fit() {
   if (!renderer) return
   const W = innerWidth,
     H = innerHeight,
     aspect = W / H
-  renderer.setPixelRatio(Math.min(1.8, devicePixelRatio, Math.sqrt(3200000/(W*H))))
+  renderer.setPixelRatio(Math.min(1.8, devicePixelRatio, Math.sqrt(3200000 / (W * H))))
   renderer.setSize(W, H, false)
   let depth = Math.max(...cells.map((c) => c.z)) * space,
     width = Math.max(...cells.map((c) => c.x)) * space
@@ -385,7 +330,7 @@ export function fit() {
 export function pick(x, y) {
   let best,
     dist = Infinity
-  for (let c of cells) {
+  for (const c of tiles) {
     if (!c.tower.visible) continue
     point.copy(c.p)
     point.y = c.kind === 'G' ? 0.67 : 0.18
@@ -399,7 +344,7 @@ export function pick(x, y) {
       dist = q
     }
   }
-  return best
+  return best?.source
 }
 // Track the actual moving mesh. Keep the gameplay camera intact for picking.
 // The camera cuts between the alternating Keepers, following each at water level.
@@ -413,32 +358,34 @@ function trackingShot(t, p, target, waiting) {
   shot.right = half * aspect
   shot.bottom = -half
   shot.left = -shot.right
-  const yaw = 0.52 * Math.sin(0.46*t - 0.7)
-  const pitch = 0.38 + 0.09 * Math.sin(0.7*t)
-  eye.set(Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),Math.cos(yaw)*Math.cos(pitch))
+  const yaw = 0.52 * Math.sin(0.46 * t - 0.7)
+  const pitch = 0.38 + 0.09 * Math.sin(0.7 * t)
+  eye.set(Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch), Math.cos(yaw) * Math.cos(pitch))
   center.copy(player.position)
   center.y = 0.76
-  shot.position.copy(center).addScaledVector(eye,26)
+  shot.position.copy(center).addScaledVector(eye, 26)
   shot.lookAt(center)
   shot.updateProjectionMatrix()
   // Nearby rooftops between the lens and the moving actor can obscure a landing.
-  for (const c of cells) {
+  for (const c of tiles) {
     if (c === p || c === target) continue
-    const dx = c.p.x-center.x, dz = c.p.z-center.z
-    if (dx*eye.x+dz*eye.z > 1.35 && Math.abs(dx*eye.z-dz*eye.x)<1.52) {
+    const dx = c.p.x - center.x,
+      dz = c.p.z - center.z
+    if (dx * eye.x + dz * eye.z > 1.35 && Math.abs(dx * eye.z - dz * eye.x) < 1.52) {
       c.tower.visible = c.shade.visible = false
       if (c === waiting) twin.visible = false
     }
   }
-  renderer.render(scene,shot)
+  batches.draw(renderer, shot)
 }
-export function render(t, dt, route, d, target, walk, reduced, tracking=false) {
-  const p = actor(cells, route),
+export function render(t, dt, route, d, target, walk, reduced, tracking = false) {
+  const p = tiles[actor(cells, route).id],
     f = walk?.phase || 0
   const pair = cells.players === 2,
     blue = pair && route.length % 2 === 1,
-    waiting = pair ? route.at(-1) : null
+    waiting = pair ? tiles[route.at(-1).id] : null
   const end = complete(cells, route)
+  target = target && tiles[target.id]
   const long = target && distance(p, target) === 2
   twin.visible = !!waiting && waiting.kind !== 'G'
   if (pair) {
@@ -455,9 +402,7 @@ export function render(t, dt, route, d, target, walk, reduced, tracking=false) {
   player.visible = !end
   if (walk) angle = (d * pi) / 4
   const diff = (d * pi) / 4 - angle
-  angle +=
-    Math.atan2(Math.sin(diff), Math.cos(diff)) *
-    (reduced ? 1 : 1 - Math.exp(-dt * 17))
+  angle += Math.atan2(Math.sin(diff), Math.cos(diff)) * (reduced ? 1 : 1 - Math.exp(-dt * 17))
   let a = angle
   compass.position.copy(p.p)
   compass.position.y = 0.093
@@ -467,35 +412,19 @@ export function render(t, dt, route, d, target, walk, reduced, tracking=false) {
   player.position.copy(p.p)
   player.position.y = 0.078
   if (walk) {
-    player.position.lerp(walk.end.p, f)
+    player.position.lerp(tiles[walk.end.id].p, f)
     player.position.y += 0.085 + 0.036 * Math.abs(Math.sin(f * 6 * pi))
   }
   const facing = Math.sin(a) * 0.68
   player.rotation.y = facing
   if (keeper) {
-    // Short alternating strides taper at the hem. Only the player's geometry moves.
-    const leg = keeper.geometry.attributes.position
-    if (!reduced && (walk || keeper.userData.stepping)) {
-      const beat = Math.sin(f * 6 * pi) * Math.sin(pi * f)
-      for (let i = 0; i < leg.count; i++) {
-        const h = feet[i * 3 + 1]
-        if (h > 0.4) continue
-        const swing = beat * (1 - h / 0.4) * (feet[i * 3] < 0 ? 1 : -1)
-        leg.setZ(i, feet[i * 3 + 2] + swing * 0.14)
-        leg.setY(i, h + Math.max(0, swing) * 0.063)
-      }
-      leg.needsUpdate = true
-      keeper.userData.stepping = !!walk
-    }
+    stride(keeper, walk && !reduced ? f : 0)
     keeper.rotation.x = -0.19
     keeper.rotation.z = walk && !reduced ? 0.032 * Math.sin(6 * pi * f) : 0
     keeper.rotation.y =
       walk && !reduced
         ? Math.sin(pi * f) *
-          Math.atan2(
-            Math.sin(Math.PI - a - facing),
-            Math.cos(Math.PI - a - facing),
-          )
+          Math.atan2(Math.sin(Math.PI - a - facing), Math.cos(Math.PI - a - facing))
         : 0
     glow.visible = !walk
   }
@@ -517,7 +446,7 @@ export function render(t, dt, route, d, target, walk, reduced, tracking=false) {
   // when the turn has already passed to the other Keeper.
   if (previousLength && previousLength + 1 === route.length && !reduced) {
     sankAt = t
-    wake.position.copy(route.at(-1 - cells.players).p)
+    wake.position.copy(tiles[route.at(-1 - cells.players).id].p)
     wake.position.y = -0.76
   }
   if (previousLength > route.length) {
@@ -533,41 +462,36 @@ export function render(t, dt, route, d, target, walk, reduced, tracking=false) {
     m.material.opacity = Math.sin(Math.PI * Math.sqrt(q)) * 0.69
   }
   if (lastStone !== p) {
-    if (lastStone && route.includes(lastStone)) arrival = t
+    if (lastStone && route.includes(lastStone.source)) arrival = t
     else arrival = -10
     lastStone = p
   }
   const age = Math.min(1, (t - arrival) * 1.03)
   burst.visible = !reduced && age < 1
   if (burst.visible) {
-    burst.position.copy(route.at(-1).p)
+    burst.position.copy(tiles[route.at(-1).id].p)
     burst.rotation.y = age * 1.2
     burst.scale.set(0.18 + 0.8 * age, 0.12 + 1.2 * age, 0.18 + 0.8 * age)
     burst.material.opacity = 1 - age
   }
-  bridge.visible = !!target
+  bridge.root.visible = !!target
   projection.visible = !target && !end
   projection.position.copy(p.p)
   projection.position.y = 0.105
   projection.rotation.y = pi - a
   projection.scale.z =
-    cells.limit && remaining(cells, route) > 0 && !cells.rays[p.id][d][0]
-      ? 2.6
-      : 1.81
-  for (const edge of [bridge.children[1], bridge.children[2]])
-    edge.material.color.set(long ? 0x65ecff : 0xffdb92)
-  ring.material.color.set(long ? 0x78ffff : 0xfff3b1)
-  bridge.children[3].material.map.repeat.y = (long ? 2 : 1) * (d % 2 ? 9 : 6)
-  bridge.position.copy(p.p)
-  bridge.rotation.y = pi - a
-  bridge.scale.z =
-    (space * (long ? 2 : 1)) /
-      Math.max(Math.abs(Math.cos(a)), Math.abs(Math.sin(a))) -
-    0.35
+    cells.limit && remaining(cells, route) > 0 && !cells.rays[p.id][d][0] ? 2.6 : 1.81
   const ready = !!target && Math.cos(diff) > 0.99
-  steps.visible = ready && !walk
-  steps.position.z = (t * 0.22) % 0.28
-
+  bridge.pose({
+    origin: p.p,
+    angle: a,
+    direction: d,
+    spacing: space,
+    long,
+    showSteps: ready && !walk,
+    t,
+  })
+  ring.material.color.set(long ? 0x78ffff : 0xfff3b1)
   ring.visible = ready && !walk
   if (target) {
     ring.position.copy(target.p)
@@ -590,8 +514,8 @@ export function render(t, dt, route, d, target, walk, reduced, tracking=false) {
       reduced ? 1 : 1 - Math.exp(-dt * 7),
     )
   }
-  for (let c of cells) {
-    const gone = route.includes(c) && c !== p && c !== waiting && c.kind !== 'G'
+  for (const c of tiles) {
+    const gone = route.includes(c.source) && c !== p && c !== waiting && c.kind !== 'G'
     if (c.sink == null || reduced) c.sink = Number(gone)
     else c.sink = T.MathUtils.clamp(c.sink + dt * (gone ? 2.6 : -5), 0, 1)
     if (c === p || c === waiting) c.sink = 0
@@ -599,26 +523,26 @@ export function render(t, dt, route, d, target, walk, reduced, tracking=false) {
     const f = c.sink * c.sink
     c.tower.scale.set(1 - f * 0.58, 1 - f, 1 - f * 0.58)
     c.tower.position.y = -0.98 * f
-    c.shade.scale.setScalar(
-      (1 - f) * (1.04 + 0.032 * Math.cos(1.74 * t + c.id)),
-    )
+    c.shade.scale.setScalar((1 - f) * (1.04 + 0.032 * Math.cos(1.74 * t + c.id)))
     if (c.lamp) {
-      c.lamp.visible = !route.includes(c)
+      c.lamp.visible = !route.includes(c.source)
       c.lamp.position.y = 0.072 + 0.061 * Math.sin(t * 2 + c.x + c.z * 3)
       c.lamp.rotation.y = c.kind === 'o' ? 0.5 * Math.sin(t + c.x) + 0.24 : 0
-      c.flare.scale.setScalar(
-        c.kind === 'o' ? (c === target ? 1.25 : 0.68) : 0.5,
-      )
+      c.flare.scale.setScalar(c.kind === 'o' ? (c === target ? 1.25 : 0.68) : 0.5)
     }
   }
-  if (tracking) trackingShot(t,p,target,waiting)
-  else renderer.render(scene, camera)
+  if (tracking) trackingShot(t, p, target, waiting)
+  else batches.draw(renderer, camera)
 }
 
 // Use the same orthographic matrix as the board and pointer picking.
 export function project(cell) {
-  point.copy(cell.p)
+  point.copy(tiles[cell.id].p)
   point.y = 0.1
   point.project(camera)
-  return [(point.x+1)*innerWidth/2,(1-point.y)*innerHeight/2, innerHeight/(camera.top*2)]
+  return [
+    ((point.x + 1) * innerWidth) / 2,
+    ((1 - point.y) * innerHeight) / 2,
+    innerHeight / (camera.top * 2),
+  ]
 }

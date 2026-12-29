@@ -42,9 +42,7 @@ function setFinish(i) {
     btn.setAttribute('aria-pressed', String(n === i))
     btn.onclick = () => setFinish(n)
   }
-  const faces =
-    (piece.geometry.index?.count ?? piece.geometry.attributes.position.count) /
-    3
+  const faces = (piece.geometry.index?.count ?? piece.geometry.attributes.position.count) / 3
   el('rotateLabel').textContent = i
     ? faces.toLocaleString('en-US') + ' triangles'
     : 'Drag to rotate'
@@ -119,13 +117,16 @@ function frame(time) {
   }
   raf = requestAnimationFrame(frame)
 }
+let generation = 0
 export function hideGallery() {
+  generation++
   cancelAnimationFrame(raf)
   pointer = null
   el('exhibit').hidden = true
   el('dialog').classList.remove('gallery')
 }
 export function viewGallery(dialog, close) {
+  const request = ++generation
   function show(i) {
     index = (i + items.length) % items.length
     let [key, name, story, source] = items[index]
@@ -141,10 +142,7 @@ export function viewGallery(dialog, close) {
     el('exhibit').hidden = false
     el('dialog').classList.add('gallery')
     el('source').textContent = source + ' · Meshy'
-    el('turntable').setAttribute(
-      'aria-label',
-      source + '. Drag or use arrow keys to rotate.',
-    )
+    el('turntable').setAttribute('aria-label', source + '. Drag or use arrow keys to rotate.')
     angle = key === 'keeper' ? 0.22 : -0.31
     if (piece) scene.remove(piece)
     if (!pieces[key]) {
@@ -162,6 +160,7 @@ export function viewGallery(dialog, close) {
   }
   loaded
     .then(() => {
+      if (request !== generation) return
       if (!renderer) init()
       finish = 0
       show(0)
@@ -170,6 +169,7 @@ export function viewGallery(dialog, close) {
       if (!reduced) raf = requestAnimationFrame(frame)
     })
     .catch(() => {
+      if (request !== generation) return
       dialog(
         'Artwork',
         'The collection',

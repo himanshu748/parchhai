@@ -124,14 +124,12 @@ export function start(cells) {
   return ['S', 'T'].map((k) => cells.find((c) => c.kind === k)).filter(Boolean)
 }
 export const actor = (b, r) => r.at(-b.players)
-export const distance = (a, b) =>
-  Math.max(Math.abs(a.x - b.x), Math.abs(a.z - b.z))
+export const distance = (a, b) => Math.max(Math.abs(a.x - b.x), Math.abs(a.z - b.z))
 export const lamps = (b, r) => Math.min(b.total, r.length - b.players)
 export const complete = (b, r) => r.length === b.length + b.players - 1
 export function remaining(b, r) {
   let n = b.limit
-  for (let i = b.players; i < r.length; i++)
-    if (distance(r[i], r[i - b.players]) === 2) n--
+  for (let i = b.players; i < r.length; i++) if (distance(r[i], r[i - b.players]) === 2) n--
   return n
 }
 export function next(b, r, d) {
@@ -141,10 +139,7 @@ export function next(b, r, d) {
   const [near, far] = b.rays[p.id][d]
   // Standing stones, including the other Keeper, block a ray.
   const occupied =
-    near &&
-    (near.kind === 'G' ||
-      !r.includes(near) ||
-      (b.players === 2 && r.at(-1) === near))
+    near && (near.kind === 'G' || !r.includes(near) || (b.players === 2 && r.at(-1) === near))
   let c = occupied ? near : far
   if (!c || (!occupied && (!b.limit || !remaining(b, r)))) return null
   if (c.kind === 'G') return r.length >= b.length - 1 ? c : null

@@ -23,8 +23,8 @@ export function illustrate(i, story = false) {
   v.height = story ? 500 : 340
   const render = () => {
     if (v.dataset.page !== String(i) + story) return
-    if (story) plate(v.getContext('2d'),i,0,0,756,500)
-    else panorama(v.getContext('2d'),i)
+    if (story) plate(v.getContext('2d'), i, 0, 0, 756, 500)
+    else panorama(v.getContext('2d'), i)
   }
   v.dataset.page = String(i) + story
   v.ariaLabel = story ? levels[i][2] : 'The city across the lake'
@@ -53,10 +53,10 @@ export function souvenir(stage, chapter, route, players, flawless, day) {
     // Surround the central miniature with a subdued glimpse of its shore.
     panorama(c, stage)
     c.fillStyle = '#170d23ab'
-    c.fillRect(0,0,1120,340)
+    c.fillRect(0, 0, 1120, 340)
     c.fillStyle = '#e6b774'
-    c.fillRect(300,0,520,340)
-    plate(c,stage,303,0,514,340)
+    c.fillRect(300, 0, 520, 340)
+    plate(c, stage, 303, 0, 514, 340)
   }
   c.restore()
   const center = (s, y, font, col = '#fff2cc', x = 600) => {
@@ -71,10 +71,7 @@ export function souvenir(stage, chapter, route, players, flawless, day) {
   const width = Math.max(...route.map((q) => q.x)),
     height = Math.max(...route.map((q) => q.z))
   const size = 313 / Math.max(height, width)
-  const xy = (q) => [
-    600 + (q.x - width / 2) * size,
-    896 + (q.z - height / 2) * size,
-  ]
+  const xy = (q) => [600 + (q.x - width / 2) * size, 896 + (q.z - height / 2) * size]
   for (let j = players; j < route.length; j++) {
     const a = route[j - players],
       b = route[j]
@@ -86,12 +83,7 @@ export function souvenir(stage, chapter, route, players, flawless, day) {
     c.stroke()
   }
   for (const stone of new Set(route)) {
-    const tone =
-      stone.kind === 'T'
-        ? '#8addff'
-        : stone.kind === 'G'
-          ? '#fffbd3'
-          : '#ffcf83'
+    const tone = stone.kind === 'T' ? '#8addff' : stone.kind === 'G' ? '#fffbd3' : '#ffcf83'
     circle(c, ...xy(stone), 13, tone)
     if (!'STG'.includes(stone.kind)) circle(c, ...xy(stone), 8, ink)
   }
@@ -117,10 +109,7 @@ export function souvenir(stage, chapter, route, players, flawless, day) {
     center(line, 1210 + 56 * (j - (lines.length - 1) * 0.5), '49px CG'),
   )
   center(
-    route.length -
-      players +
-      ' CROSSINGS     /     ' +
-      (flawless ? 'GOLD' : 'COMPLETE'),
+    route.length - players + ' CROSSINGS     /     ' + (flawless ? 'GOLD' : 'COMPLETE'),
     1387,
     '27px J',
     gold,
@@ -138,12 +127,14 @@ export function atlas(cleared, gold) {
   sheet.width = 1440
   sheet.height = 2000
   const c = sheet.getContext('2d')
-  const paper = '#1b142b', gilt = '#efbf79', ivory = '#ffeac4'
+  const paper = '#1b142b',
+    gilt = '#efbf79',
+    ivory = '#ffeac4'
   c.fillStyle = paper
   c.fillRect(0, 0, sheet.width, sheet.height)
   c.strokeStyle = gilt
   c.lineWidth = 2
-  for (const m of [32, 43]) c.strokeRect(m, m, 1440 - 2*m, 2000 - 2*m)
+  for (const m of [32, 43]) c.strokeRect(m, m, 1440 - 2 * m, 2000 - 2 * m)
   c.textAlign = 'center'
   function type(text, x, y, font, ink = ivory) {
     c.fillStyle = ink
@@ -168,22 +159,27 @@ export function atlas(cleared, gold) {
     c.fillRect(92, top, 550, 206)
     type(acts[act], 246, top + 122, '62px CG')
     for (let j = 0; j < 4; j++) {
-      const i = act * 4 + j, [name, rows] = levels[i]
-      const x = 249 + 314*j
+      const i = act * 4 + j,
+        [name, rows] = levels[i]
+      const x = 249 + 314 * j
       const ink = gold.has(i) ? gilt : cleared.has(i) ? ivory : '#af9398'
       for (let r = 0; r < rows.length; r++) {
         for (const [col, mark] of [...rows[r]].entries()) {
           if (mark === '.') continue
-          circle(c, x + (col-(rows[r].length-1)/2)*20,
-            top + 262 + (r-(rows.length-1)/2)*18, 'STG'.includes(mark) ? 6 : 3.8,
-            mark === 'T' ? '#83e1ee' : mark === 'S' ? '#ff8e70' : ink)
+          circle(
+            c,
+            x + (col - (rows[r].length - 1) / 2) * 20,
+            top + 262 + (r - (rows.length - 1) / 2) * 18,
+            'STG'.includes(mark) ? 6 : 3.8,
+            mark === 'T' ? '#83e1ee' : mark === 'S' ? '#ff8e70' : ink,
+          )
         }
       }
-      type(name, x, top+343, '34px CG', ink)
+      type(name, x, top + 343, '34px CG', ink)
       if (cleared.has(i)) {
         c.save()
         c.translate(x + 70, top + 262)
-        c.rotate(Math.PI/4)
+        c.rotate(Math.PI / 4)
         c.strokeStyle = c.fillStyle = ink
         if (gold.has(i)) c.fillRect(-7, -7, 14, 14)
         else c.strokeRect(-7, -7, 14, 14)
@@ -191,8 +187,13 @@ export function atlas(cleared, gold) {
       }
     }
   }
-  type(cleared.size + '  /  16   C H A P T E R S       ·       ' +
-    gold.size + '   G O L D', 720, 1904, '27px J', gilt)
+  type(
+    cleared.size + '  /  16   C H A P T E R S       ·       ' + gold.size + '   G O L D',
+    720,
+    1904,
+    '27px J',
+    gilt,
+  )
   const a = document.createElement('a')
   a.href = sheet.toDataURL('image/png')
   a.download = 'Parchhai-Atlas.png'
@@ -208,46 +209,71 @@ export function boatCard(draft, code) {
   const twin = draft.includes('T')
   const gold = '#ffd699'
   c.fillStyle = '#1a142b'
-  c.fillRect(0,0,1080,1440)
+  c.fillRect(0, 0, 1080, 1440)
   c.strokeStyle = '#c49964'
   c.lineWidth = 2
-  for(const edge of [24,34]) c.strokeRect(edge,edge,1080-2*edge,1440-2*edge)
-  const header=document.createElement('canvas')
-  header.width=1120
-  header.height=340
-  panorama(header.getContext('2d'),twin?15:7)
-  c.drawImage(header,44,44,992,301)
-  c.textAlign='center'
-  function center(text,y,font,col=gold) {
-    c.font=font
-    c.fillStyle=col
-    c.fillText(text,540,y,940)
+  for (const edge of [24, 34]) c.strokeRect(edge, edge, 1080 - 2 * edge, 1440 - 2 * edge)
+  const header = document.createElement('canvas')
+  header.width = 1120
+  header.height = 340
+  panorama(header.getContext('2d'), twin ? 15 : 7)
+  c.drawImage(header, 44, 44, 992, 301)
+  c.textAlign = 'center'
+  function center(text, y, font, col = gold) {
+    c.font = font
+    c.fillStyle = col
+    c.fillText(text, 540, y, 940)
   }
-  center('P A R C H H A I     /     P A P E R   B O A T S',425,'27px J')
-  center(twin?'Carry two lights home':'A lake for you',537,'88px CG','#fff1d9')
-  const count=Number(draft[16])
-  center(count===0?'No long shadows':count===1?'One long shadow':'Two long shadows',605,'32px J')
-  for(let i=0;i<16;i++) {
-    const x=330+(i%4)*140, y=700+(i>>2)*124, mark=draft[i]
-    if(mark==='.') {
-      circle(c,x,y,4,'#956d7e')
+  center('P A R C H H A I     /     P A P E R   B O A T S', 425, '27px J')
+  center(twin ? 'Carry two lights home' : 'A lake for you', 537, '88px CG', '#fff1d9')
+  const count = Number(draft[16])
+  center(
+    count === 0 ? 'No long shadows' : count === 1 ? 'One long shadow' : 'Two long shadows',
+    605,
+    '32px J',
+  )
+  for (let i = 0; i < 16; i++) {
+    const x = 330 + (i % 4) * 140,
+      y = 700 + (i >> 2) * 124,
+      mark = draft[i]
+    if (mark === '.') {
+      circle(c, x, y, 4, '#956d7e')
       continue
     }
-    const tone = 'Tx'.includes(mark) ? '#8ce4ff' : mark==='S' ? '#ff8b5c' : gold
-    circle(c,x,y,46,tone)
-    circle(c,x,y,43,'#302035')
-    if (mark==='o') circle(c,x,y,14,gold)
+    const tone = 'Tx'.includes(mark) ? '#8ce4ff' : mark === 'S' ? '#ff8b5c' : gold
+    circle(c, x, y, 46, tone)
+    circle(c, x, y, 43, '#302035')
+    if (mark === 'o') circle(c, x, y, 14, gold)
     else {
-      c.fillStyle=tone
-      c.font='42px J'
-      c.fillText(mark==='x'?'×':mark==='G'?'G':mark==='S'?'S':mark==='T'?'M':'+',x,y+14)
+      c.fillStyle = tone
+      c.font = '42px J'
+      c.fillText(
+        mark === 'x'
+          ? '×'
+          : mark === 'G'
+            ? 'G'
+            : mark === 'S'
+              ? 'S'
+              : mark === 'T'
+                ? 'M'
+                : '+',
+        x,
+        y + 14,
+      )
     }
   }
-  center(code,1240,'70px J','#fff1d9')
-  center('Open Paper Boats in Parchhai and enter this code.',1312,'34px J')
-  center('S   Sun    /    '+(twin?'M   Moon    /    ':'')+'G   Gate    /    +   Straight    /    ×   Diagonal',1367,'25px J','#f2cebb')
-  const a=document.createElement('a')
-  a.href=card.toDataURL('image/png')
-  a.download='Paper-Boat-'+code+'.png'
+  center(code, 1240, '70px J', '#fff1d9')
+  center('Open Paper Boats in Parchhai and enter this code.', 1312, '34px J')
+  center(
+    'S   Sun    /    ' +
+      (twin ? 'M   Moon    /    ' : '') +
+      'G   Gate    /    +   Straight    /    ×   Diagonal',
+    1367,
+    '25px J',
+    '#f2cebb',
+  )
+  const a = document.createElement('a')
+  a.href = card.toDataURL('image/png')
+  a.download = 'Paper-Boat-' + code + '.png'
   a.click()
 }

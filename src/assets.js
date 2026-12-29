@@ -4,7 +4,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 // Keep a single copy of each texture, even across multiple chapters and the gallery.
 const loader = new GLTFLoader()
 export const pieces = {}
-export const loaded = Promise.all(
+export const loaded = Promise.allSettled(
   Object.entries(MODEL_DATA).map(async ([name, encoded]) => {
     const raw = atob(encoded)
     const bytes = Uint8Array.from(raw, (ch) => ch.charCodeAt(0))
@@ -23,11 +23,8 @@ export const loaded = Promise.all(
     })
     pieces[name] = mesh
   }),
-)
-  .then(
-    () =>
-      (document.documentElement.dataset.artwork = Object.keys(pieces)
-        .sort()
-        .join(' ')),
-  )
-  .catch((e) => console.warn('Model unavailable', e))
+).then((results) => {
+  document.documentElement.dataset.artwork = Object.keys(pieces).sort().join(' ')
+  for (const r of results)
+    if (r.status === 'rejected') console.warn('Using built-in model', r.reason)
+})

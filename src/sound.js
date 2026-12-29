@@ -1,0 +1,117 @@
+import { el } from './ui.js'
+export function createSound() {
+  let audio,
+    vol,
+    on = false,
+    noiseBuffer
+  function fx(hz = 500, decay = 0.2) {
+    if (!on || !audio) return
+    for (let r of [1, 2.74, 4.18]) {
+      let osc = audio.createOscillator(),
+        g = audio.createGain(),
+        s = audio.currentTime
+      osc.frequency.value = hz * r
+      osc.frequency.exponentialRampToValueAtTime(hz * r * 0.936, s + decay)
+      g.gain.setValueAtTime(0.0001, s)
+      g.gain.exponentialRampToValueAtTime(0.118 / r, s + 0.008)
+      g.gain.exponentialRampToValueAtTime(0.0001, s + decay)
+      osc.connect(g).connect(vol)
+      osc.start()
+      osc.stop(s + decay + 0.01)
+    }
+  }
+  let soundWanted = false
+  try {
+    soundWanted = localStorage.getItem('parchhai.sound') === 'yes'
+  } catch {}
+  function labelAudio() {
+    el('audioState').textContent = soundWanted ? 'Sound on' : 'Sound off'
+    el('sound')
+      .querySelector('use')
+      .setAttribute('href', soundWanted ? '#speaker' : '#mute')
+    el('sound').title = soundWanted ? 'Mute' : 'Turn on sound'
+    el('sound').setAttribute('aria-label', el('sound').title)
+  }
+  labelAudio()
+  function start(enabled) {
+    soundWanted = enabled
+    labelAudio()
+    try {
+      localStorage.setItem('parchhai.sound', enabled ? 'yes' : 'no')
+    } catch {}
+    if (!enabled && !audio) return
+    if (!audio) {
+      audio = new AudioContext()
+      vol = audio.createGain()
+      vol.connect(audio.destination)
+      let b = audio.createBuffer(1, audio.sampleRate * 5, audio.sampleRate),
+        arr = b.getChannelData(0)
+      for (let i = 0; i < arr.length; i++) arr[i] = Math.random() * 2 - 1
+      noiseBuffer = b
+      let n = audio.createBufferSource(),
+        f = audio.createBiquadFilter(),
+        g = audio.createGain()
+      f.frequency.value = 350
+      f.type = 'lowpass'
+      g.gain.value = 0.044
+      n.buffer = b
+      n.loop = true
+      n.connect(f).connect(g).connect(vol)
+      n.start()
+    }
+    on = enabled
+    audio.resume().catch(() => {
+      on = false
+    })
+    vol.gain.setTargetAtTime(on ? 1 : 0, audio.currentTime, 0.04)
+  }
+  function sound(enabled) {
+    try {
+      start(enabled)
+    } catch {
+      soundWanted = on = false
+      labelAudio()
+      el('sound').title = 'Audio unavailable in this browser'
+    }
+  }
+  el('sound').onclick = () => {
+    sound(!soundWanted)
+    fx(570, 0.65)
+  }
+  // Browsers require a gesture before restoring a previously enabled soundscape.
+  for (const event of ['pointerdown', 'keydown']) {
+    window.addEventListener(
+      event,
+      (e) => {
+        if (soundWanted && !audio && !el('sound').contains(e.target)) sound(true)
+      },
+      true,
+    )
+  }
+  // Each sinking stone displaces water. A filtered rush trails the impact.
+  function splash(pan, long) {
+    if (!on || !audio) return
+    const now = audio.currentTime
+    const n = audio.createBufferSource(),
+      f = audio.createBiquadFilter(),
+      g = audio.createGain(),
+      side = audio.createStereoPanner()
+    side.pan.value = pan * 0.55
+    n.buffer = noiseBuffer
+    f.type = 'bandpass'
+    f.Q.value = 0.72
+    f.frequency.setValueAtTime(long ? 850 : 660, now)
+    f.frequency.exponentialRampToValueAtTime(128, now + 0.55)
+    g.gain.setValueAtTime(0.0001, now)
+    g.gain.exponentialRampToValueAtTime(long ? 0.18 : 0.12, now + 0.08)
+    g.gain.exponentialRampToValueAtTime(0.0001, now + 0.91)
+    n.connect(f).connect(g).connect(side).connect(vol)
+    n.start(now, Math.random() * 3, 0.94)
+  }
+  document.addEventListener('visibilitychange', () => {
+    if (!audio || !on) return
+    if (document.hidden) void audio.suspend().catch(() => {})
+    else void audio.resume().catch(() => {})
+  })
+  return { fx, splash }
+}

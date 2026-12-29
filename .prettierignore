@@ -1,0 +1,5 @@
+# Generated calendar, embedded build, locked dependency graph and provider data.
+src/calendar.mjs
+docs/
+models/
+package-lock.json

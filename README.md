@@ -12,7 +12,7 @@ A puzzle in sixteen illustrated chapters, a daily lake and a folding table where
 
 ## Play offline
 
-Download the repository ZIP and extract it. Open [docs/index.html](docs/index.html) in a WebGL 2 browser. The HTML includes the game, effects, fonts and licenses. Sound starts muted and remembers your choice on your next interaction. Every chapter is playable immediately. Wins and gold seals are saved locally when browser storage is available. Resume restores a single unfinished route, including the turn, help history and long shadows. Starting another chapter replaces that save. Continue opens the earliest unfinished chapter. File previews in some apps disable scripts, so use a browser to play.
+Download the repository ZIP and extract it. Open [docs/index.html](docs/index.html) in a WebGL 2 browser. The HTML includes the game, effects, fonts and licenses. Sound starts muted and remembers your choice on your next interaction. Every chapter is playable immediately. Wins and gold seals are saved locally when browser storage is available. Each chapter keeps its own unfinished crossing, including turns, help history and long shadows. Resume opens the most recent one. Pick any other route marked Resume under Chapters. Restart clears that route and leaves earned medals intact. If storage is unavailable the game remembers your progress for this session. Continue opens the earliest unfinished chapter. File previews in some apps disable scripts, so use a browser to play.
 
 **Chapters → Read story** opens the illustrated pages you’ve earned. Swipe a painting, choose Previous or Next, or use the left and right arrow keys. You can play the puzzles out of order. The book keeps its pages in chapter order and skips missing pages. After collecting a second page you can also open the book from a win and return to that crossing. Reading never changes a route or a medal.
 
@@ -52,10 +52,13 @@ Rotate the light. Your shadow becomes a bridge when it reaches a neighbouring la
 | Aim at a lamp | Tap a neighbouring lamp | Turn until the bridge lights up |
 | Move | Tap the aligned lamp or press Cross | Space or Enter |
 | Preview one turn | Hold Cross or Stretch, then release | Hold P |
+| Show or hide your trail | Tap the lamp count after landing | T |
 | Undo | Curved back arrow | Z |
 | Find a viable next move | Light bulb | H |
 | Pause or read rules | Question mark | Escape |
 | Return to title | Back arrow at top left | Focus the arrow and press Enter |
+
+The red thread traces Sun and the blue thread traces Moon. In Twins, the newest stitch gives two tugs as the turn passes. You can leave the threads on while you plan. Undo takes out the last stitch. Looking at your trail costs nothing.
 
 Hold a lit crossing to see all legal exits on the next turn. In Twins the arrows start at the other Keeper. A blue line spans a gap. The two downward chevrons show which stone will sink. Release to return with your gold eligibility intact. The preview uses movement rules only and makes no prediction about how a later choice will turn out.
 
@@ -76,15 +79,14 @@ For the shortest tour of the game, see SHOWCASE.md.
 
 ## Edit and test
 
-Use Node 22 or 24. Run these commands inside the extracted folder.
+Use Node 22.13 or later. Run these commands inside the extracted folder.
 
 ```sh
 npm ci
-npm test
-npm run build
+npm run verify
 ```
 
-The build writes Parchhai.html at the project root and refreshes docs/index.html. Both contain the same game.
+The verification command checks lint and formatting, runs the tests and builds the game. The build writes Parchhai.html at the project root and refreshes docs/index.html. Both contain the same game.
 
 The daily calendar is deterministic. Run `node calendar.mjs --write` to rebuild it. A candidate must have exactly one winning route, at least six branching positions and require its entire long-shadow budget. The extra searches run at build or test time. Players load the compact maps directly. Tests count 14,443 campaign path prefixes and 71,449 daily path prefixes.
 
@@ -96,6 +98,8 @@ For browser tests install Python Playwright and its Chromium browser. Optionally
 | --- | --- |
 | node check-boats.mjs | Check 1,460 editor cases. Validate route counts, single-symbol typo detection, sign changes and minimum sign counts on a sample of multi-sign puzzles. |
 | python paper.py | Check a complete invitation round trip, two-Keeper solve, responsive layouts and URL reopening. |
+| python journey.py | Recover two chapter saves, cancel a mixed keyboard and pointer press, resize the trail and interrupt a crossing with a simulated WebGL reset. |
+| python rendercheck.py | Count actual WebGL calls and triangles on the east-facing opening of First Dawn. Pass a previous HTML path to measure that version for comparison. |
 | python lookahead.py | Check previews, short taps, long-shadow budgets, keyboard input, turn handoff and gold. |
 | python encore.py | Export the atlas, finish a two-Keeper daily across midnight, check its dated postcard, exit a paused replay and resume the saved story to gold. |
 | python storybook.py | Check touch aiming, drag cancellation, key repeat, undo, story locks, swipe navigation, save preservation and compact layouts. |
@@ -107,18 +111,9 @@ For browser tests install Python Playwright and its Chromium browser. Optionally
 | python motion.py | Check regular motion, gallery, keyboard, tapping and save persistence. |
 | python smoke.py | Longer mixed touch and desktop run across all chapters. |
 
-- src/levels.mjs contains the maps, legal moves and route solver.
-- src/boats.mjs encodes levels and finds unique solutions. src/workshop.js handles drawing, sharing and editing.
-- src/preview.js projects the next legal exits without using the hint solver.
-- src/play.js handles input, progress, sound effects and the play loop.
-- src/paintings.js decodes four embedded WebP files and selects the appropriate shore and story panel.
-- src/city.js frames the opening and skylines for the screen. The city windows respond to your progress.
-- src/lake.js draws the floating lamps and moving reflections.
-- src/album.js draws the chapter panoramas and route postcards.
-- src/sculpt.js builds the stonework, dome and fallback geometry.
-- src/assets.js loads the embedded models shared by the playfield and the gallery.
-- src/gallery.js renders the interactive Collection view.
-- src/stage.js controls the lighting, projected shadow, camera and movement.
+## Working on the game
+
+Start with [the architecture guide](ARCHITECTURE.md) for move, save and rendering invariants. To change a chapter, edit its map or letter in src/levels.mjs. Use npm test to check its solution and python gold.py to walk it through the browser controls. Change the landing total in the tests only after verifying the intended new route lengths. The build works offline once dependencies are installed.
 
 ## Artwork and credits
 
