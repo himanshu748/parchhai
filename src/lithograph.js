@@ -1,3 +1,4 @@
+import { carving } from './courts.mjs'
 import { miniature } from './miniature.js'
 import { pieces } from './assets.js'
 import { actor, complete, distance, vectors } from './levels.mjs'
@@ -85,7 +86,24 @@ export function lithograph(canvas) {
     const [x, y] = point(p)
     at(x, y, () => {
       oval(0, 0.14, 0.405, 0.25, '#13112b66')
-      const slab = 'M-.34 -.1L-.15 -.244H.15L.34 -.1V.1L.15 .244H-.15L-.34 .1Z'
+      const shape = carving(p)
+      const slab =
+        shape === 'lotus'
+          ? 'M-.33 0A.33 .23 0 1 0 .33 0A.33 .23 0 1 0 -.33 0'
+          : shape === 'steps'
+            ? 'M-.36 -.235H.36V.235H-.36Z'
+            : shape === 'o' || shape === '+' || shape === 'x'
+              ? 'M-.3 -.20H.3V.2H-.3Z'
+              : 'M-.34 -.1L-.15 -.244H.15L.34 -.1V.1L.15 .244H-.15L-.34 .1Z'
+      if (shape === 'steps') {
+        for (let j = 3; j > 0; j--) {
+          c.save()
+          c.translate(0, 0.057 * j)
+          c.scale(1 + 0.064 * j, 1 + 0.05 * j)
+          path(slab, '#82433a', gold, 0.014)
+          c.restore()
+        }
+      }
       c.translate(0, 0.096)
       path(slab, '#54243a', '#d57648')
       c.translate(0, -0.048)
@@ -99,7 +117,12 @@ export function lithograph(canvas) {
       )
       c.save()
       c.scale(0.87, 0.87)
-      path(slab, '#422133', '#dd9569', 0.009)
+      path(slab, shape === 'lotus' ? '#22515a' : '#422133', '#dd9569', 0.009)
+      if (shape === 'lotus')
+        for (let n = 0; n < 12; n++) {
+          const a = (n * Math.PI) / 6
+          oval(0.265 * Math.sin(a), 0.181 * Math.cos(a), 0.024, 0.014, gold)
+        }
       c.restore()
       for (const a of [-1, 1])
         for (const b of [-1, 1]) oval(0.184 * a, 0.112 * b, 0.014, 0.01, gold)

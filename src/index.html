@@ -90,9 +90,8 @@
         aria-label="Recorded gameplay and 3D story scenes"
       ></video>
       <p>
-        Turn the sun around a 3D Keeper. Cross the bridge her shadow makes. Three.js renders
-        the courtyards and three Meshy models. Without WebGL, the game draws the models in
-        software on an illustrated board.
+        Watch the crossing from water level. This 30-second film uses the game’s 3D scenes,
+        three Meshy models and the original score, Two Tugs.
       </p>
       <form method="dialog"><button>Return to the lake</button></form>
     </dialog>
@@ -215,7 +214,23 @@
         </div>
         <div id="trace" hidden></div>
         <h2 id="heading"></h2>
+        <div id="lessonHead">
+          <svg
+            id="figure"
+            viewBox="0 0 160 52"
+            stroke-width="1.55"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          ></svg>
+          <small id="lesson"></small>
+        </div>
         <p id="copy" aria-live="polite"></p>
+        <div id="leaf" role="group" aria-label="Chapter rules">
+          <button id="priorRule" aria-label="Previous rule">←</button>
+          <span id="folio"></span>
+          <button id="nextRule" aria-label="Next rule">→</button>
+        </div>
         <div id="credit">
           <span id="source"></span>
           <br />

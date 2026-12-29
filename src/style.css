@@ -1946,7 +1946,7 @@ body:has(#cinema:not([hidden])) nav {
 }
 #trailer {
   max-height: 94dvh;
-  width: min(92vw, 530px);
+  width: min(96vw, 1280px);
   text-align: center;
   background: #1e1325;
   color: #fff1cf;
@@ -1967,9 +1967,9 @@ body:has(#cinema:not([hidden])) nav {
 #trailer video {
   display: block;
   margin: auto;
-  height: min(59dvh, 126vw);
-  max-width: 100%;
-  aspect-ratio: 9/16;
+  width: min(100%, 115dvh);
+  height: auto;
+  aspect-ratio: 16/9;
   object-fit: contain;
   background: #130e21;
 }
@@ -1992,5 +1992,122 @@ body:has(#cinema:not([hidden])) nav {
   }
   .sublinks .link {
     padding-inline: 6px;
+  }
+}
+#lessonHead,
+#leaf {
+  display: none;
+}
+#dialog.paused {
+  background: radial-gradient(ellipse at 50% 20%, #492139ef, #1c1129ee 70%, #120f23f5);
+}
+.paused #lessonHead {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+.paused #figure {
+  width: clamp(124px, 23vh, 208px);
+  height: auto;
+}
+.paused #lesson {
+  font-size: 11px;
+  letter-spacing: 0.19em;
+}
+.paused #copy {
+  text-align: center;
+  max-width: 24em;
+  min-height: 4.38em;
+  text-wrap: balance;
+  line-height: 1.46;
+}
+.paused #leaf {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 6px;
+}
+#leaf button {
+  font-size: 23px;
+  width: 48px;
+  height: 44px;
+  color: var(--gold);
+}
+#folio {
+  font-size: 13px;
+  letter-spacing: 0.13em;
+  font-variant-numeric: tabular-nums;
+  min-width: 54px;
+}
+#dialog.paused #choices button {
+  margin: 0;
+  min-height: 44px;
+}
+#dialog.paused #next {
+  margin-top: 10px;
+}
+#dialog.paused #dismiss {
+  margin-top: 4px;
+}
+@media (max-height: 640px) {
+  #dialog.paused #heading {
+    font-size: clamp(29px, 7vh, 40px);
+    margin: 6px auto 12px;
+  }
+  #dialog.paused #lessonHead {
+    gap: 5px;
+    margin-bottom: 6px;
+  }
+  .paused #figure {
+    width: 118px;
+  }
+  #dialog.paused #choices button {
+    min-height: 38px;
+  }
+  #dialog.paused #next,
+  #dialog.paused #dismiss {
+    margin-top: 0;
+  }
+}
+@media (max-height: 460px) {
+  #dialog.paused #figure {
+    display: none;
+  }
+  #dialog.paused #leaf {
+    margin: 0;
+  }
+  #dialog.paused #copy {
+    max-width: 32em;
+    min-height: 3.1em;
+  }
+  #dialog.paused #heading {
+    margin-bottom: 5px;
+  }
+  #dialog.paused #choices button,
+  #dialog.paused #dismiss {
+    min-height: 34px;
+  }
+}
+
+@media (max-height: 540px) {
+  #trailer {
+    padding: 6px 10px;
+  }
+  #trailer h2,
+  #trailer p {
+    display: none;
+  }
+  #trailer video {
+    width: min(100%, 134dvh);
+  }
+  #trailer button {
+    min-height: 34px;
+  }
+}
+@media (max-width: 460px) {
+  #trailer {
+    padding: 10px;
   }
 }

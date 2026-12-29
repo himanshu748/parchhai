@@ -8,7 +8,7 @@ Turn the sun. Walk across the lake on your shadow. Each stone sinks as you leave
 
 A puzzle in sixteen illustrated chapters, a daily lake and a folding table where you can make a puzzle for a friend. Play with touch, mouse or keyboard.
 
-[Play Parchhai](https://parchhai-lake.vercel.app/) &nbsp; / &nbsp; [50-second trailer](https://parchhai-lake.vercel.app/gameplay.mp4) &nbsp; / &nbsp; [Browser ZIP](https://parchhai-lake.vercel.app/Parchhai-Web.zip) &nbsp; / &nbsp; [How a Shadow Became a Bridge · 42 seconds](docs/making-of.mp4) &nbsp; / &nbsp; [Model credits](models/README.md)
+[Play this build](https://parchhai-waterline.vercel.app/) &nbsp; / &nbsp; [30-second widescreen trailer](https://parchhai-waterline.vercel.app/gameplay.mp4) &nbsp; / &nbsp; [Original YC build](https://parchhai-lake.vercel.app/) &nbsp; / &nbsp; [How a Shadow Became a Bridge · 42 seconds](docs/making-of.mp4) &nbsp; / &nbsp; [Model credits](models/README.md)
 
 Turn on sound for **Two Tugs**, an original score made with OpenAI Sound. The first play opens under a sandstone arch. Look across the lake when the bells ring. You can skip both scenes with Escape or the on-screen button. Reduced motion goes straight to the puzzle.
 
@@ -41,6 +41,8 @@ Open the paper boat at the bottom of the title screen. On the Solo example there
 Each solution records one bit per plain lamp, indicating whether the departure is diagonal. A sign keeps only the routes whose bit at that lamp agrees with the sign. The editor searches subsets of lamps in ascending order of size and stops as soon as one route can be isolated. Two routes with identical departure bits can never be distinguished by adding signs. If every route has a match, the editor suggests moving a lamp. This calculation runs locally on an edit.
 
 ## Playing the story
+
+Open **?** or press **Esc** to see a short illustrated lesson. It starts with the current chapter’s mechanic. On a marked stone it starts with the exit rule instead. The arrows turn pages. Use Resume or Esc to return to the board. Daily lakes and Paper Boats use the rules on their own maps.
 
 For your first crossing, tap the lamp in the middle, tap it again, then tap the domed gate. With a keyboard, press Right once and Space twice, waiting for each landing. The first chapter teaches you to cross. The second teaches you what it costs to leave.
 
@@ -110,6 +112,8 @@ For browser tests install Python Playwright and its Chromium browser. Optionally
 | python album.py | Check the illustrated menu, sound controls and postcard downloads from the first and last chapters. |
 | python resume.py | Check launch links, saved routes, restored turns, gallery modes and invalid save handling. |
 | python campaign.py | Finish 16 chapters through the hint controls and verify all route traces. |
+| python lessons.py | Check illustrated chapters and navigation with touch and keyboard across five sizes. |
+| python waterline.py | Check the replay camera, turn timing, resizing, pause and save isolation. |
 | python prove10.py | Verify the 3D collection with software rendering and test all menu buttons at four sizes. |
 | python ink.py | Run the entire campaign and verify every illustrated page with WebGL disabled. |
 | python routes.py | Check the route comparison, keyboard dismissal and four responsive layouts. |
@@ -121,6 +125,10 @@ For browser tests install Python Playwright and its Chromium browser. Optionally
 ## Working on the game
 
 Start with [the architecture guide](ARCHITECTURE.md) for move, save and rendering invariants. To change a chapter, edit its map or letter in src/levels.mjs. Use npm test to check its solution and python gold.py to walk it through the browser controls. Change the landing total in the tests only after verifying the intended new route lengths. The build works offline once dependencies are installed.
+
+## Widescreen edition
+
+The [trailer build](reel/README.md) renders each crossing using the same geometry and legal movement as the game. The replay follows the Keeper with a perspective camera. The aiming view stays overhead so your taps line up with the turns. Lotus platforms mark the sisters’ starting places. Some lamps stand on octagonal balconies. The gate rises above a flight of steps. These carved forms use original geometry and never change an exit.
 
 ## Artwork and credits
 

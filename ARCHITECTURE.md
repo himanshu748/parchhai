@@ -34,7 +34,7 @@ python rendercheck.py /tmp/parchhai-before.html
 python rendercheck.py
 ```
 
-Both runs wait for the illustrations, models and fonts, face east on the opening of First Dawn and measure one frame at 390 × 844 with reduced motion. Only the playfield WebGL context is counted. The reference run submitted 86,520 triangles in 87 calls. Reusing identical props brought it to 46 calls with the same triangle count. Timing, battery life and physical phone performance need separate testing.
+Both runs wait for the illustrations, models and fonts, face east on the opening of First Dawn and measure one frame at 390 × 844 with reduced motion. Only the playfield WebGL context is counted. The reference run submitted 86,520 triangles in 87 calls. The first batching pass brought it to 46 calls with the same triangle count. The version with three new architectural forms submits 84,416 triangles in 49 calls, six of them instanced. Timing, battery life and physical phone performance need separate testing.
 
 ## Where to test a change
 
@@ -60,3 +60,12 @@ A WebGL 2 check runs on the gameplay canvas. If the context is unavailable, src/
 ## Comparing boat designs
 
 src/boats.mjs counts every winning path. The Routes dialog asks src/paths.mjs for a separate bounded set of examples only when opened. Each sign constrains the departure from a stone. For two Keepers that destination is two positions later in the interleaved route. The viewer saves the surviving path even when it falls outside the first 32 examples. Selecting a route never writes to the draft or campaign.
+
+
+## Two cameras and one board
+
+The orthographic camera in src/stage.js owns gameplay, hit testing and the coordinates for the thread and forecast. The perspective camera in src/waterline.js is created on the first moving replay. It tracks the same character that performs the crossing and hides intervening towers for that frame. A mirrored camera draws the geometry above the water into a 640 × 360 texture. A shader offsets each sample using the wave phase at its world position. Rendering restores the previous target, clipping planes and water visibility even if a pass throws. Reduced motion and software rendering keep the fixed view.
+
+src/courts.mjs maps a cell to its masonry. Both renderers use the same mapping. src/terraces.js merges the individual carvings into a static mesh for each variant, and the existing batcher reuses each geometry. Only the rule engine determines which moves are legal.
+
+src/lessons.mjs picks the first lesson based on chapter, current sign and board features. It filters unrelated rules out of custom and daily puzzles. src/primer.js owns the drawings and the page controls. The guide only reads the active run.

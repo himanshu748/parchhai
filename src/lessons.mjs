@@ -1,0 +1,97 @@
+// Derive available lessons from the actual level, including a daily or a custom lake.
+// Keep the goal and controls within reach for players who jump straight to Dusk.
+export function lessons(cells, chapter, current) {
+  const has = (k) => cells.some((c) => c.kind === k)
+  const pair = cells.players === 2
+  const pages = {
+    light: [
+      'A bridge of light',
+      pair
+        ? 'Light every lamp, then bring both sisters to the same gate.'
+        : 'Light every lamp, then step through the domed gate. Tap a lamp to aim. Tap again to cross.',
+    ],
+    sink: [
+      'Sinking stones',
+      'When you leave a stone, it sinks. Check that your next landing still has a way out.',
+    ],
+    preview: [
+      'Look ahead',
+      'Hold Cross to see the next turn’s exits. Lift your finger to cancel. Looking ahead keeps your gold.',
+    ],
+    signs: [
+      'Carved signs',
+      [
+        has('+') ? 'Leave a gold + straight along a row or column.' : '',
+        has('x') ? 'Leave a blue × diagonally.' : '',
+        'You can arrive from any direction.',
+      ]
+        .filter(Boolean)
+        .join(' '),
+    ],
+    stretch: [
+      'Long shadows',
+      'Stretch across one empty space. Each blue bridge costs one long shadow. A standing stone blocks the way.',
+    ],
+    gap: [
+      'The missing step',
+      'Once a stone sinks, a long shadow can cross the gap it leaves. Tap the lamp count to trace where you’ve been.',
+    ],
+    twins: [
+      'Two sisters',
+      'Follow the diamond. Sun and Moon take turns. Light every lamp, then bring both sisters to the gate.',
+    ],
+    shared: [
+      'A shared light',
+      'Both sisters draw from the same supply of long shadows. Save enough for both journeys.',
+    ],
+    threads: [
+      'Follow the thread',
+      'Tap the lamp count or press T to reveal your path.' +
+        (pair ? ' Red follows Sun. Blue follows Moon.' : ' Tap again to hide it.'),
+    ],
+    controls: [
+      'Controls',
+      'Tap to aim, then tap again to cross. Swipe to turn. Hold Cross or Stretch to preview. Using a hint or undo costs gold.',
+    ],
+    keys: [
+      'Keyboard',
+      '← and → turn the light. Space crosses. Hold P to preview. T shows the route. H hints, Z undoes and Esc returns.',
+    ],
+  }
+  const ids = ['light', 'sink', 'preview']
+  if (has('+') || has('x')) ids.push('signs')
+  if (cells.limit) ids.push('stretch', 'gap')
+  if (pair) ids.push('twins')
+  if (pair && cells.limit) ids.push('shared')
+  ids.push('threads', 'controls', 'keys')
+  const lead = [
+    'light',
+    'sink',
+    'preview',
+    'signs',
+    'signs',
+    'preview',
+    'threads',
+    'signs',
+    'stretch',
+    'stretch',
+    'gap',
+    'gap',
+    'twins',
+    'threads',
+    'shared',
+    'shared',
+  ][chapter]
+  const focus = current === '+' || current === 'x' ? 'signs' : lead
+  const first = ids.includes(focus)
+    ? focus
+    : pair
+      ? 'twins'
+      : cells.limit
+        ? 'stretch'
+        : ids.includes('signs')
+          ? 'signs'
+          : 'light'
+  const order = [first, 'controls', 'keys', ...ids]
+  return [...new Set(order)].map((id) => ({ id, title: pages[id][0], text: pages[id][1] }))
+}

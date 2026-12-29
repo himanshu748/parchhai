@@ -240,6 +240,15 @@ export function bindControls({
       el(k === 'arrowright' ? 'pageForward' : 'pageBack').click()
       return
     }
+    if (
+      modal &&
+      el('dialog').classList.contains('paused') &&
+      (k === 'arrowleft' || k === 'arrowright')
+    ) {
+      e.preventDefault()
+      el(k === 'arrowleft' ? 'priorRule' : 'nextRule').click()
+      return
+    }
     if (k === 'escape') {
       if (modal && el('dialog').classList.contains('paused')) close()
       else if (modal && el('next').hidden) el('dismiss').click()

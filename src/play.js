@@ -1,3 +1,4 @@
+import { primer } from './primer.js'
 import { vignette } from './vignette.js'
 import { el, names, reduced, focusMode } from './ui.js'
 import { Run } from './run.mjs'
@@ -158,43 +159,22 @@ function dialog(top, name, text, btn, fn, secondary, other) {
 function pause() {
   if (locked()) return
   controls.cancel()
-  const { cells } = run
-  const rules = [
-    'Visit every lamp, then enter the domed gate. Each stone sinks when you leave.',
-    'Tap a stone to aim, then tap again to cross. Swipe left or right to turn one step.',
-  ]
-  rules.push(
-    'Tap the lamp count or press T to see your trail. Red thread follows Sun, blue follows Moon.',
-  )
-  rules.push(
-    'Hold Cross or Stretch to preview the next turn for free. Lift to cancel. Finish without hints or undo for gold.',
-  )
-  if (matchMedia('(any-pointer:fine)').matches || focusMode.keyboard)
-    rules.push('← / → turn · Space crosses · Hold P to preview · Z undoes · H gives a hint.')
-  if (cells.some((c) => c.kind === 'x' || c.kind === '+'))
-    rules.push('Leave + in a straight line and × diagonally.')
-  if (cells.limit)
-    rules.push(
-      'A blue bridge skips one gap or sunken stone. Each costs one long shadow. Standing stones block the way.',
-    )
-  if (cells.players === 2)
-    rules.push(
-      'Move the marked Keeper. Sun wears red and Moon wears blue. They take turns, share long shadows and both need to reach the gate.',
-    )
   dialog(
     extra?.code ?? extra?.date ?? 'Chapter ' + names[stage],
     el('name').textContent,
-    rules.join('\n'),
+    '',
     'Resume',
     close,
     extra?.boat ? 'Restart boat' : extra ? 'Restart daily' : 'Restart chapter',
     () => change(() => enter(stage, null, extra)),
   )
   el('dialog').classList.add('paused')
+  primer(run, extra ? null : stage)
   let map = document.createElement('button')
   map.textContent = extra?.boat ? 'Edit this boat' : 'Choose chapter'
   map.onclick = extra?.boat ? editBoat : () => chapters(Math.floor(stage / 4))
   el('choices').append(map)
+  if (focusMode.keyboard) el('next').focus({ preventScroll: true })
 }
 function enter(i, saved = library.resume(i), day = null) {
   sound.cue('lake')

@@ -1,3 +1,6 @@
+import { waterline } from './waterline.js'
+import { lotus, steps, lattice } from './terraces.js'
+import { carving } from './courts.mjs'
 import { lithograph } from './lithograph.js'
 import { createGhat } from './ghat.js'
 import { createBridge } from './bridge.js'
@@ -151,6 +154,9 @@ function init() {
     o: court('o'),
     x: court('x'),
     '+': court('+'),
+    steps: steps(),
+    lotus: lotus(),
+    jali: lattice(),
     gate: gate(),
     gem: gem(),
   }
@@ -282,7 +288,7 @@ export function setupBoard(list, d) {
     c.shade.position.y = -0.91
     lake.add(c.shade)
     scene.add(t)
-    c.stone = (models[c.kind] || models.o).clone()
+    c.stone = (models[carving(c)] || models.o).clone()
     t.add(c.stone)
     if (c.kind === 'G') {
       door = glow.clone()
@@ -363,38 +369,7 @@ export function pick(x, y) {
   }
   return best?.source
 }
-// Track the actual moving mesh. Keep the gameplay camera intact for picking.
-// The camera cuts between the alternating Keepers, following each at water level.
-const shot = new T.OrthographicCamera(-4, 4, 4, -4, 0.1, 100)
-const center = new T.Vector3()
-const eye = new T.Vector3()
-function trackingShot(t, p, target, waiting) {
-  const aspect = innerWidth / innerHeight
-  const half = Math.max(2.8, 1.88 / aspect)
-  shot.top = half
-  shot.right = half * aspect
-  shot.bottom = -half
-  shot.left = -shot.right
-  const yaw = 0.52 * Math.sin(0.46 * t - 0.7)
-  const pitch = 0.38 + 0.09 * Math.sin(0.7 * t)
-  eye.set(Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch), Math.cos(yaw) * Math.cos(pitch))
-  center.copy(player.position)
-  center.y = 0.76
-  shot.position.copy(center).addScaledVector(eye, 26)
-  shot.lookAt(center)
-  shot.updateProjectionMatrix()
-  // Nearby rooftops between the lens and the moving actor can obscure a landing.
-  for (const c of tiles) {
-    if (c === p || c === target) continue
-    const dx = c.p.x - center.x,
-      dz = c.p.z - center.z
-    if (dx * eye.x + dz * eye.z > 1.35 && Math.abs(dx * eye.z - dz * eye.x) < 1.52) {
-      c.tower.visible = c.shade.visible = false
-      if (c === waiting) twin.visible = false
-    }
-  }
-  batches.draw(renderer, shot)
-}
+let trackingShot
 export function render(t, dt, route, d, target, walk, reduced, tracking = false) {
   if (paperStage) return paperStage.draw(t, dt, route, d, target, walk)
   const p = tiles[actor(cells, route).id],
@@ -558,8 +533,10 @@ export function render(t, dt, route, d, target, walk, reduced, tracking = false)
       c.flare.scale.setScalar(c.kind === 'o' ? (c === target ? 1.25 : 0.68) : 0.5)
     }
   }
-  if (tracking) trackingShot(t, p, target, waiting)
-  else batches.draw(renderer, camera)
+  if (tracking) {
+    trackingShot ??= waterline(scene)
+    trackingShot(renderer, batches, t, player, tiles, p, target, waiting, twin)
+  } else batches.draw(renderer, camera)
 }
 
 // Use the same orthographic matrix as the board and pointer picking.

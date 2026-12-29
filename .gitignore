@@ -8,3 +8,6 @@ raw/
 __pycache__/
 !docs/film.jpg
 Parchhai.html
+reel/frames/
+reel/studio.js
+reel/work/
