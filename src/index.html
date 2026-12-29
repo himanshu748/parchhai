@@ -76,6 +76,10 @@
         <svg><use href="#mute" /></svg>
       </button>
     </nav>
+    <section id="vignette" hidden aria-label="Story">
+      <p id="subtitle" aria-live="polite"></p>
+      <button id="skipFilm">Skip scene ›</button>
+    </section>
     <section id="play" hidden>
       <div id="forecast" aria-hidden="true" hidden></div>
       <header>
@@ -238,6 +242,7 @@
           <div id="boatTools">
             <button id="boatUndo">Undo</button>
             <button id="erase">Clear</button>
+            <button id="traceBoat">Routes</button>
             <button id="sample">Example</button>
           </div>
         </div>
@@ -296,6 +301,16 @@
         <button id="returnFromLoss" class="primary">Return to title</button>
       </div>
     </div>
+    <dialog id="patterns" aria-labelledby="routePage">
+      <div id="routePage" aria-live="polite"></div>
+      <svg id="routeArt" aria-label="Numbered crossing order" viewBox="0 0 256 256"></svg>
+      <p id="routeWhy" aria-live="polite"></p>
+      <form method="dialog">
+        <button type="button" id="prevRoute">‹ Back</button>
+        <button autofocus>Done</button>
+        <button type="button" id="nextRoute">Next ›</button>
+      </form>
+    </dialog>
     <div id="fade"></div>
     <script>
       /*game*/

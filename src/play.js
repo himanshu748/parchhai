@@ -1,3 +1,4 @@
+import { vignette } from './vignette.js'
 import { el, names, reduced, focusMode } from './ui.js'
 import { Run } from './run.mjs'
 import { createProgress } from './progress.mjs'
@@ -15,7 +16,7 @@ import { illustrate, souvenir, boatCard } from './album.js'
 import { hideGallery, viewGallery } from './gallery.js'
 import { paint, breeze } from './city.js'
 import { levels, board, vectors, lamps } from './levels.mjs'
-import { setupBoard, fit, render } from './stage.js'
+import { setupBoard, fit, render, supportsFilm } from './stage.js'
 
 let storage
 try {
@@ -25,6 +26,7 @@ const library = createProgress(storage)
 const { cleared } = library
 const sound = createSound()
 const { fx, splash } = sound
+const film = vignette(sound)
 const replay = createReplay(sound)
 const thread = createThread()
 const { chapters, story } = createBook({
@@ -59,6 +61,8 @@ function refreshLake() {
   el('daily').title = date + ' · A new lake at midnight UTC'
 }
 function title() {
+  film.skip(false)
+  sound.cue('title')
   const progress = library.next,
     bookmark = library.latest
   thread.clear()
@@ -177,6 +181,7 @@ function pause() {
   el('choices').append(map)
 }
 function enter(i, saved = library.resume(i), day = null) {
+  sound.cue('lake')
   extra = day
   close()
   stage = i
@@ -305,7 +310,16 @@ function saveRun() {
   if (!extra) library.save(stage, run)
 }
 function locked() {
-  return !active || graphicsLost || modal || busy || walk || finished || controls.previewing
+  return (
+    film.active ||
+    !active ||
+    graphicsLost ||
+    modal ||
+    busy ||
+    walk ||
+    finished ||
+    controls.previewing
+  )
 }
 function aim(n) {
   if (locked() || !run.turn(n)) return
@@ -327,6 +341,7 @@ function cross() {
     duration: move.long ? 1020 : 735,
   }
   update()
+  sound.cue('step', Math.sign(vectors[run.dir][0]))
   fx(180, 0.35)
 }
 function undo(n = 1) {
@@ -362,7 +377,14 @@ function playBoat(boat) {
 }
 const openBoats = workshop(playBoat, fx)
 el('start').onclick = () =>
-  change(() => enter(library.latest?.i ?? library.next % levels.length, library.latest))
+  change(() => {
+    const opening = !library.latest && library.next % levels.length === 0
+    enter(library.latest?.i ?? library.next % levels.length, library.latest)
+    if (active && opening && !reduced && supportsFilm())
+      film.start(false, () => {
+        dirty = true
+      })
+  })
 el('daily').onclick = () => {
   const day = lake()
   const lines = [
@@ -426,6 +448,7 @@ function updateVisibility() {
     controls.cancel()
   } else if (suspendedAt !== null) {
     const away = now - suspendedAt
+    film.resume(away)
     if (walk) walk.start += away
     if (finished) finished += away
     suspendedAt = null
@@ -462,6 +485,12 @@ function frame(now) {
     now - old < (active && (!reduced || walk) ? 14 : 32)
   )
     return
+  if (film.active) {
+    old = now
+    breeze(now * 0.001, 0, false)
+    film.frame(now)
+    return
+  }
   if (replay.active) {
     old = now
     if (dirty || !replay.paused) replay.frame(now)
@@ -485,6 +514,7 @@ function frame(now) {
       if (!run.land(walk.move)) throw new Error('Stale crossing')
       if (run.won) library.finish(stage, run, extra)
       else saveRun()
+      sound.cue('lake', cells.players === 2 ? (route.length % 2 ? 1 : -1) : 0)
       splash(-vectors[dir][0], walk.move.long)
       walk = null
       if (run.won) {
@@ -502,11 +532,18 @@ function frame(now) {
     }
   }
   render(t, dt, route, dir, run.target, walk, reduced)
-  if (finished && now > finished) win()
+  if (finished && now > finished) {
+    if (!extra && stage === levels.length - 1 && !reduced && supportsFilm()) {
+      thread.clear()
+      el('sky').classList.remove('daybreak')
+      paint(false, 0)
+      film.start(true, win)
+    } else win()
+  }
 }
 window.addEventListener('resize', () => {
   dirty = true
-  paint(!active, stage)
+  paint(!active, film.active ? 0 : stage)
   if (active && !graphicsLost) {
     const { route, dir } = run
     fit()

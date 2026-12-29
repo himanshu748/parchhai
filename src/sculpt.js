@@ -13,7 +13,7 @@ const lit = new T.MeshLambertMaterial({
   flatShading: true,
   side: T.DoubleSide,
 })
-function art() {
+export function art() {
   const parts = []
   function add(g, c, x, y, z, r = 0) {
     if (g.index) g = g.toNonIndexed()

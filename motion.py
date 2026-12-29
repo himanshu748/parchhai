@@ -4,6 +4,7 @@ import os
 with sync_playwright() as pp:
  b=pp.chromium.launch(executable_path=os.getenv('CHROME'),args=['--no-sandbox','--enable-unsafe-swiftshader','--use-angle=swiftshader'])
  p=b.new_page(viewport=dict(width=390,height=844),has_touch=True)
+ p.set_default_timeout(80000)
  errors=[]
  p.on('pageerror',lambda e:errors.append(str(e)))
  p.goto(Path('Parchhai.html').resolve().as_uri())
@@ -19,6 +20,8 @@ with sync_playwright() as pp:
   p.locator('#nextModel').tap()
  p.locator('#dismiss').tap()
  p.locator('#start').tap()
+ p.wait_for_selector('#skipFilm:visible')
+ p.locator('#skipFilm').evaluate('el=>el.click()')
  p.wait_for_selector('#play:visible')
  p.wait_for_timeout(580)
  p.touchscreen.tap(196,405)

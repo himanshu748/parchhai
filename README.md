@@ -8,11 +8,15 @@ Turn the sun. Walk across the lake on your shadow. Each stone sinks as you leave
 
 A puzzle in sixteen illustrated chapters, a daily lake and a folding table where you can make a puzzle for a friend. Play with touch, mouse or keyboard.
 
-[Gameplay · 35 seconds](docs/gameplay.mp4) &nbsp; / &nbsp; [How a Shadow Became a Bridge · 42 seconds](docs/making-of.mp4) &nbsp; / &nbsp; [Model credits](models/README.md)
+[Play Parchhai](https://parchhai-lake.vercel.app/) &nbsp; / &nbsp; [50-second trailer](https://parchhai-lake.vercel.app/gameplay.mp4) &nbsp; / &nbsp; [Browser ZIP](https://parchhai-lake.vercel.app/Parchhai-Web.zip) &nbsp; / &nbsp; [How a Shadow Became a Bridge · 42 seconds](docs/making-of.mp4) &nbsp; / &nbsp; [Model credits](models/README.md)
+
+Turn on sound for **Two Tugs**, an original score made with OpenAI Sound. The first play opens under a sandstone arch. Look across the lake when the bells ring. You can skip both scenes with Escape or the on-screen button. Reduced motion goes straight to the puzzle.
+
+Try **Paper Boats → Routes** to compare the five ways out of the opening example. Step through the diagrams to see where the proposed sign cuts off a path. Then choose **Make unique** and test the remaining route yourself.
 
 ## Play offline
 
-Download the repository ZIP and extract it. Open [docs/index.html](docs/index.html) in a WebGL 2 browser. The HTML includes the game, effects, fonts and licenses. Sound starts muted and remembers your choice on your next interaction. Every chapter is playable immediately. Wins and gold seals are saved locally when browser storage is available. Each chapter keeps its own unfinished crossing, including turns, help history and long shadows. Resume opens the most recent one. Pick any other route marked Resume under Chapters. Restart clears that route and leaves earned medals intact. If storage is unavailable the game remembers your progress for this session. Continue opens the earliest unfinished chapter. File previews in some apps disable scripts, so use a browser to play.
+Download the repository ZIP and extract it. Open [docs/index.html](docs/index.html) in a modern browser. WebGL 2 gives you the full 3D version. Browsers without WebGL can play the same puzzles on a hand-drawn Canvas board. The HTML includes the game, effects, fonts and licenses. Sound starts muted and remembers your choice on your next interaction. Every chapter is playable immediately. Wins and gold seals are saved locally when browser storage is available. Each chapter keeps its own unfinished crossing, including turns, help history and long shadows. Resume opens the most recent one. Pick any other route marked Resume under Chapters. Restart clears that route and leaves earned medals intact. If storage is unavailable the game remembers your progress for this session. Continue opens the earliest unfinished chapter. File previews in some apps disable scripts, so use a browser to play.
 
 **Chapters → Read story** opens the illustrated pages you’ve earned. Swipe a painting, choose Previous or Next, or use the left and right arrow keys. You can play the puzzles out of order. The book keeps its pages in chapter order and skips missing pages. After collecting a second page you can also open the book from a win and return to that crossing. Reading never changes a route or a medal.
 
@@ -106,6 +110,8 @@ For browser tests install Python Playwright and its Chromium browser. Optionally
 | python album.py | Check the illustrated menu, sound controls and postcard downloads from the first and last chapters. |
 | python resume.py | Check launch links, saved routes, restored turns, gallery modes and invalid save handling. |
 | python campaign.py | Finish 16 chapters through the hint controls and verify all route traces. |
+| python ink.py | Run the entire campaign and verify every illustrated page with WebGL disabled. |
+| python routes.py | Check the route comparison, keyboard dismissal and four responsive layouts. |
 | python gold.py | Use solver-derived routes with the directional controls. Check all 16 gold awards without pressing hint or undo, then turn through all 16 distinct pages. |
 | python recovery.py | Test twin alternation, stretch refunds, rewind and progress on a phone viewport. |
 | python motion.py | Check regular motion, gallery, keyboard, tapping and save persistence. |

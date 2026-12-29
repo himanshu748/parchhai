@@ -10,6 +10,7 @@ const js = await build({
   write: false,
   minify: true,
   define: {
+    SCORE: JSON.stringify(data('artwork/two-tugs.mp3')),
     PAINTINGS: JSON.stringify(
       Object.fromEntries(
         ['threshold', 'threshold-tall', 'horizons', 'pages'].map((name) => [

@@ -48,3 +48,15 @@ Both runs wait for the illustrations, models and fonts, face east on the opening
 | Daily rotation in src/daily.mjs | node calendar.mjs and node check.mjs --daily | python encore.py |
 
 Run npm run verify before packaging. Compare Parchhai.html and docs/index.html byte for byte. The self-contained page should work from disk, with no account or web service.
+
+## From the steps to the tea stall
+
+The room in src/ghat.js is built once. A perspective camera looks out through a lobed sandstone arch. The animated figures share geometry and surface materials with the board. Their morph weights stay local to the scene. The far lamp and the corresponding bell cues share a clock. The vignette controller caps time lost during shader compilation and discounts time spent in a hidden tab.
+
+src/score.js decodes Two Tugs on the first sound gesture. Its low-pass cutoff, stereo position and gain respond to crossings, landings and story scenes. The score and procedural effects share one output. Muting affects both and sound remains optional.
+
+A WebGL 2 check runs on the gameplay canvas. If the context is unavailable, src/lithograph.js draws a second interpretation in Canvas 2D. It implements the same screen projection and hit-testing interface. Rules, landing checks, storage, replays, gestures and hints all stay on the common path. The ink board skips the 3D story interludes and uses a fixed overhead replay. The 3D collection requires WebGL.
+
+## Comparing boat designs
+
+src/boats.mjs counts every winning path. The Routes dialog asks src/paths.mjs for a separate bounded set of examples only when opened. Each sign constrains the departure from a stone. For two Keepers that destination is two positions later in the interleaved route. The viewer saves the surviving path even when it falls outside the first 32 examples. Selecting a route never writes to the draft or campaign.

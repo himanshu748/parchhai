@@ -460,3 +460,50 @@
     margin: 0;
   }
 }
+#patterns {
+  background: radial-gradient(ellipse at top, #572838, #160f24 76%);
+  color: #ffdfac;
+  border: 1px solid #ffdfac77;
+  border-radius: 16px;
+  text-align: center;
+  width: min(92vw, 400px);
+  max-height: 92dvh;
+  padding: 24px 16px 13px;
+}
+#patterns::backdrop {
+  background: #11091cce;
+  backdrop-filter: blur(7px);
+}
+#routePage {
+  font:
+    500 29px CG,
+    serif;
+}
+#routeArt {
+  width: min(100%, 46vh);
+  text-anchor: middle;
+  margin-top: 6px;
+}
+#routeWhy {
+  min-height: 2.9em;
+  color: #fff2d7;
+  font-size: 15px;
+  text-wrap: balance;
+  margin: 0 0 12px;
+}
+#patterns form {
+  display: flex;
+  justify-content: space-between;
+  border-top: 1px solid #ffdfac44;
+  padding-top: 6px;
+}
+#patterns button {
+  min-height: 44px;
+  padding: 0 12px;
+}
+#patterns button:disabled {
+  opacity: 0.38;
+}
+#boatTools button {
+  padding-inline: 4px;
+}

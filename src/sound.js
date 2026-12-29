@@ -1,5 +1,7 @@
+import { scorePlayer } from './score.js'
 import { el } from './ui.js'
 export function createSound() {
+  const score = scorePlayer()
   let audio,
     vol,
     on = false,
@@ -44,6 +46,9 @@ export function createSound() {
       audio = new AudioContext()
       vol = audio.createGain()
       vol.connect(audio.destination)
+      score.start(audio, vol).catch(() => {
+        el('sound').title = 'Lake sounds only'
+      })
       let b = audio.createBuffer(1, audio.sampleRate * 5, audio.sampleRate),
         arr = b.getChannelData(0)
       for (let i = 0; i < arr.length; i++) arr[i] = Math.random() * 2 - 1
@@ -113,5 +118,5 @@ export function createSound() {
     if (document.hidden) void audio.suspend().catch(() => {})
     else void audio.resume().catch(() => {})
   })
-  return { fx, splash }
+  return { fx, splash, cue: score.cue }
 }

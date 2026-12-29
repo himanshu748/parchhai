@@ -1,3 +1,5 @@
+import { lithograph } from './lithograph.js'
+import { createGhat } from './ghat.js'
 import { createBridge } from './bridge.js'
 import { createBatches } from './batches.js'
 import { prepareStride, stride } from './stride.js'
@@ -29,7 +31,7 @@ function makeWater() {
   }
   return group
 }
-let renderer, scene, camera, light, player, scarf, bridge, glow, door, ring
+let cast, renderer, scene, camera, light, player, scarf, bridge, glow, door, ring
 let cells = [],
   models = {},
   keeper,
@@ -85,7 +87,7 @@ function init() {
   scene.add(bridge.root)
   // Flatten the traveller's geometry along the light ray, retaining the staff and hood.
   projection = new T.Group()
-  const cast = new T.Mesh(player.children[0].geometry, basic(0x1b152a))
+  cast = new T.Mesh(player.children[0].geometry, basic(0x1b152a))
   cast.rotation.x = pi / 2
   cast.scale.set(1.22, 1, 0.01)
   projection.add(cast)
@@ -221,8 +223,20 @@ function install(c) {
   c.lamp.add(c.relic)
   c.flare.position.set(0, 0.43, 0.21)
 }
+let paperStage
+export function supportsFilm() {
+  return !paperStage
+}
 export function setupBoard(list, d) {
-  if (!renderer) init()
+  if (!renderer && !paperStage) {
+    const canvas = document.getElementById('world')
+    if (canvas.getContext('webgl2', { alpha: true, antialias: true })) init()
+    else {
+      paperStage = lithograph(canvas)
+      document.documentElement.dataset.stage = 'ink'
+    }
+  }
+  if (paperStage) return paperStage.setup(list)
   batches.clear()
   for (let c of tiles) scene.remove(c.tower)
   currentGate = null
@@ -299,12 +313,14 @@ export function setupBoard(list, d) {
   fit()
 }
 export function resetWater() {
+  if (paperStage) return
   for (const tile of tiles) tile.sink = 0
   previousLength = 0
   lastStone = null
   arrival = sankAt = -10
 }
 export function fit() {
+  if (paperStage) return paperStage.fit()
   if (!renderer) return
   const W = innerWidth,
     H = innerHeight,
@@ -328,6 +344,7 @@ export function fit() {
   camera.updateMatrixWorld()
 }
 export function pick(x, y) {
+  if (paperStage) return paperStage.pick(x, y)
   let best,
     dist = Infinity
   for (const c of tiles) {
@@ -379,6 +396,7 @@ function trackingShot(t, p, target, waiting) {
   batches.draw(renderer, shot)
 }
 export function render(t, dt, route, d, target, walk, reduced, tracking = false) {
+  if (paperStage) return paperStage.draw(t, dt, route, d, target, walk)
   const p = tiles[actor(cells, route).id],
     f = walk?.phase || 0
   const pair = cells.players === 2,
@@ -479,6 +497,15 @@ export function render(t, dt, route, d, target, walk, reduced, tracking = false)
   projection.position.copy(p.p)
   projection.position.y = 0.105
   projection.rotation.y = pi - a
+  if (keeper && projection.visible) {
+    // Project along the local light ray, preserving the pose and its depth.
+    const yaw = facing - projection.rotation.y,
+      c = Math.cos(yaw),
+      s = Math.sin(yaw)
+    cast.matrixAutoUpdate = false
+    cast.matrix.set(c, 0, s, 0, 0, 0.003, 0, 0, -0.49 * s, 0.94, 0.49 * c, 0, 0, 0, 0, 1)
+    cast.matrixWorldNeedsUpdate = true
+  }
   projection.scale.z =
     cells.limit && remaining(cells, route) > 0 && !cells.rays[p.id][d][0] ? 2.6 : 1.81
   const ready = !!target && Math.cos(diff) > 0.99
@@ -537,6 +564,7 @@ export function render(t, dt, route, d, target, walk, reduced, tracking = false)
 
 // Use the same orthographic matrix as the board and pointer picking.
 export function project(cell) {
+  if (paperStage) return paperStage.project(cell)
   point.copy(tiles[cell.id].p)
   point.y = 0.1
   point.project(camera)
@@ -545,4 +573,10 @@ export function project(cell) {
     ((1 - point.y) * innerHeight) / 2,
     innerHeight / (camera.top * 2),
   ]
+}
+
+let veranda
+export function storyShot(end, t) {
+  if (!veranda) veranda = createGhat(renderer, keeper, red, moon)
+  veranda(end, t)
 }

@@ -6,7 +6,12 @@ export default [
   {
     files: ['src/*.js'],
     languageOptions: {
-      globals: { ...globals.browser, MODEL_DATA: 'readonly', PAINTINGS: 'readonly' },
+      globals: {
+        ...globals.browser,
+        SCORE: 'readonly',
+        MODEL_DATA: 'readonly',
+        PAINTINGS: 'readonly',
+      },
     },
   },
   { files: ['src/*.mjs'], languageOptions: { globals: {} } },

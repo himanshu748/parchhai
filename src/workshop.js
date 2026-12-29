@@ -1,3 +1,4 @@
+import { viewPaths } from './path-view.js'
 import { inspect, seal, unseal, valid } from './boats.mjs'
 import { boatCard } from './album.js'
 
@@ -53,6 +54,8 @@ export function workshop(play, sound) {
   function draw(changed) {
     const draft = drafts[selected]
     result = inspect(draft)
+    $('traceBoat').disabled = !result.wins
+    $('traceBoat').onclick = () => viewPaths(draft, result)
     for (const [i, b] of [...grid.children].entries()) {
       const kind = draft[i]
       b.disabled = 'SGT'.includes(kind)

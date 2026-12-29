@@ -174,6 +174,17 @@ export function bindControls({
       )
   }
   window.addEventListener('keydown', (e) => {
+    if (!el('vignette').hidden) {
+      if (
+        e.key === 'Escape' ||
+        (['Enter', ' '].includes(e.key) && !el('sound').contains(e.target))
+      ) {
+        e.preventDefault()
+        if (!e.repeat) el('skipFilm').click()
+      }
+      return
+    }
+    if (el('patterns').open) return
     if (!el('paper').hidden) {
       if (e.key === 'Escape') el('paperExit').click()
       return
