@@ -1,3 +1,5 @@
+import { miniature } from './miniature.js'
+import { pieces } from './assets.js'
 import { actor, complete, distance, vectors } from './levels.mjs'
 
 // Keep the same projection contract as the 3D stage on devices without WebGL.
@@ -71,7 +73,15 @@ export function lithograph(canvas) {
     fn()
     c.restore()
   }
-  function tile(p, selected, t) {
+  const cache = new Map()
+  function drawModel(name, size, moon = false, angle = 0, base = 0) {
+    if (!pieces[name]) return false
+    const key = name + '-' + moon + '-' + angle
+    if (!cache.has(key)) cache.set(key, miniature(pieces[name], angle, 176, 0, moon))
+    c.drawImage(cache.get(key), -size * 0.5, base - size * 0.9, size, size)
+    return true
+  }
+  function tile(p, selected, t, d) {
     const [x, y] = point(p)
     at(x, y, () => {
       oval(0, 0.14, 0.405, 0.25, '#13112b66')
@@ -94,6 +104,7 @@ export function lithograph(canvas) {
       for (const a of [-1, 1])
         for (const b of [-1, 1]) oval(0.184 * a, 0.112 * b, 0.014, 0.01, gold)
       if (p.kind === 'G') {
+        drawModel('prism', 0.24, false, (d * Math.PI) / 4, -0.015)
         for (const s of [-1, 1]) {
           stroke(0.175 * s, 0.04, 0.175 * s, -0.267, '#db794b', 0.061)
           stroke(0.175 * s, 0.04, 0.175 * s, -0.267, gold, 0.017)
@@ -108,6 +119,7 @@ export function lithograph(canvas) {
         g.addColorStop(0, '#fffbbcee')
         g.addColorStop(1, '#ff762100')
         oval(0, -0.135, 0.35, 0.35, g)
+        if (drawModel('lantern', 0.44)) return
         path('M-.09 -.219L0 -.3L.09 -.219L.062 0H-.062Z', '#fe982b', gold)
         oval(0, -0.113, 0.036, 0.068, '#fffed0')
         stroke(-0.106, -0.207, 0.106, -0.207, ink, 0.021)
@@ -124,6 +136,10 @@ export function lithograph(canvas) {
     at(x, y, () => {
       const color = moon ? blue : gold
       oval(0, 0.045, 0.159, 0.051, '#160d23b3')
+      if (drawModel('keeper', 0.72, moon, moon ? -0.35 : 0.35)) {
+        if (active) path('M-.055 -.70H.055L0 -.61Z', color)
+        return
+      }
       path(
         'M-.125 0Q-.035 -.15 -.087 -.284Q-.18 -.46 0 -.508Q.18 -.46 .087 -.284Q.035 -.15 .125 0Q0 .063 -.125 0',
         moon ? '#22578e' : '#b82b32',
@@ -150,7 +166,7 @@ export function lithograph(canvas) {
     live = cells.filter(
       (p) => !route.includes(p) || p === current || p === waiting || p.kind === 'G',
     )
-    for (const p of live) tile(p, p === target, t)
+    for (const p of live) tile(p, p === target, t, d)
     if (complete(cells, route)) return
     const [x, y] = point(current),
       to = walk?.end || target

@@ -55,7 +55,7 @@ The room in src/ghat.js is built once. A perspective camera looks out through a 
 
 src/score.js decodes Two Tugs on the first sound gesture. Its low-pass cutoff, stereo position and gain respond to crossings, landings and story scenes. The score and procedural effects share one output. Muting affects both and sound remains optional.
 
-A WebGL 2 check runs on the gameplay canvas. If the context is unavailable, src/lithograph.js draws a second interpretation in Canvas 2D. It implements the same screen projection and hit-testing interface. Rules, landing checks, storage, replays, gestures and hints all stay on the common path. The ink board skips the 3D story interludes and uses a fixed overhead replay. The 3D collection requires WebGL.
+A WebGL 2 check runs on the gameplay canvas. If the context is unavailable, src/lithograph.js draws a second interpretation in Canvas 2D. It implements the same screen projection and hit-testing interface. Rules, landing checks, storage, replays, gestures and hints all stay on the common path. The ink board skips the 3D story interludes and uses a fixed overhead replay. The collection also works without WebGL. src/miniature.js rasterizes triangles from the real glTF files in software with a depth buffer, vertex normals and interpolated UVs. The ink board caches these projected views and the collection supports turning the full mesh.
 
 ## Comparing boat designs
 

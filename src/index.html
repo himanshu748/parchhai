@@ -5,10 +5,10 @@
     <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
     <meta
       name="description"
-      content="Cross a lake on your own shadow. One Keeper becomes two in this 16-chapter puzzle game."
+      content="A 3D puzzle game made with Astra 6.3, Three.js and Meshy. Turn the sun, cross a lake on your shadow and guide two sisters to the gate."
     />
     <meta name="theme-color" content="#191329" />
-    <title>Parchhai • A shadow puzzle</title>
+    <title>Parchhai • A 3D shadow puzzle</title>
     <style>
       /*styles*/
     </style>
@@ -49,6 +49,10 @@
       </defs>
     </svg>
     <section id="home">
+      <button id="watch3d" hidden>
+        <span aria-hidden="true">▶</span>
+        3D gameplay
+      </button>
       <div id="logo">
         <svg viewBox="0 0 160 64" id="seal" aria-hidden="true"></svg>
         <h1>Parchhai</h1>
@@ -62,7 +66,7 @@
           <i></i>
           <button id="daily" class="link" title="A new lake at midnight UTC">Daily</button>
           <i></i>
-          <button id="galleryBtn" class="link">Collection</button>
+          <button id="galleryBtn" class="link">3D collection</button>
         </div>
       </div>
       <button id="boats" title="Paper Boats · Make a puzzle">
@@ -76,6 +80,22 @@
         <svg><use href="#mute" /></svg>
       </button>
     </nav>
+    <dialog id="trailer" aria-labelledby="trailerTitle">
+      <h2 id="trailerTitle">Parchhai · A 3D shadow puzzle</h2>
+      <video
+        id="previewClip"
+        playsinline
+        controls
+        preload="none"
+        aria-label="Recorded gameplay and 3D story scenes"
+      ></video>
+      <p>
+        Turn the sun around a 3D Keeper. Cross the bridge her shadow makes. Three.js renders
+        the courtyards and three Meshy models. Without WebGL, the game draws the models in
+        software on an illustrated board.
+      </p>
+      <form method="dialog"><button>Return to the lake</button></form>
+    </dialog>
     <section id="vignette" hidden aria-label="Story">
       <p id="subtitle" aria-live="polite"></p>
       <button id="skipFilm">Skip scene ›</button>

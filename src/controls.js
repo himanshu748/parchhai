@@ -184,7 +184,7 @@ export function bindControls({
       }
       return
     }
-    if (el('patterns').open) return
+    if (el('patterns').open || el('trailer').open) return
     if (!el('paper').hidden) {
       if (e.key === 'Escape') el('paperExit').click()
       return

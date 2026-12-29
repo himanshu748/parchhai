@@ -118,5 +118,12 @@ export function createSound() {
     if (document.hidden) void audio.suspend().catch(() => {})
     else void audio.resume().catch(() => {})
   })
-  return { fx, splash, cue: score.cue }
+  return {
+    fx,
+    splash,
+    cue: score.cue,
+    duck(quiet) {
+      if (audio) vol.gain.setTargetAtTime(on && !quiet ? 1 : 0, audio.currentTime, 0.04)
+    },
+  }
 }

@@ -28,6 +28,22 @@ const sound = createSound()
 const { fx, splash } = sound
 const film = vignette(sound)
 const replay = createReplay(sound)
+if (location.protocol === 'https:' || location.protocol === 'http:') {
+  const watch = el('watch3d'),
+    video = el('previewClip'),
+    trailer = el('trailer')
+  watch.hidden = false
+  watch.onclick = () => {
+    trailer.showModal()
+    video.src = new URL('gameplay.mp4', location.href).href
+    sound.duck(true)
+    video.play().catch(() => {})
+  }
+  trailer.onclose = () => {
+    video.pause()
+    sound.duck(false)
+  }
+}
 const thread = createThread()
 const { chapters, story } = createBook({
   library,

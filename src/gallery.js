@@ -1,3 +1,4 @@
+import { miniature } from './miniature.js'
 import * as T from 'three'
 import { pieces, loaded } from './assets.js'
 const items = [
@@ -59,7 +60,25 @@ let scene,
   previous = 0
 function init() {
   const canvas = el('turntable')
-  renderer = new T.WebGLRenderer({ canvas, alpha: true, antialias: true })
+  if (canvas.getContext('webgl2', { alpha: true, antialias: true }))
+    renderer = new T.WebGLRenderer({ canvas, alpha: true, antialias: true })
+  else {
+    const ctx = canvas.getContext('2d')
+    renderer = {
+      setPixelRatio() {},
+      setSize(edge) {
+        canvas.width = canvas.height = Math.max(
+          1,
+          Math.min(360, Math.round(edge * devicePixelRatio)),
+        )
+      },
+      render() {
+        const edge = canvas.width
+        ctx.clearRect(0, 0, edge, edge)
+        ctx.drawImage(miniature(pieces[items[index][0]], angle, edge, finish), 0, 0)
+      },
+    }
+  }
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2))
   scene = new T.Scene()
   camera = new T.PerspectiveCamera(28, 1, 0.01, 20)
@@ -108,7 +127,7 @@ function draw() {
 }
 function frame(time) {
   if (el('exhibit').hidden) return
-  if (time - previous > 38) {
+  if (time - previous > (renderer.isWebGLRenderer ? 38 : 130)) {
     if (pointer == null) {
       angle += Math.min(0.06, (time - previous) / 1000) * 0.23
       draw()
