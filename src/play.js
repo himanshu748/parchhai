@@ -256,7 +256,7 @@ function close() {
   hideGallery()
   el('invitation').hidden = el('trace').hidden = el('postcard').hidden = el('illustration').hidden = true
   el('dialog').classList.remove('letter')
-  el('dialog').classList.remove('atlas', 'paused')
+  el('dialog').classList.remove('atlas', 'paused','reading','bookshelf')
   for (let id of ['play', 'home']) el(id).inert = false
   el('sound').inert = false
   modal = false
@@ -264,7 +264,7 @@ function close() {
   dirty = true
 }
 function dialog(top, name, text, btn, fn, secondary, other) {
-  el('dialog').classList.remove('atlas', 'paused')
+  el('dialog').classList.remove('atlas', 'paused','reading','bookshelf')
   el('invitation').hidden = el('trace').hidden = el('postcard').hidden = el('illustration').hidden = true
   el('dialog').classList.remove('letter')
   for (let id of ['play', 'home', 'sound']) el(id).inert = true
@@ -297,6 +297,10 @@ function chapters(page = Math.floor((progress % levels.length) / 4)) {
   )
   el('dialog').classList.add('atlas')
   el('atlasPrint').onclick = () => atlas(cleared, gold)
+  const read = el('readStory')
+  read.disabled = !cleared.size
+  read.title = cleared.size ? 'Read the pages you collected' : 'Finish a chapter to unlock its page'
+  read.onclick = () => story([...cleared].sort((a,b)=>a-b)[0],page)
   illustrate(page * 4)
   const rail = document.createElement('div')
   rail.className = 'acts'
@@ -360,15 +364,65 @@ function chapters(page = Math.floor((progress % levels.length) / 4)) {
   }
   let note = document.createElement('div')
   note.className = 'note'
-  note.textContent = 'Earn gold by finishing without hints or undo.'
+  note.textContent = cleared.size ? 'Earn gold by finishing without hints or undo.' : 'Finish a chapter to unlock its illustrated page.'
   el('choices').appendChild(note)
+}
+// The book only lists completed chapters. Visits here never start a run or
+// change the current story bookmark, even when opened from the pause menu.
+function story(i, previous) {
+  const available = [...cleared].sort((a,b)=>a-b)
+  const idx = available.indexOf(i)
+  if (idx<0) return
+  dialog('Chapter ' + names[i] + '   ·   ' + available.length + ' / 16 collected',
+    levels[i][0], levels[i][2], '', null,
+    typeof previous === 'function' ? 'Back to crossing' : 'Back to chapters',
+    typeof previous === 'function' ? previous : () => chapters(previous))
+  el('dialog').classList.add('reading')
+  illustrate(i,true)
+  const rail = el('choices')
+  for (const step of [-1,1]) {
+    const b = document.createElement('button')
+    b.id = step<0 ? 'pageBack' : 'pageForward'
+    b.textContent = step<0 ? '← Previous' : 'Next →'
+    b.disabled = !Number.isInteger(available[idx+step])
+    b.onclick = () => {
+      story(available[idx+step],previous)
+      if (tabbing) {
+        const which = el(b.id)
+        const opposite = el(step<0?'pageForward':'pageBack')
+        ;(which.disabled ? opposite : which).focus({preventScroll:true})
+      }
+    }
+    rail.appendChild(b)
+  }
+}
+// Swiping a page should leave the running puzzle and its history untouched.
+let pageOrigin
+const book = el('illustration')
+book.onpointerdown = e => {
+  if (!e.isPrimary || e.button !== 0 || !el('dialog').classList.contains('reading')) return
+  pageOrigin = { id:e.pointerId, x:e.clientX, y:e.clientY }
+  book.setPointerCapture(e.pointerId)
+}
+book.onpointercancel = book.onlostpointercapture = e => {
+  if (e.pointerId===pageOrigin?.id) pageOrigin=null
+}
+book.onpointerup = e => {
+  if (e.pointerId !== pageOrigin?.id) return
+  const dx=e.clientX-pageOrigin.x, dy=e.clientY-pageOrigin.y
+  pageOrigin=null
+  if (Math.abs(dx)>38 && Math.abs(dx)>1.4*Math.abs(dy) && el('dialog').classList.contains('reading'))
+    el(dx<0?'pageForward':'pageBack').click()
 }
 function pause() {
   if (locked()) return
   const rules = [
-    'Visit each lamp once, then reach the dome. The stone behind you sinks. Tap a stone to aim and tap again to cross.',
+    'Visit every lamp, then enter the domed gate. Each stone sinks when you leave.',
+    'Tap a stone to aim, then tap again to cross. Swipe left or right to turn one step.',
   ]
-  rules.push('Hold Cross or Stretch, or hold P, to see the next turn. Release without moving. Hints and undo cost gold. Looking ahead is free.')
+  rules.push('Hold Cross or Stretch to preview the next turn for free. Lift to cancel. Finish without hints or undo for gold.')
+  if (matchMedia('(any-pointer:fine)').matches || tabbing)
+    rules.push('← / → turn · Space crosses · Hold P to preview · Z undoes · H gives a hint.')
   if (cells.some((c) => c.kind === 'x' || c.kind === '+'))
     rules.push('Leave + in a straight line and × diagonally.')
   if (cells.limit)
@@ -377,7 +431,7 @@ function pause() {
     )
   if (cells.players === 2)
     rules.push(
-      'Move the marked Keeper. Turns alternate. Both must reach the gate and share any long shadows.',
+      'Move the marked Keeper. Sun wears red and Moon wears blue. They take turns, share long shadows and both need to reach the gate.',
     )
   dialog(
     extra?.code ?? extra?.date ?? 'Chapter ' + names[stage],
@@ -515,9 +569,13 @@ function win() {
       flawless ? 'Play again' : 'Try for gold', () => change(() => enter(stage,null,extra)))
   } else {
     finishChapter(flawless)
+    return chapterLetter(flawless)
   }
+  showLetter(flawless)
+}
+function showLetter(flawless) {
   el('dialog').classList.add('letter')
-  illustrate(stage)
+  illustrate(stage,!extra)
   el('invitation').hidden = !extra?.date
   if (extra?.date) {
     const draft = extra.map
@@ -539,6 +597,9 @@ function finishChapter(flawless) {
       JSON.stringify({ cleared: [...cleared], gold: [...gold] }),
     )
   } catch {}
+}
+// Returning from the book must not award a chapter twice or touch its save.
+function chapterLetter(flawless) {
   const last = stage === levels.length - 1
   dialog(
     (flawless ? '◆ Gold  ·  ' : '') +
@@ -561,6 +622,14 @@ function finishChapter(flawless) {
     flawless ? 'Play again' : 'Try for gold',
     () => change(() => enter(stage)),
   )
+  showLetter(flawless)
+  if (cleared.size>1) {
+    el('dialog').classList.add('bookshelf')
+    const read = el('readStory')
+    read.disabled=false
+    read.title='Read the pages you collected'
+    read.onclick=()=>story(Math.min(...cleared),()=>chapterLetter(flawless))
+  }
 }
 function target() {
   return next(cells, route, dir)
@@ -594,7 +663,7 @@ function update(message) {
   for (const id of ['left', 'right', 'help', 'rules']) el(id).disabled = !!walk
   el('guide').textContent =
     stage === 0
-      ? 'Turn the sun  ·  Cross the shadow'
+      ? goal ? 'Hold Cross to preview  ·  Tap to cross' : 'Turn the sun  ·  Cross the shadow'
       : goal && !walk
         ? 'Hold ' + (long ? 'Stretch' : 'Cross') + ' to see the next turn'
         : 'Tap a stone to aim  ·  Tap again to cross'
@@ -625,6 +694,8 @@ function update(message) {
     )
   if (goal?.kind === 'G') return tip('Cross into the open gate.')
   if (count === total) return tip('The sunstone has risen. Aim for the gate.')
+  if (!extra && stage === 12 && count === 1 && blue && !goal)
+    return tip('Now move Tara, the Keeper in blue.')
   if (q.kind === 'x') return tip('This stone only casts diagonal shadows.')
   if (q.kind === '+') return tip('This stone casts straight shadows only.')
   if (stage === 0)
@@ -643,7 +714,7 @@ function update(message) {
   if (!count && stage === 8)
     return tip('Tap the upper left lamp to stretch across the gap.')
   if (!count && stage === 12)
-    return tip('Two Keepers take turns. Move the one with the diamond.')
+    return tip('Tara takes the next turn. Follow the diamond.')
   if (!count && stage === 14) return tip('Both Keepers share one long shadow.')
   if (!count && stage === 10)
     return tip('You can stretch across a stone after it sinks.')
@@ -764,6 +835,7 @@ el('chapters').onclick = () => chapters()
 el('rules').onclick = pause
 el('reclaim').onclick = () => undo(rewind)
 el('galleryBtn').onclick = () => viewGallery(dialog, close)
+el('leaveLake').onclick = () => change(title)
 el('homeBtn').onclick = () => {
   if (!locked()) change(title)
 }
@@ -795,7 +867,7 @@ function endPreview() {
   peek = null
 }
 crossButton.onpointerdown=e=>{
-  if (!e.isPrimary || e.button!==0 || locked()) return
+  if (!e.isPrimary || e.button!==0 || locked() || !target()) return
   blockClick=false
   crossButton.setPointerCapture(e.pointerId)
   hold=setTimeout(()=>{
@@ -806,6 +878,7 @@ crossButton.onpointerdown=e=>{
 crossButton.oncontextmenu=e=>e.preventDefault()
 crossButton.onlostpointercapture=crossButton.onpointercancel=crossButton.onpointerup=e=>{
   if (e.isPrimary && peek?.input!=='keyboard') {
+    if (e.type==='pointercancel') blockClick=true
     if (e.type==='pointerup') {
       const r=crossButton.getBoundingClientRect()
       if (e.clientX<r.left || e.clientX>r.right || e.clientY<r.top || e.clientY>r.bottom) blockClick=true
@@ -820,9 +893,13 @@ crossButton.onclick=e=>{
 window.addEventListener('keyup',e=>{
   if (peek?.input==='keyboard' && e.key.toLowerCase()==='p') endPreview()
 })
-window.addEventListener('blur',endPreview)
-window.addEventListener('resize',endPreview)
-document.addEventListener('visibilitychange',endPreview)
+function cancelPreview() {
+  if (hold !== null || peek?.input === 'touch') blockClick = true
+  endPreview()
+}
+window.addEventListener('blur',cancelPreview)
+window.addEventListener('resize',cancelPreview)
+document.addEventListener('visibilitychange',cancelPreview)
 
 el('undoBtn').onclick = () => undo()
 el('help').onclick = help
@@ -830,16 +907,27 @@ let down,
   tabbing = false
 window.addEventListener('pointerdown', () => (tabbing = false))
 el('world').onpointerdown = (e) => {
-  if (!locked()) {
-    down = [e.clientX, e.clientY]
+  if (!locked() && e.isPrimary && e.button === 0) {
+    down = {x:e.clientX, y:e.clientY, id:e.pointerId}
     e.target.setPointerCapture(e.pointerId)
   }
 }
+function cancelAim(e) {
+  if (e.pointerId == null || e.pointerId === down?.id) down = null
+}
+el('world').onpointercancel = el('world').onlostpointercapture = cancelAim
+window.addEventListener('blur', cancelAim)
+window.addEventListener('resize', cancelAim)
 el('world').onpointerup = (e) => {
-  if (locked() || !down) return
-  let [x, y] = down
+  if (!down || down.id !== e.pointerId) return
+  const {x, y} = down
   down = null
-  if (Math.abs(e.clientX - x) > 31) return aim(dir + (e.clientX > x ? 1 : -1))
+  if (locked()) return
+  const dx = e.clientX - x, dy = e.clientY - y
+  if (Math.abs(dx) > 31 && Math.abs(dx) > Math.abs(dy) * 1.2)
+    return aim(dir + Math.sign(dx))
+  // A vertical scroll or a cancelled drag must never spend a move.
+  if (Math.hypot(dx,dy) > 18) return
   let c = pick(x, y)
   if (!c) return
   const p = actor(cells, route),
@@ -847,7 +935,7 @@ el('world').onpointerup = (e) => {
     d = vectors.findIndex(
       ([dx, dz]) => c.x - p.x === dx * len && c.z - p.z === dz * len,
     )
-  if (c === p) return
+  if (c === p) return tip('Aim at a lamp or the open gate.')
   if (route.includes(c) && c.kind !== 'G' && c !== route.at(-1))
     return tip('That stone has already sunk.')
   if (cells.players === 2 && c === route.at(-1) && c.kind !== 'G')
@@ -867,8 +955,9 @@ el('world').onpointerup = (e) => {
     return tip('A long shadow needs an empty gap and a legal direction.')
   if (dir === d && target() === c) return cross()
   aim(d)
-  if (target() === c && len === 1 && c.kind === 'o')
-    tip('Tap again or press Cross.')
+  if (target() === c)
+    tip(len === 2 ? 'Tap again to spend one long shadow.' :
+      c.kind === 'G' ? 'Tap the gate again to enter.' : 'Tap again or press Cross.')
 }
 window.addEventListener('keydown', (e) => {
   if (!el('paper').hidden) {
@@ -881,6 +970,11 @@ window.addEventListener('keydown', (e) => {
     return
   }
   const k = e.key.toLowerCase()
+  // Auto-repeat is useful for rotating, but must never spend a second move.
+  if (e.repeat && [' ','enter','z','h','p','escape'].includes(k)) {
+    e.preventDefault()
+    return
+  }
   if (theatre) {
     if (k === 'escape') stopFilm()
     if (k === ' ' && !tabbing) {
@@ -897,6 +991,12 @@ window.addEventListener('keydown', (e) => {
   if (k === 'p' && !e.repeat && !modal && active) {
     e.preventDefault()
     preview('keyboard')
+    return
+  }
+  if (modal && el('dialog').classList.contains('reading') &&
+      (k==='arrowright'||k==='arrowleft')) {
+    e.preventDefault()
+    el(k==='arrowright' ? 'pageForward':'pageBack').click()
     return
   }
   if (k === 'escape') {
@@ -929,7 +1029,11 @@ window.addEventListener('keydown', (e) => {
     tabbing = false
   if (k === 'arrowleft' || k === 'a') aim(dir - 1)
   if (k === 'arrowright' || k === 'd') aim(dir + 1)
-  if (k === 'enter' || k === ' ') cross()
+  if (k === 'enter' || k === ' ') {
+    if (locked()) return
+    if (target()) cross()
+    else tip('Aim the shadow at a reachable stone first.')
+  }
   if (k === 'h') help()
   if (k === 'z') undo()
 })

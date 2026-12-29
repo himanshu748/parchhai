@@ -349,3 +349,160 @@ header{gap:10px}#guide{font-size:9px}#controls{gap:9px}#status{right:5vw;top:cal
  #paperExit{margin:0}
 }
 .letter #invitation{display:flex;margin:0 auto;min-height:38px;color:var(--gold)}
+/* The landscape threshold keeps the typography inside the shaded arcade. */
+#logo{left:19%;top:47%;width:38%;color:#fff0c9;text-shadow:0 3px 22px #170711}
+#logo h1{font-size:min(8.68vw,19vh);line-height:1.05;margin:.01em .06em .18em 0;letter-spacing:-.056em}
+#logo #seal{width:clamp(96px,9.8vw,168px);stroke:#f8c178}
+#logo .kicker{font-size:clamp(10px,.78vw,15px);color:#ffd99c;letter-spacing:.29em}
+#start,#next,#cross,#sail{background:linear-gradient(111deg,#fff0be,#ffcf88 72%,#f6b968);letter-spacing:.195em;color:#281327}
+#cross.long{background:linear-gradient(115deg,#e0ffff,#7fe3f6)}
+#cross:disabled{color:#f4dabb;background:#25172a}
+#start{margin-top:clamp(34px,8.3vh,105px);min-height:52px;height:clamp(54px,6.7vh,78px);padding:0 clamp(25px,2vw,42px)}
+#start:after,#next:after,#cross:after{clip-path:polygon(8px 0,calc(100% - 8px) 0,100% 8px,100% calc(100% - 8px),calc(100% - 8px) 100%,8px 100%,0 calc(100% - 8px),0 8px);box-shadow:inset 0 0 0 1px #ffe9a450}
+.sublinks{margin-top:1.8vh}
+.sublinks .link{font-size:clamp(10px,.76vw,13px);padding-inline:clamp(10px,.9vw,20px);letter-spacing:.15em}
+#home:not([hidden]) ~ nav{right:2.4vw;top:max(2.6vh,env(safe-area-inset-top));background:#1d0d20ae;gap:12px;backdrop-filter:blur(7px)}
+#boats{right:2.6vw;bottom:3.4vh;filter:drop-shadow(0 2px 10px #1d0816)}
+#boats span{text-shadow:0 1px 3px #1b0817,0 0 8px #15061b,0 0 17px #15061b}
+#boats svg{width:66px}
+#status{border:0;background:none;text-shadow:0 1px 5px #120619}
+#count,#num{color:#ffe2ae}
+#rules,.disc{border-color:#ffd89369;background:#190f25a8}
+#controls .spin{border-color:#edc482d4}
+#controls{gap:clamp(8px,1.2vw,23px)}
+#guide{color:#efcb97;letter-spacing:.2em}
+#tip{font-size:clamp(21px,3.1vh,34px)}
+#name{text-shadow:0 1px 9px #110319}
+@media(hover:hover){
+  #start:hover,#next:hover,#sail:hover,#cross:enabled:hover{filter:brightness(1.09)}
+  .sublinks .link:hover{color:#ffe2a1;text-shadow:0 0 12px #e88b3f}
+}
+@media(max-aspect-ratio:3/2){
+ #logo{width:46%;left:21%}
+ #logo h1{font-size:9.8vw}
+}
+@media(max-aspect-ratio:5/4){
+ #logo{width:49%;left:24%}
+ #logo h1{font-size:10.7vw}
+ .sublinks .link{font-size:10px;letter-spacing:.11em;padding-inline:9px}
+}
+@media(max-aspect-ratio:1/1){
+ #logo{top:23.5%;left:50%;width:100%}
+ #logo h1{font-size:min(20vw,10.4vh);line-height:1.04;margin:.03em .05em .16em 0}
+ #logo .kicker{font-size:clamp(9px,1.17vh,14px);letter-spacing:.26em}
+ #logo #seal{width:min(26vw,11vh)}
+ #start{margin-top:3.2vh;height:clamp(48px,6.3vh,68px);padding:0 28px;min-height:46px}
+ .sublinks{margin-top:.6vh}
+ .sublinks .link{font-size:clamp(10px,1.23vh,14px);letter-spacing:.12em;padding-inline:clamp(10px,2.8vw,19px)}
+ #home:not([hidden]) ~ nav{right:3.5vw;top:max(1.6vh,env(safe-area-inset-top));padding-left:0}
+ #audioState{display:none}
+ #boats{bottom:max(2.2vh,env(safe-area-inset-bottom));right:3.2vw;font-size:10px}
+ #boats svg{width:58px}
+}
+@media(max-width:800px) and (min-aspect-ratio:1/1){
+ #start{padding-inline:18px;gap:12px;font-size:11px;margin-top:6vh}
+ .sublinks .link{font-size:10px;letter-spacing:.07em;padding-inline:7px}
+ #logo{width:47%;left:23%}
+ #logo h1{font-size:10vw}
+}
+@media(max-height:590px){
+ #logo{top:48%}
+ #start{height:45px;min-height:45px;margin-top:6vh}
+ .sublinks{margin-top:.35vh}
+ #tip{font-size:18px}
+}
+@media(max-height:590px) and (max-aspect-ratio:1/1){
+ #logo{top:22%}
+ #start{margin-top:2vh}
+ #seal{display:none}
+}
+@media(max-width:390px){
+ #tip{font-size:18px}
+ #guide{font-size:9px;letter-spacing:.13em}
+ .sublinks .link{padding:0 9px;letter-spacing:.1em}
+ #controls{gap:5px}
+}
+
+/* A painted leaf for every completed crossing. */
+#readStory{display:none}
+.atlas #readStory{display:inline-flex;margin:0;color:var(--gold)}
+#dialog.atlas .link{font-size:10px;letter-spacing:.12em;padding-inline:11px}
+#dialog.letter,#dialog.reading,#dialog.atlas{
+ background:radial-gradient(ellipse at 50% -8%,#602a34e8,#231020f7 51%,#0f0d1bfc)}
+#dialog.reading article{width:min(87vw,540px,63vh)}
+#dialog.reading #choices{display:flex;justify-content:center;gap:24px;margin-top:21px}
+#dialog.reading #choices button{background:none;border:none;color:var(--gold);font-size:15px;min-height:42px}
+#dialog.reading #dismiss{margin-top:0}
+#dialog.reading #heading{font-size:clamp(32px,6vh,68px);margin:14px 0 12px}
+#dialog.reading #copy{font-size:clamp(21px,3.2vh,34px)}
+#dialog.reading #overline{font-size:11px;letter-spacing:.13em}
+#illustration.scene{width:min(100%,45vh);aspect-ratio:378/250;margin:2.25vh auto}
+#illustration.scene:after{border:1px solid #ffe695a1;inset:6px;box-shadow:0 0 0 6px #210d1655}
+#view{animation:up .54s ease-out}
+#dialog.letter #heading{margin:1.2vh auto}
+#dialog.letter #copy{font-size:clamp(20px,3.1vh,30px);text-wrap:balance}
+#dialog.letter #next{margin:2.7vh auto 6px}
+#dialog.letter #trace{margin:0 auto}
+#dialog.letter #trace svg{max-height:10vh;width:102px}
+@media(min-width:870px) and (min-aspect-ratio:4/3){
+ #dialog.letter article{width:min(88vw,1150px);display:grid;column-gap:clamp(48px,6vw,96px);grid-template-columns:1.2fr 1fr;align-items:center;grid-template-rows:auto auto auto auto auto auto auto auto}
+ #dialog.letter #illustration{grid-area:1 / 1 / 9 / 2;width:100%;max-width:none;margin:0;aspect-ratio:378/250}
+ #dialog.letter #illustration:not(.scene){aspect-ratio:1120/340}
+ #dialog.letter article>*:not(#illustration){grid-column:2;justify-self:center}
+ #dialog.letter #trace{margin:2vh auto 0}
+ #dialog.letter #heading{font-size:clamp(39px,4vw,65px)}
+ #dialog.letter #postcard,#dialog.letter #dismiss{min-height:34px}
+ #dialog.letter #next{margin-top:4vh}
+}
+@media(max-height:655px) and (max-width:869px){
+ #dialog.letter #illustration{width:min(100%,33vh);margin:8px auto}
+ #dialog.letter #trace svg{max-height:7vh}
+ #dialog.letter .link{min-height:36px}
+ #dialog.letter #next{min-height:42px}
+ #dialog.letter #heading{font-size:32px}
+}
+@media(max-width:380px){
+ #dialog.atlas .link{font-size:9px;padding-inline:8px}
+}
+#dialog.bookshelf #readStory{display:flex;margin:0 auto;color:var(--gold);min-height:36px}
+#dialog.reading #illustration,#dialog #view{touch-action:pan-y}
+#dialog.reading #copy{text-wrap:balance}
+#dialog.reading #choices button{min-height:44px}
+#dialog.reading #choices button:disabled{opacity:.34}
+#dialog article{overflow-wrap:break-word}
+@media (min-width:700px) and (max-height:515px),(min-width:1080px) and (min-height:610px) {
+ #dialog.reading article{width:min(88vw,1120px);display:grid;grid-template-columns:1.13fr 1fr;column-gap:6vw;align-items:center}
+ #dialog.reading article>*{grid-column:2}
+ #dialog.reading #illustration{grid-area:1 / 1 / 6 / 2;width:100%;margin:0}
+ #dialog.reading #choices{margin-top:1vh}
+}
+@media (max-height:515px) {
+ #dialog.reading article{padding:8px 0}
+ #dialog.reading #heading{font-size:29px;margin:8px auto}
+ #dialog.reading #copy{font-size:19px}
+ #dialog.reading #overline{font-size:10px}
+}
+@media (max-width:460px) {
+ #controls .disc {min-width:44px;min-height:44px}
+ #dialog.atlas #readStory,#dialog.atlas #atlasPrint,#dialog.atlas #dismiss{padding-inline:7px;min-height:44px}
+}
+@media (max-width:340px) {#controls{gap:4px}#controls .disc{width:44px}#cross{width:93px}}
+#leaveLake{display:none}
+#dialog.letter #leaveLake{display:inline-flex;position:absolute;z-index:1;top:max(12px,env(safe-area-inset-top));left:max(12px,env(safe-area-inset-left))}
+@media(max-width:869px){
+ #dialog.letter #overline{display:block;max-width:calc(100vw - 124px);margin-inline:auto;line-height:1.45}
+ #dialog.letter article{padding-top:27px}
+}
+@media(max-height:515px) and (min-width:700px){
+ #dialog.letter article{width:86%;display:grid;column-gap:4vw;grid-template-columns:.9fr 1fr;align-items:center;padding:14px 0}
+ #dialog.letter #illustration.scene{grid-area:1 / 1 / 11 / 2;width:min(100%,106vh);max-width:none}
+ #dialog.letter #illustration:not(.scene){grid-area:1 / 1 / 11 / 2;width:100%;max-width:none}
+ #dialog.letter article>*:not(#illustration){grid-column:2;justify-self:center}
+ #dialog.letter #heading{margin:6px auto;font-size:30px}
+ #dialog.letter #copy{font-size:18px}
+ #dialog.letter #next{margin:10px auto 0;min-height:40px}
+ #dialog.letter .link{min-height:32px}
+}
+@media(prefers-reduced-motion:reduce){
+ #view, #boats svg, #trace path {animation:none}
+}

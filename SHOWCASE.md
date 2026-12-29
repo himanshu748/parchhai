@@ -1,6 +1,8 @@
-# Parchhai  ·  A city that lights up as you play
+# Parchhai  ·  A light across the lake
 
-A Keeper crosses a lake on her own shadow. Every step sinks a courtyard. Late in the journey she needs those missing stones to reach the other side.
+For seven monsoons the Keeper has left a lamp burning for her sister. Tonight a window answers across the lake.
+
+Cross on the Keeper’s shadow. Every step sinks a courtyard. Late in the journey, she needs those missing stones to reach the other side.
 
 ## A one-minute tour
 
@@ -19,6 +21,12 @@ For a 15-second test of the hardest board, launch #chapter=16. Turn right four t
 To inspect an object, use Paint, Clay and Wire in the Collection.
 
 To change chapters after a win, enter the next chapter, then use the question mark and Choose chapter. The title screen also opens Chapters directly.
+
+## The two sisters
+
+Give the first page a moment on screen before starting the replay. Look for the red thread in the woven crossing, the Keeper’s shawl and the last stone at dusk. In Two Flames the second player piece comes to life. Whoever moves first has to leave a path for the other. A player who has been hurrying across the lake must learn to wait.
+
+Read collected pages under Chapters. Swipe an illustration or use the arrow keys. Each saved postcard places that chapter’s painting above the route the player actually took. The making-of film shows an earlier build and the process behind the three Meshy models.
 
 ## Two lakes you can pass around
 

@@ -1,14 +1,20 @@
-![Parchhai, a tale of light and shadow](docs/cover.jpg)
+![Parchhai, a light across the lake](docs/cover.jpg)
 
 # Parchhai
 
-A red-hooded Keeper carries the last lantern across a lake of sinking courtyards. Sixteen story chapters, a daily puzzle and an editor for sending a friend a lake of their own. Play with touch, mouse or keyboard.
+For seven monsoons you’ve lit a lamp for your sister. Tonight her window answers.
+
+Turn the sun. Walk across the lake on your shadow. Each stone sinks as you leave it. By the time the moon rises, the gap you made might be the only way home.
+
+A puzzle in sixteen illustrated chapters, a daily lake and a folding table where you can make a puzzle for a friend. Play with touch, mouse or keyboard.
 
 [Gameplay · 35 seconds](docs/gameplay.mp4) &nbsp; / &nbsp; [How a Shadow Became a Bridge · 42 seconds](docs/making-of.mp4) &nbsp; / &nbsp; [Model credits](models/README.md)
 
 ## Play offline
 
 Download the repository ZIP and extract it. Open [docs/index.html](docs/index.html) in a WebGL 2 browser. The HTML includes the game, effects, fonts and licenses. Sound starts muted and remembers your choice on your next interaction. Every chapter is playable immediately. Wins and gold seals are saved locally when browser storage is available. Resume restores a single unfinished route, including the turn, help history and long shadows. Starting another chapter replaces that save. Continue opens the earliest unfinished chapter. File previews in some apps disable scripts, so use a browser to play.
+
+**Chapters → Read story** opens the illustrated pages you’ve earned. Swipe a painting, choose Previous or Next, or use the left and right arrow keys. You can play the puzzles out of order. The book keeps its pages in chapter order and skips missing pages. After collecting a second page you can also open the book from a win and return to that crossing. Reading never changes a route or a medal.
 
 At the end of a chapter, **Save postcard** creates a 1200 × 1500 PNG with the view from that chapter, your actual route, the closing line and your result. Gold and blue paths trace the two Keepers separately. Each print is drawn locally. Nothing is uploaded.
 
@@ -31,6 +37,8 @@ Open the paper boat at the bottom of the title screen. On the Solo example there
 Each solution records one bit per plain lamp, indicating whether the departure is diagonal. A sign keeps only the routes whose bit at that lamp agrees with the sign. The editor searches subsets of lamps in ascending order of size and stops as soon as one route can be isolated. Two routes with identical departure bits can never be distinguished by adding signs. If every route has a match, the editor suggests moving a lamp. This calculation runs locally on an edit.
 
 ## Playing the story
+
+For your first crossing, tap the lamp in the middle, tap it again, then tap the domed gate. With a keyboard, press Right once and Space twice, waiting for each landing. The first chapter teaches you to cross. The second teaches you what it costs to leave.
 
 Choose Collection on the title screen to rotate the three models by dragging or using the arrow keys. Compare Paint, Clay and Wire to see the texture, surface and triangle structure.
 
@@ -90,10 +98,11 @@ For browser tests install Python Playwright and its Chromium browser. Optionally
 | python paper.py | Check a complete invitation round trip, two-Keeper solve, responsive layouts and URL reopening. |
 | python lookahead.py | Check previews, short taps, long-shadow budgets, keyboard input, turn handoff and gold. |
 | python encore.py | Export the atlas, finish a two-Keeper daily across midnight, check its dated postcard, exit a paused replay and resume the saved story to gold. |
+| python storybook.py | Check touch aiming, drag cancellation, key repeat, undo, story locks, swipe navigation, save preservation and compact layouts. |
 | python album.py | Check the illustrated menu, sound controls and postcard downloads from the first and last chapters. |
 | python resume.py | Check launch links, saved routes, restored turns, gallery modes and invalid save handling. |
 | python campaign.py | Finish 16 chapters through the hint controls and verify all route traces. |
-| python gold.py | Use solver-derived routes with the directional controls. Check all 16 gold awards without pressing hint or undo. |
+| python gold.py | Use solver-derived routes with the directional controls. Check all 16 gold awards without pressing hint or undo, then turn through all 16 distinct pages. |
 | python recovery.py | Test twin alternation, stretch refunds, rewind and progress on a phone viewport. |
 | python motion.py | Check regular motion, gallery, keyboard, tapping and save persistence. |
 | python smoke.py | Longer mixed touch and desktop run across all chapters. |
@@ -102,8 +111,9 @@ For browser tests install Python Playwright and its Chromium browser. Optionally
 - src/boats.mjs encodes levels and finds unique solutions. src/workshop.js handles drawing, sharing and editing.
 - src/preview.js projects the next legal exits without using the hint solver.
 - src/play.js handles input, progress, sound effects and the play loop.
-- src/city.js draws the skyline, water, birds and traveller in the opening.
-- src/lake.js paints flowering branches, mirrored water, drifting petals and floating lamps.
+- src/paintings.js decodes four embedded WebP files and selects the appropriate shore and story panel.
+- src/city.js frames the opening and skylines for the screen. The city windows respond to your progress.
+- src/lake.js draws the floating lamps and moving reflections.
 - src/album.js draws the chapter panoramas and route postcards.
 - src/sculpt.js builds the stonework, dome and fallback geometry.
 - src/assets.js loads the embedded models shared by the playfield and the gallery.
@@ -112,7 +122,7 @@ For browser tests install Python Playwright and its Chromium browser. Optionally
 
 ## Artwork and credits
 
-The skyline, architecture, cloth in the opening illustration, wind and lamp sounds are procedural. The playable Keeper, ordinary lamps and gate lock use three pre-existing models from the connected Meshy account. The Keeper’s mesh also creates the projected shadow. The game animates the Keeper’s steps, turns the lock to follow the sun and lifts it when the gate opens. Directional symbols retain their distinct geometric shapes.
+The two title paintings, the four painted skylines and the sixteen story illustrations in artwork/ were generated with OpenAI ImageGen for Parchhai. The painted backgrounds sit behind live 3D geometry. The woven bridge, domed gate, courtyards, water glints, drifting petals, lights and sound effects are built in code. The separate making-of film documents an earlier stage of development. Use the gameplay film for the illustrated edition. The playable Keeper, ordinary lamps and gate lock use three pre-existing models from the connected Meshy account. The Keeper’s mesh also creates the projected shadow. The game animates the Keeper’s steps, turns the lock to follow the sun and lifts it when the gate opens. Directional symbols retain their distinct geometric shapes.
 
 See models/README.md for model credits and models/sources.json for task IDs, the source descriptions and export settings. The Collection page lets a player inspect the assets inside the running game. The game has no external runtime dependencies. It uses Three.js, Cormorant Garamond and Jost. Their license texts are embedded in the HTML. No credentials or billing configuration are needed.
 

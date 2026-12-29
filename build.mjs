@@ -10,6 +10,9 @@ const js = await build({
   write: false,
   minify: true,
   define: {
+    PAINTINGS: JSON.stringify(Object.fromEntries(
+      ['threshold','threshold-tall','horizons','pages'].map(name => [name, data('artwork/'+name+'.webp')])
+    )),
     MODEL_DATA: JSON.stringify(
       Object.fromEntries(
         models.map((key) => [key, data('models/' + key + '.glb')]),

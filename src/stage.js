@@ -95,8 +95,40 @@ function init() {
   }
   block(0, -0.004, 0.5, 0.49, 0.174, 1, 0x161326)
   for (let x of [-0.255, 0.255]) block(x, 0.085, 0.5, 0.025, 0.018, 1, 0xffdb92)
-  for (let i = 0; i < 11; i++)
-    block(0, 0.085, i / 11, 0.37, 0.005, 0.009, 0x624765)
+  // The red thread from the sisters’ shawl runs through a woven indigo band.
+  // All repeats share one texture and one draw, including on long crossings.
+  const weave = document.createElement('canvas')
+  weave.width = weave.height = 128
+  const ctx = weave.getContext('2d')
+  ctx.fillStyle = '#251633'
+  ctx.fillRect(0,0,128,128)
+  for (const x of [7,117]) {
+    ctx.fillStyle = '#a0655c'
+    ctx.fillRect(x,0,4,128)
+  }
+  ctx.strokeStyle = '#985555'
+  ctx.lineWidth = 5
+  ctx.beginPath()
+  ctx.moveTo(64,0)
+  ctx.lineTo(111,64)
+  ctx.lineTo(64,128)
+  ctx.lineTo(17,64)
+  ctx.closePath()
+  ctx.stroke()
+  ctx.fillStyle = '#dd7050'
+  ctx.fillRect(62,0,4,128)
+  ctx.translate(64,64)
+  ctx.rotate(pi/4)
+  ctx.fillStyle = '#edb374'
+  ctx.fillRect(-12,-12,24,24)
+  const fabric = new T.CanvasTexture(weave)
+  fabric.colorSpace = T.SRGBColorSpace
+  fabric.wrapT = T.RepeatWrapping
+  fabric.repeat.y = 7
+  const ribbon = new T.Mesh(new T.PlaneGeometry(0.485,1), new T.MeshBasicMaterial({map:fabric}))
+  ribbon.position.set(0,0.085,0.5)
+  ribbon.rotation.x = -pi / 2
+  bridge.add(ribbon)
   steps = new T.Group()
   bridge.add(steps)
   for (let j = 0; j < 3; j++) {
@@ -525,6 +557,7 @@ export function render(t, dt, route, d, target, walk, reduced, tracking=false) {
   for (const edge of [bridge.children[1], bridge.children[2]])
     edge.material.color.set(long ? 0x65ecff : 0xffdb92)
   ring.material.color.set(long ? 0x78ffff : 0xfff3b1)
+  bridge.children[3].material.map.repeat.y = (long ? 2 : 1) * (d % 2 ? 9 : 6)
   bridge.position.copy(p.p)
   bridge.rotation.y = pi - a
   bridge.scale.z =

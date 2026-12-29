@@ -37,3 +37,20 @@ with sync_playwright() as pw:
  print(data)
  assert data['steps']==129 and data['progress']['gold']==list(range(16))
  assert not errors,errors
+ # Every cleared chapter must own one distinct illustrated page, in story order.
+ p.locator('#chapters').evaluate('e=>e.click()')
+ p.locator('#readStory').evaluate('e=>e.click()')
+ pages=set()
+ for i in range(16):
+  assert p.locator('#view').get_attribute('data-page')==str(i)+'true'
+  assert p.locator('#pageBack').is_disabled()==(i==0)
+  assert p.locator('#pageForward').is_disabled()==(i==15)
+  assert p.locator('#copy').text_content()
+  pages.add(p.evaluate("document.querySelector('#view').toDataURL('image/jpeg',.3)"))
+  p.keyboard.press('ArrowRight')
+ assert len(pages)==16 and 'tea for two' in p.locator('#copy').text_content()
+ p.keyboard.press('ArrowLeft')
+ assert p.locator('#view').get_attribute('data-page')=='14true'
+ p.keyboard.press('Escape')
+ assert p.is_visible('#atlasPrint') and not errors,errors
+ print('All 16 pages distinct. Reading order, endpoints and keyboard return passed.')
