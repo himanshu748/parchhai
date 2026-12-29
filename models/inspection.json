@@ -187,5 +187,127 @@
     "animations": [],
     "sourceTask": "01a1f809-5c9e-7525-a96b-6864892b84de",
     "originalSHA256": "c93d6acaad1db56b46a354687d10fadb214cc491804d3e29ace6727f94be70bb"
+  },
+  {
+    "file": {
+      "path": "models/sun.glb",
+      "format": "glb",
+      "bytes": 698748,
+      "sha256": "b20ea1d995b912708d357bd8c875e1f0e711d414fb440b9699b03f9ac3dc53c4"
+    },
+    "units": "m",
+    "up_axis": "+y",
+    "bounds": {
+      "min": {
+        "x": -0.363649,
+        "y": 0,
+        "z": -0.317748
+      },
+      "max": {
+        "x": 0.363649,
+        "y": 1.62,
+        "z": 0.317748
+      },
+      "size": {
+        "x": 0.727297,
+        "y": 1.62,
+        "z": 0.635496
+      },
+      "center": {
+        "x": 0.0,
+        "y": 0.81,
+        "z": 0.0
+      },
+      "height": 1.62,
+      "bottom": 0,
+      "method": "accessor"
+    },
+    "geometry": {
+      "triangles": 14806,
+      "vertices": 10566,
+      "meshes": 1,
+      "mesh_instances": 1,
+      "primitives": 1
+    },
+    "textures": {
+      "count": 1,
+      "max_dimension": 1024,
+      "images": [
+        {
+          "location": "embedded",
+          "mime_type": "image/jpeg",
+          "format": "jpeg",
+          "width": 1024,
+          "height": 1024,
+          "bytes": 225928
+        }
+      ]
+    },
+    "skins": [],
+    "joints": 0,
+    "animations": [],
+    "sourceTask": "01a2c2fb-00e9-7068-862c-9343bc61cfd8",
+    "originalSHA256": "e1f6edccfe264d3904fe565642fbe02338483da0d56f343e0248b76b0bf296a9"
+  },
+  {
+    "file": {
+      "path": "models/tara.glb",
+      "format": "glb",
+      "bytes": 719208,
+      "sha256": "9b8b4bffd810e16a4d812997cef82ed404ca9d0a5959bb6c53adb9c967ad1ef6"
+    },
+    "units": "m",
+    "up_axis": "+y",
+    "bounds": {
+      "min": {
+        "x": -0.22939,
+        "y": 0,
+        "z": -0.24211
+      },
+      "max": {
+        "x": 0.22939,
+        "y": 1.68,
+        "z": 0.24211
+      },
+      "size": {
+        "x": 0.45878,
+        "y": 1.68,
+        "z": 0.484221
+      },
+      "center": {
+        "x": 0.0,
+        "y": 0.84,
+        "z": 0.0
+      },
+      "height": 1.68,
+      "bottom": 0,
+      "method": "accessor"
+    },
+    "geometry": {
+      "triangles": 13714,
+      "vertices": 10620,
+      "meshes": 1,
+      "mesh_instances": 1,
+      "primitives": 1
+    },
+    "textures": {
+      "count": 1,
+      "max_dimension": 1024,
+      "images": [
+        {
+          "location": "embedded",
+          "mime_type": "image/jpeg",
+          "format": "jpeg",
+          "width": 1024,
+          "height": 1024,
+          "bytes": 254489
+        }
+      ]
+    },
+    "skins": [],
+    "joints": 0,
+    "animations": [],
+    "sourceTask": "01a2c2fb-15a0-730b-8464-7b1a0f56a01b",
+    "originalSHA256": "3d9d73d31082630e23d2169cffe27c848f251b391a17730ca713e318397c232c"
   }
 ]

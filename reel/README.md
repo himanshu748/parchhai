@@ -1,6 +1,6 @@
 # A light across the lake
 
-The 30-second film opens during the first crossing. The replay camera follows the Keeper to the gate. The aiming view then shows how a lamp unlocks a crossing, and how the missing stone in Vanishing Steps opens a route back across the lake. The last two scenes follow the sisters to tea.
+The 30-second film opens during the first crossing. The replay camera follows the Keeper to the gate. The second shot follows a letter through the first Night Post course, captured from the game with pointer clicks. The aiming view then shows how a lamp unlocks a crossing, and how the missing stone in Vanishing Steps opens a route back across the lake. The last two scenes follow the sisters to tea.
 
 The camera tool imports the game's scene, models, paintings, movement rules and solver. Each shot uses a legal route from the named chapter. It draws at 1920 × 1080 with a fixed 24 fps clock, hides interface controls and retimes some turns for clarity. This is a trailer. Its frame rate does not measure real-time game performance. The title is captured from the game's title screen. The music is the original OpenAI Sound score in artwork/two-tugs.mp3. The edit adds timed bell, step and water effects and English captions. There is no narration.
 

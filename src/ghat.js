@@ -80,7 +80,7 @@ function tray() {
   }
   return finish()
 }
-export function createGhat(renderer, keeper, red, moon) {
+export function createGhat(renderer, red, moon) {
   const set = new T.Scene(),
     cam = new T.PerspectiveCamera(37, 1, 0.1, 70)
   const rim = new T.DirectionalLight(0xffd38b, 3.2)
@@ -97,12 +97,11 @@ export function createGhat(renderer, keeper, red, moon) {
   const flicker = new T.PointLight(0xff812b, 2, 3)
   flicker.position.set(0.85, 0.48, -5.4)
   set.add(veranda(), rim, sun, fill, far, signal, flicker, tea)
-  const actors = [red, moon].map((material, i) => {
+  const actors = [red, moon].map((keeper, i) => {
     const root = new T.Group(),
       body = keeper ? keeper.clone() : traveller()
     if (keeper) {
-      body.material = material
-      body.rotation.set(-0.19, 0, 0)
+      body.rotation.set(0, 0, 0)
       body.visible = true
     }
     const shade = new T.Mesh(
@@ -113,7 +112,8 @@ export function createGhat(renderer, keeper, red, moon) {
     shade.position.y = 0.012
     shade.scale.y = 0.61
     const glow = aura()
-    glow.position.set(-0.42, 0.59, 0.15)
+    glow.position.set(0, i ? 0.94 : 1.01, i ? 0.245 : 0.3)
+    glow.material.color.set(i ? 0x75ddff : 0xffb742)
     root.add(body, shade, glow)
     set.add(root)
     root.rotation.y = i ? -1.25 : 1.25
@@ -157,8 +157,8 @@ export function createGhat(renderer, keeper, red, moon) {
         0.01 + (end ? 0.046 * Math.abs(Math.sin(6 * Math.PI * p)) : 0),
         0.17,
       )
-      root.rotation.y = end ? (i ? -1.17 : 1.17) : 2.01 + 0.33 * approach
-      if (keeper) stride(body, end ? p : 0)
+      root.rotation.y = end ? (i ? -1.03 : 1.03) : 1.42 + 0.73 * approach
+      if (body.morphTargetInfluences) stride(body, end ? p : 0)
       glow.scale.setScalar(
         (0.52 + 0.03 * Math.sin(12 * t)) *
           (end ? 1 - T.MathUtils.smoothstep(t, 3.9, 4.7) : 1),

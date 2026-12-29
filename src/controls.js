@@ -198,6 +198,7 @@ export function bindControls({
       )
   }
   window.addEventListener('keydown', (e) => {
+    if (!el('post').hidden) return
     if (down) cancelAim()
     if (!el('vignette').hidden) {
       if (

@@ -8,20 +8,20 @@ with sync_playwright() as p:
  pg.on('pageerror',lambda e:errors.append(str(e)))
  pg.route('https://lake.test/**',lambda route:route.fulfill(path='docs/'+(route.request.url.split('/')[-1] or 'index.html')))
  pg.goto('https://lake.test/')
- pg.wait_for_selector('html[data-artwork="keeper lantern prism"]',state='attached')
+ pg.wait_for_selector('html[data-artwork="keeper lantern prism sun tara"]',state='attached')
  pg.wait_for_selector('html[data-paint=ready]',state='attached')
  pg.evaluate('document.fonts.ready')
  for w,h in [(390,844),(320,568),(844,390),(1280,720)]:
   pg.set_viewport_size(dict(width=w,height=h))
   pg.evaluate('document.fonts.ready')
-  assert pg.evaluate("""['start','watch3d','galleryBtn','daily','chapters','boats','silk','sound'].every(id=>{const b=document.getElementById(id),r=b.getBoundingClientRect();return b.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))})"""),w
+  assert pg.evaluate("""['start','watch3d','galleryBtn','daily','chapters','boats','nightPost','silk','sound'].every(id=>{const b=document.getElementById(id),r=b.getBoundingClientRect();return b.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))})"""),w
  pg.click('#watch3d')
  assert pg.is_visible('#previewClip')
  pg.keyboard.press('Escape')
  assert not pg.is_visible('#trailer')
  pg.click('#galleryBtn')
  pg.wait_for_selector('#turntable:visible')
- for i in range(3):
+ for i in range(5):
   layers=[]
   for f in ('Paint','Clay','Wire'):
    pg.get_by_role('button',name=f,exact=True).click()
@@ -30,8 +30,8 @@ with sync_playwright() as p:
   print('Surface renders',layers)
   pg.click('#nextModel')
  pg.click('#dismiss')
- pg.click('#start')
+ pg.click('#start');pg.click('#riverSkip')
  pg.wait_for_selector('#play')
  pg.click('#right');pg.click('#cross');pg.wait_for_selector('#cross:enabled');pg.click('#cross');pg.wait_for_selector('#postcard')
  assert not errors,errors
- print('Menu, three software-rendered meshes, trailer dialog and gold verified.')
+ print('Menu, five software-rendered meshes, trailer dialog and gold verified.')

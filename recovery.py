@@ -10,7 +10,7 @@ with sync_playwright() as pw:
  p.on('pageerror',lambda e:errors.append(str(e)))
  p.on('console',lambda m:errors.append(m.text) if m.type=='error' else None)
  p.goto(Path('Parchhai.html').resolve().as_uri())
- p.wait_for_selector('html[data-artwork="keeper lantern prism"]',state='attached')
+ p.wait_for_selector('html[data-artwork="keeper lantern prism sun tara"]',state='attached')
  def tap(selector):p.locator(selector).tap()
  def ready():
   p.wait_for_selector('#dialog',state='hidden')

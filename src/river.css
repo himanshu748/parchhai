@@ -1,0 +1,156 @@
+#nightPost {
+  position: absolute;
+  bottom: max(3.8vh, 2.3vw, env(safe-area-inset-bottom));
+  left: 25%;
+  transform: translateX(-50%);
+  flex-direction: column;
+  min-height: 45px;
+  padding: 5px;
+  gap: 4px;
+  color: #ffebb9;
+  text-transform: uppercase;
+  font-size: 10px;
+  letter-spacing: 0.16em;
+}
+#nightPost svg {
+  height: 30px;
+  width: 54px;
+}
+#nightPost:hover {
+  color: #ffbf61;
+}
+#post {
+  text-align: center;
+  isolation: isolate;
+  background: linear-gradient(#11091fa8, transparent 24%, transparent 78%, #0f0c21e3);
+}
+#riverCanvas {
+  outline: none;
+  cursor: crosshair;
+}
+#riverHead,
+#riverBar {
+  position: absolute;
+  pointer-events: none;
+  left: 0;
+  width: 100%;
+  text-shadow:
+    0 1px 12px #110616,
+    0 1px 3px #110916;
+}
+#riverHead {
+  top: max(4.5vh, env(safe-area-inset-top));
+}
+#postalCount,
+#riverScore {
+  font: 500 clamp(10px, 1.35vw, 16px) J;
+  letter-spacing: 0.19em;
+  text-transform: uppercase;
+  color: #ffd483;
+}
+#riverNote {
+  font:
+    600 min(4.7vh, 6.1vw) CG,
+    serif;
+  margin: 1vh 0;
+}
+#riverBar {
+  bottom: max(1.3vh, env(safe-area-inset-bottom));
+  font-size: clamp(13px, 1.16vw, 20px);
+  color: #fff1cf;
+}
+#riverSkip,
+#riverPause,
+#riverEnd button:not(.primary) {
+  font: 500 clamp(10px, 1.02vw, 14px) J;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: #ffd483;
+  min-height: 42px;
+}
+#riverPause {
+  position: absolute;
+  left: 3vw;
+  top: 3vh;
+  text-shadow: 0 2px 6px #140c15;
+}
+#riverEnd {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  padding: 2vh 8vw;
+  background: linear-gradient(#110e19ab, #130820c9 35%, #13091fce 64%, #130c1c78);
+  overflow: auto;
+}
+#letter {
+  font:
+    500 clamp(23px, min(5.35vh, 6vw), 64px) / 1.1 CG,
+    serif;
+  max-width: 18em;
+  margin: 1vh 0 2.2vh;
+  text-wrap: balance;
+}
+#riverScore {
+  margin: 0 0 4vh;
+}
+#riverEnd .primary {
+  order: 0;
+  margin-bottom: 1.4vh;
+}
+#riverEnd button:not(.primary) {
+  order: 1;
+}
+#riverEnd #riverHome {
+  order: 2;
+}
+@media (max-aspect-ratio: 1/1) {
+  #nightPost {
+    bottom: max(2.8vh, env(safe-area-inset-bottom));
+    left: 50%;
+    gap: 2px;
+    letter-spacing: 0.11em;
+  }
+  #home #boats {
+    left: 4%;
+  }
+  #home #silk {
+    right: 4%;
+  }
+  #riverHead {
+    top: 10vh;
+  }
+  #riverBar {
+    bottom: max(2.5vh, env(safe-area-inset-bottom));
+  }
+  #post:not([hidden]) ~ nav {
+    top: 3vh;
+  }
+}
+@media (max-height: 610px) and (min-aspect-ratio: 1/1) {
+  #nightPost {
+    bottom: 2vh;
+    font-size: 9px;
+  }
+  #nightPost svg {
+    height: 20px;
+    width: 34px;
+  }
+  #riverHelp {
+    display: none;
+  }
+  #riverBar {
+    bottom: 0;
+  }
+  #riverEnd {
+    justify-content: safe center;
+  }
+  #riverEnd button:not(.primary) {
+    min-height: 34px;
+  }
+  #letter {
+    font-size: 21px;
+  }
+}

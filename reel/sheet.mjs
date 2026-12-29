@@ -9,7 +9,7 @@ await build({
   bundle: true,
   minify: true,
   define: {
-    MODEL_DATA: files('models', ['keeper', 'lantern', 'prism'], '.glb'),
+    MODEL_DATA: files('models', ['keeper', 'lantern', 'prism', 'sun', 'tara'], '.glb'),
     PAINTINGS: files(
       'artwork',
       ['horizons', 'stepwell', 'garden', 'ferry', 'palace', 'shores', 'sisters'],

@@ -8,18 +8,18 @@ with sync_playwright() as pp:
  errors=[]
  p.on('pageerror',lambda e:errors.append(str(e)))
  p.goto(Path('Parchhai.html').resolve().as_uri())
- p.wait_for_selector('html[data-artwork="keeper lantern prism"]',state='attached')
+ p.wait_for_selector('html[data-artwork="keeper lantern prism sun tara"]',state='attached')
  def snap(name):p.screenshot(path=name+'.jpg',quality=95)
  snap('keeperTitle')
  p.locator('#galleryBtn').tap()
  p.wait_for_selector('#turntable:visible')
- for item in ['The Keeper','The Last Flame','The Sunstone']:
+ for item in ['The Keeper','The Last Flame','The Sunstone','Tara','The First Study']:
   assert p.inner_text('#heading')==item
   p.locator('#turntable').focus()
   p.keyboard.press('ArrowRight')
   p.locator('#nextModel').tap()
  p.locator('#dismiss').tap()
- p.locator('#start').tap()
+ p.locator('#start').tap();p.locator('#riverSkip').tap()
  p.wait_for_selector('#skipFilm:visible')
  p.locator('#skipFilm').evaluate('el=>el.click()')
  p.wait_for_selector('#play:visible')

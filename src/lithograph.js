@@ -168,7 +168,7 @@ export function lithograph(canvas) {
     at(x, y, () => {
       const color = moon ? blue : gold
       oval(0, 0.045, 0.159, 0.051, '#160d23b3')
-      if (drawModel('keeper', 0.72, moon, moon ? -0.35 : 0.35)) {
+      if (drawModel(moon ? 'tara' : 'sun', 0.74, false, moon ? -0.35 : 0.35)) {
         if (active) path('M-.055 -.70H.055L0 -.61Z', color)
         return
       }

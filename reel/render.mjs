@@ -11,7 +11,7 @@ canvas.width = innerWidth
 canvas.height = innerHeight
 const ctx = canvas.getContext('2d', { alpha: false })
 const layers = ['sky', 'tide', 'world', 'air'].map((id) => document.getElementById(id))
-let cells, path, route
+let cells, path, route, low, stage
 async function init(n) {
   await Promise.all([loaded, ready])
   cells = board(n - 1)
@@ -24,7 +24,9 @@ async function init(n) {
   }
   setupBoard(cells, path[0])
   resetWater()
-  paint(false, n - 1)
+  stage = n - 1
+  low = false
+  paint(false, stage)
   return path
 }
 function snap({
@@ -41,6 +43,10 @@ function snap({
   const d = aim ?? path[step] ?? path.at(-1)
   const to = next(cells, trail, d)
   const motion = to && f > 0 ? { end: to, phase: f * f * (3 - 2 * f) } : null
+  if (low !== Boolean(scene || film)) {
+    low = !low
+    paint(false, stage, low)
+  }
   breeze(at, lamps(cells, trail) / cells.total)
   if (scene) storyShot(scene === 'tea', at)
   else render(at, delta, trail, d, to, motion, false, film)

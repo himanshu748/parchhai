@@ -7,7 +7,7 @@ with sync_playwright() as pw:
  errors=[]
  p.on('pageerror',lambda e:errors.append(str(e)))
  p.goto(Path('Parchhai.html').resolve().as_uri())
- p.wait_for_selector('html[data-artwork="keeper lantern prism"]',state='attached')
+ p.wait_for_selector('html[data-artwork="keeper lantern prism sun tara"]',state='attached')
  p.evaluate('document.fonts.ready')
  p.click('#boats')
  p.click('#traceBoat')

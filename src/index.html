@@ -77,6 +77,14 @@
           <button id="galleryBtn" class="link">3D collection</button>
         </div>
       </div>
+      <button id="nightPost" aria-label="Night Post · steer a letter across the lake">
+        <svg viewBox="0 0 60 32" aria-hidden="true">
+          <path d="M2 25Q12 21 24 25T57 24M12 29H41" stroke="#75bfb9" />
+          <path d="M11 15Q28 33 49 13Q32 19 11 15Z" fill="#e47843" stroke="#ffc869" />
+          <path fill="#ffe6a3" d="M31 14Q24 12 32 1Q40 12 31 14Z" />
+        </svg>
+        <span>Night Post</span>
+      </button>
       <button id="silk" aria-label="Two Tugs · four new puzzles">
         <svg viewBox="0 0 58 30" aria-hidden="true">
           <path d="M1 7 Q11 0 29 15 T57 22" stroke="#fc9366" stroke-width="2.8" />
@@ -90,6 +98,30 @@
         <svg viewBox="0 0 88 52"><use href="#origami" /></svg>
         <span>Paper Boats</span>
       </button>
+    </section>
+    <section id="post" hidden aria-label="Night Post">
+      <canvas
+        id="riverCanvas"
+        tabindex="0"
+        aria-label="Steer toward the glowing lamps using arrow keys, WASD or touch. P pauses the boat."
+      ></canvas>
+      <div id="riverHead" role="status">
+        <div id="postalCount"></div>
+        <div id="riverNote"></div>
+      </div>
+      <button id="riverPause">Pause</button>
+      <div id="riverBar">
+        <div id="riverHelp"></div>
+        <button id="riverSkip">Skip to chapter 1</button>
+      </div>
+      <div id="riverEnd" hidden>
+        <p id="letter" role="status"></p>
+        <div id="riverScore"></div>
+        <button id="onward">Cross on foot</button>
+        <button id="morePost">Next letter</button>
+        <button id="retryPost">Try again</button>
+        <button id="riverHome">Home</button>
+      </div>
     </section>
     <nav>
       <label id="audioState" for="sound">Sound off</label>
@@ -108,7 +140,7 @@
       ></video>
       <p>
         Watch the crossing from water level. This 30-second film uses the game’s 3D scenes,
-        three Meshy models and the original score, Two Tugs.
+        four Meshy models and the original score, Two Tugs.
       </p>
       <form method="dialog"><button>Return to the lake</button></form>
     </dialog>
@@ -257,7 +289,7 @@
         <div id="credit">
           <span id="source"></span>
           <br />
-          Adapted for Parchhai ·
+          <span id="creditType">Adapted for Parchhai ·</span>
           <a
             href="https://creativecommons.org/licenses/by/4.0/"
             target="_blank"

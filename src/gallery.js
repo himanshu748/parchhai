@@ -3,10 +3,10 @@ import * as T from 'three'
 import { pieces, loaded } from './assets.js'
 const items = [
   [
-    'keeper',
+    'sun',
     'The Keeper',
     'She takes one light from each courtyard. The stone sinks as soon as her feet leave it.',
-    'Little Crimson Lantern Keeper',
+    'Chutki · Sun',
   ],
   [
     'lantern',
@@ -19,6 +19,18 @@ const items = [
     'The Sunstone',
     'The brass rings follow the turning sun. Gather every flame and the stone rises to let you through.',
     'Helioprism',
+  ],
+  [
+    'tara',
+    'Tara',
+    'She wraps a jasmine garland around her hair before she walks out onto the lake. She carries a lotus for her sister.',
+    'Tara · Moon',
+  ],
+  [
+    'keeper',
+    'The First Study',
+    'The hooded figurine from the first playable version. Chutki and Tara now have their own carved figures.',
+    'Little Crimson Lantern Keeper',
   ],
 ]
 const el = (id) => document.getElementById(id)
@@ -150,7 +162,7 @@ export function viewGallery(dialog, close) {
     index = (i + items.length) % items.length
     let [key, name, story, source] = items[index]
     dialog(
-      'The collection   /   0' + (index + 1) + ' of 03',
+      'The collection   /   0' + (index + 1) + ' of 0' + items.length,
       name,
       story,
       '',
@@ -161,8 +173,11 @@ export function viewGallery(dialog, close) {
     el('exhibit').hidden = false
     el('dialog').classList.add('gallery')
     el('source').textContent = source + ' · Meshy'
+    const custom = key === 'sun' || key === 'tara'
+    el('creditType').textContent = custom ? 'Created for Parchhai' : 'Adapted for Parchhai ·'
+    el('credit').querySelector('a').hidden = custom
     el('turntable').setAttribute('aria-label', source + '. Drag or use arrow keys to rotate.')
-    angle = key === 'keeper' ? 0.22 : -0.31
+    angle = key === 'sun' ? 0.22 : -0.31
     if (piece) scene.remove(piece)
     if (!pieces[key]) {
       el('source').textContent = 'Model unavailable'
@@ -192,7 +207,7 @@ export function viewGallery(dialog, close) {
       dialog(
         'Artwork',
         'The collection',
-        '3D viewing requires WebGL 2. The Keeper, Golden Candle Lantern and Helioprism were adapted from Meshy under CC BY 4.0.',
+        '3D viewing requires WebGL 2. The first Keeper study, Golden Candle Lantern and Helioprism were adapted from Meshy under CC BY 4.0.',
         '',
         null,
         'Return',

@@ -163,30 +163,19 @@ function init() {
     gem: gem(),
   }
   const putKeeper = () => {
-    if (!pieces.keeper || keeper) return
-    keeper = pieces.keeper.clone()
-    prepareStride(keeper, cast)
+    if (!pieces.sun || !pieces.tara || keeper) return
+    red = pieces.sun.clone()
+    moon = pieces.tara.clone()
+    prepareStride(red, cast)
+    prepareStride(moon, cast)
     player.children[0].visible = false
-    player.add(keeper)
-    red = keeper.material
-    moon = red.clone()
-    moon.color.set(0xfffaff)
-    moon.emissiveMap = null
-    moon.emissive.set(0x0a73e3)
-    // Swap the red and blue channels in the reflection's cloth, keeping the texture detail.
-    moon.onBeforeCompile = (shader) => {
-      shader.fragmentShader = shader.fragmentShader.replace(
-        '#include <map_fragment>',
-        '#include <map_fragment>\n diffuseColor.rgb=diffuseColor.bgr * vec3(.70,1.25,1.60);',
-      )
-    }
-    moon.emissiveIntensity = 0.095
-    const other = pieces.keeper.clone()
-    other.rotation.x = -0.19
+    player.add(red, moon)
+    keeper = red
     twin.clear()
-    twin.add(other)
-    glow.position.set(-0.42, 0.59, 0.145)
-    glow.scale.setScalar(0.43)
+    twin.add(pieces.sun.clone(), pieces.tara.clone())
+    for (const body of twin.children) body.rotation.x = -0.12
+    glow.position.set(0, 0.98, 0.28)
+    glow.scale.setScalar(0.36)
     cast.scale.set(1, 0.9, 0.012)
     scarf.visible = false
   }
@@ -207,6 +196,7 @@ function init() {
   putKeeper()
   loaded.then(() => {
     putKeeper()
+    veranda = undefined
     for (const c of tiles) install(c)
     batches.rebuild(tiles)
     window.dispatchEvent(new Event('artready'))
@@ -389,13 +379,25 @@ export function render(t, dt, route, d, target, walk, reduced, tracking = false)
     twin.position.copy(waiting.p)
     twin.position.y = 0.08
     twin.rotation.y = blue ? 0.27 : -0.27
-    if (keeper) twin.children[0].material = blue ? red : moon
+    if (keeper) {
+      twin.children[0].visible = blue
+      twin.children[1].visible = !blue
+    }
   }
-  if (keeper) keeper.material = blue ? moon : red
+  if (keeper) {
+    keeper = blue ? moon : red
+    moon.visible = blue
+    red.visible = !blue
+    // Share the exact walking mesh with the shadow, including its hem pose.
+    cast.geometry = keeper.geometry
+    cast.morphTargetInfluences = keeper.morphTargetInfluences
+    glow.material.color.set(blue ? 0x74daff : 0xffc04f)
+    glow.position.set(0, blue ? 0.956 : 1.02, blue ? 0.245 : 0.31)
+  }
   indicator.visible = activeLight.visible = pair && !walk && !end
   indicator.material.color.set(blue ? 0x86fbff : 0xffdc68)
   activeLight.material.color.copy(indicator.material.color)
-  indicator.position.y = 1.77 + 0.055 * Math.sin(t * 3)
+  indicator.position.y = 1.91 + 0.055 * Math.sin(t * 3)
   player.visible = !end
   if (walk) angle = (d * pi) / 4
   const diff = (d * pi) / 4 - angle
@@ -416,14 +418,17 @@ export function render(t, dt, route, d, target, walk, reduced, tracking = false)
   player.rotation.y = facing
   if (keeper) {
     stride(keeper, walk && !reduced ? f : 0)
-    keeper.rotation.x = -0.19
+    keeper.rotation.x = tracking ? 0 : -0.12
     keeper.rotation.z = walk && !reduced ? 0.032 * Math.sin(6 * pi * f) : 0
     keeper.rotation.y =
       walk && !reduced
         ? Math.sin(pi * f) *
           Math.atan2(Math.sin(Math.PI - a - facing), Math.cos(Math.PI - a - facing))
         : 0
-    glow.visible = !walk
+    glow.visible = true
+    glow.scale.setScalar(0.31 + 0.04 * Math.cos(6 * t))
+    glow.position.x = Math.sin(keeper.rotation.y) * 0.26
+    glow.position.z *= Math.cos(keeper.rotation.y)
   }
   const attr = scarf.geometry.attributes.position
   for (let i = 0; i < attr.count; i++) {
@@ -570,6 +575,6 @@ export function project(cell) {
 let veranda
 export function storyShot(end, t) {
   if (glimmers) glimmers(null, null, null, 0, true, true)
-  if (!veranda) veranda = createGhat(renderer, keeper, red, moon)
+  if (!veranda) veranda = createGhat(renderer, red, moon)
   veranda(end, t)
 }

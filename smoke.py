@@ -11,14 +11,14 @@ with sync_playwright() as pw:
  p.goto(Path('Parchhai.html').resolve().as_uri())
  def touch(control):p.locator("#"+control).tap(timeout=15000)
  def ready():p.wait_for_selector('#dialog',state='hidden');p.wait_for_selector('#help:enabled:visible')
- p.wait_for_selector('html[data-artwork="keeper lantern prism"]',state='attached')
+ p.wait_for_selector('html[data-artwork="keeper lantern prism sun tara"]',state='attached')
  touch('galleryBtn')
- for item in ['The Keeper','The Last Flame','The Sunstone']:
+ for item in ['The Keeper','The Last Flame','The Sunstone','Tara','The First Study']:
   p.wait_for_selector('#turntable:visible')
   assert p.inner_text('#heading')==item
   touch('nextModel')
  touch('dismiss')
- touch('sound');touch('start');ready()
+ touch('sound');touch('start');touch('riverSkip');ready()
  touch('right');touch('cross');ready();touch('undoBtn');ready()
  assert p.inner_text('#count')=='0 / 1 LAMP'
  for level in range(16):

@@ -22,7 +22,7 @@ with sync_playwright() as pw:
         if os.getenv('PRINT_DIR'):
             p.screenshot(path=Path(os.environ['PRINT_DIR'])/(name+'.png'))
     p.goto(uri+'#chapter=16')
-    p.wait_for_selector('html[data-paint=ready][data-artwork="keeper lantern prism"]',state='attached')
+    p.wait_for_selector('html[data-paint=ready][data-artwork="keeper lantern prism sun tara"]',state='attached')
     p.evaluate('document.fonts.ready')
     show('#play')
     for _ in range(5):

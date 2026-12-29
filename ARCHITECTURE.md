@@ -2,6 +2,12 @@
 
 A stone that has already sunk can carry the next bridge. Reconstructing the lake from the ordered list of landings keeps that rule consistent in the board, solver, preview, replay and postcard.
 
+## Steering a letter
+
+The opening boat uses a separate simulation in src/current.mjs. It integrates a damped steering velocity with a lateral current in normalized lake coordinates. A frame contributes at most 125 ms, in steps of 1/90 s or less. The current eases near a tapped target so a player can land even with a coarse pointer. Lotus contact adds drag without taking away steering. Tests drive all courses at three frame rates and four starting phases.
+
+src/river-paint.js draws the folded hull, glow, lily pads and wake over the same landscape plates used by the campaign. src/river.js owns pointer capture, keyboard steering, pause and best clean times. It never writes a campaign checkpoint. The main frame loop gives it control only while the boat is visible.
+
 ## One move through the game
 
 1. **Aim**. src/controls.js sends a direction to src/play.js. src/run.mjs asks next() in src/levels.mjs whether there is a destination. Left and right may repeat. Holding the crossing button previews legal exits in src/preview.js and consumes the release. Keyboard input, focus loss and resizing cancel an outstanding press.
@@ -34,7 +40,7 @@ python rendercheck.py /tmp/parchhai-before.html
 python rendercheck.py
 ```
 
-Both runs wait for the illustrations, models and fonts, face east on the opening of First Dawn and measure one frame at 390 × 844 with reduced motion. Only the playfield WebGL context is counted. The reference run submitted 86,520 triangles in 87 calls. The first batching pass brought it to 46 calls with the same triangle count. The version with three new architectural forms submits 84,416 triangles in 49 calls, six of them instanced. Timing, battery life and physical phone performance need separate testing.
+Both runs wait for the illustrations, models and fonts, face east on the opening of First Dawn and measure one frame at 390 × 844 with reduced motion. Only the playfield WebGL context is counted. The reference run submitted 86,520 triangles in 87 calls. The first batching pass brought it to 46 calls with the same triangle count. The version with three architectural forms submitted 84,416 triangles in 49 calls. With both new sisters the same scene submits 87,936 triangles in 49 calls, six of them instanced. Timing, battery life and physical phone performance need separate testing.
 
 ## Where to test a change
 

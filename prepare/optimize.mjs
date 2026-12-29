@@ -6,15 +6,17 @@ import { MeshoptSimplifier as opt } from 'meshoptimizer'
 import sharp from 'sharp'
 const io = new NodeIO()
 await opt.ready
-for (const { key, source, id, goal, resolution, height } of JSON.parse(
+for (const { key, source, id, goal, resolution, height, license } of JSON.parse(
   fs.readFileSync('models/sources.json'),
 )) {
+  if (process.argv.length > 2 && !process.argv.slice(2).includes(key)) continue
   const doc = await io.read('raw/' + source)
   const root = doc.getRoot()
-  root.getAsset().copyright =
-    'Adapted from Meshy ' +
-    id +
-    ' | CC BY 4.0 | https://creativecommons.org/licenses/by/4.0/'
+  root.getAsset().copyright = !license
+    ? 'Parchhai | Himanshu Kumar | Meshy Pro task ' + id
+    : 'Adapted from Meshy ' +
+      id +
+      ' | CC BY 4.0 | https://creativecommons.org/licenses/by/4.0/'
   for (const mat of root.listMaterials()) {
     mat
       .setMetallicRoughnessTexture(null)
@@ -65,8 +67,7 @@ for (const { key, source, id, goal, resolution, height } of JSON.parse(
       b = new a.constructor(stride * num)
     for (let i = 0; i < remap.length; i++)
       if (remap[i] < num)
-        for (let j = 0; j < stride; j++)
-          b[remap[i] * stride + j] = a[i * stride + j]
+        for (let j = 0; j < stride; j++) b[remap[i] * stride + j] = a[i * stride + j]
     attr.setArray(b)
   }
   const p = geom.getAttribute('POSITION'),

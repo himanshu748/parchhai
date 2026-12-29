@@ -80,6 +80,8 @@ def caption(text, begin, end, y=943, size=75):
 def cut():
     index = 0
     for name, _, total in shots:
+        if name == "signal":
+            name = "delivery"
         for j in range(total):
             source = Path("reel/frames") / f"{name}-{j:03}.jpg"
             target = work / f"{index:04}.jpg"
@@ -91,7 +93,7 @@ def cut():
     # The difference between the two angles is deliberate. The first is
     # a replay, then play is shown from the aiming camera with the UI hidden.
     lines = [
-        ("For seven monsoons, I kept her lamp lit.", 3.48, 6.48),
+        ("I sent three lights to find my sister.", 3.48, 6.48),
         ("Turn the sun. Walk on your shadow.", 6.5, 10.98),
         ("Every stone sinks behind you.", 11, 14.12),
         ("Now cross the gap you made.", 14.15, 17.00),

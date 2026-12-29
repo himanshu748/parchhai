@@ -8,10 +8,10 @@ Cross on the Keeper’s shadow. Every step sinks a courtyard. Late in the journe
 
 | Time | What to show |
 | --- | --- |
-| 0–12 s | Begin First Light. Turn right once. Choose Water view, drag to look around, then press Cross. Walk to the gate. |
+| 0–12 s | Follow the three lights in First Letter. Choose Cross on foot to enter First Light. Turn right once. Choose Water view, drag to look around, then press Cross. Walk to the gate. |
 | 12–26 s | Open Chapters → Dusk → The Broken Pier. Aim at the upper left lamp. Watch the shadow span the water and the budget drop when you cross. |
 | 26–45 s | Open Two Tugs → The Hem. Drag each sister one stone toward the middle. Take opposite diagonals through the ring. A gold star appears where their threads meet. |
-| 45–55 s | Tap the boat on the title screen. Choose Make unique on the Solo example. Five routes become one. |
+| 45–55 s | Tap Paper Boats on the title screen. Choose Make unique on the Solo example. Five routes become one. |
 | 55–60 s | Choose Share puzzle. Show the invitation and its eight-character code. |
 
 Enable the speaker before the first crossing. The splash follows the side of the screen where the stone sinks.

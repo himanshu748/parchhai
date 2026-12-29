@@ -6,7 +6,7 @@ For seven monsoons you’ve lit a lamp for your sister. Tonight her window answe
 
 Turn the sun. Walk across the lake on your shadow. Each stone sinks as you leave it. By the time the moon rises, the gap you made might be the only way home.
 
-Sixteen illustrated chapters tell the sisters’ story. Four additional puzzles take you back to the afternoon they invented their signal. There’s also a daily lake and a folding table where you can make a puzzle for a friend. Play with touch, mouse or keyboard.
+Sail a folded letter through the lotus beds, then cross the lake on foot. Sixteen illustrated chapters tell the sisters’ story. Four additional puzzles take you back to the afternoon they invented their signal. There’s also a daily lake and a folding table where you can make a puzzle for a friend. Play with touch, mouse or keyboard.
 
 [Play this build](https://parchhai-waterline.vercel.app/) &nbsp; / &nbsp; [30-second widescreen trailer](https://parchhai-waterline.vercel.app/gameplay.mp4) &nbsp; / &nbsp; [Original YC build](https://parchhai-lake.vercel.app/) &nbsp; / &nbsp; [How a Shadow Became a Bridge · 42 seconds](docs/making-of.mp4) &nbsp; / &nbsp; [Model credits](models/README.md)
 
@@ -25,6 +25,12 @@ At the end of a chapter, **Save postcard** creates a 1200 × 1500 PNG with the v
 Choose **Watch crossing** after a win for a water-level replay of the actual route. Space pauses or resumes it. Escape returns to the letter. Reduced motion keeps an overhead view with stepped moves. **Chapters → Save atlas** exports a 1440 × 2000 illustrated map with your completion marks and gold seals. The atlas leaves out the solutions.
 
 **Daily** opens a common puzzle for the current UTC date. It rotates through 365 unique boards, then repeats. The clock is local to your device. A puzzle already in play stays put at midnight. Daily play leaves your story save untouched. Return to the title to start a new day's lake. Use #daily to launch directly. There is no server, account or leaderboard.
+
+## Night Post
+
+Begin journey puts you at the helm of a paper boat. Tap the glowing diya, drag across the lake or steer with the arrow keys or WASD. The next light flares when you arrive. Lotus stems slow the boat. A steady hand can follow the current to a clean passage. Press P or Escape to pause.
+
+**Cross on foot** starts the first chapter after your letter arrives. **Skip to chapter 1** goes straight to the puzzles. A saved crossing takes priority the next time you play. Choose [Night Post](https://parchhai-waterline.vercel.app/#river) from the cover for three deliveries with their own currents, letters and local best times.
 
 ## Two Tugs
 
@@ -56,7 +62,7 @@ Drag from the Keeper and release on a highlighted stone to cross in one gesture.
 
 With WebGL, aim a bridge and choose **Water view** or press V. Drag to look around, then press Cross to walk with the Keeper. The view returns overhead when you land. Tap Overhead or press Escape to return without spending a move. Tap aiming and the hold preview work in the overhead view.
 
-Choose 3D collection on the title screen to rotate the three models by dragging or using the arrow keys. Compare Paint, Clay and Wire to see the texture, surface and triangle structure.
+Choose 3D collection on the title screen to rotate the five models by dragging or using the arrow keys. Compare Paint, Clay and Wire to see the texture, surface and triangle structure.
 
 For a quick tour, start at The Broken Pier, then open First Dawn. A fresh page load accepts #chapter=9, #chapter=16 or #collection at the end of its URL.
 
@@ -127,6 +133,7 @@ For browser tests install Python Playwright and its Chromium browser. Optionally
 | python waterline.py | Check the replay camera, turn timing, resizing, pause and save isolation. |
 | python tugs.py | Drag, cancel, untie and restore a knot. Complete all four patterns through the controls. |
 | python lens.py | Check orbit, resize, return and gold from water level. |
+| python river.py | Deliver three letters with keyboard and touch, pause, retry, enter chapter one, resize and steer with the mouse. |
 | python prove10.py | Verify the 3D collection with software rendering and test all menu buttons at four sizes. |
 | python ink.py | Run the entire campaign and verify every illustrated page with WebGL disabled. |
 | python routes.py | Check the route comparison, keyboard dismissal and four responsive layouts. |
@@ -145,8 +152,8 @@ The [trailer build](reel/README.md) renders each crossing using the same geometr
 
 ## Artwork and credits
 
-The sisters’ cover, four landscape lake paintings, four portrait compositions, skyline strips and sixteen story illustrations in artwork/ were generated with OpenAI ImageGen for Parchhai. The live camera and story scenes use the skyline strips. The overhead puzzles use a separate shore for each act, with moving reflections and weather. The painted backgrounds sit behind live 3D geometry. The woven bridge, domed gate, courtyards, water glints, drifting petals, lights and sound effects are built in code. The separate making-of film documents an earlier stage of development. Use the gameplay film for the illustrated edition. The playable Keeper, ordinary lamps and gate lock use three pre-existing models from the connected Meshy account. The Keeper’s mesh also creates the projected shadow. The game animates the Keeper’s steps, turns the lock to follow the sun and lifts it when the gate opens. Directional symbols retain their distinct geometric shapes.
+The sisters’ cover, four landscape lake paintings, four portrait compositions, skyline strips and sixteen story illustrations in artwork/ were generated with OpenAI ImageGen for Parchhai. The live camera and story scenes use the skyline strips. The overhead puzzles use a separate shore for each act, with moving reflections and weather. The painted backgrounds sit behind live 3D geometry. The woven bridge, domed gate, courtyards, water glints, drifting petals, lights and sound effects are built in code. The separate making-of film documents an earlier stage of development. Use the gameplay film for the illustrated edition. Chutki carries a brass diya. Tara wears jasmine in her hair and holds a lotus. Both are new textured Meshy models created for this game. Their own meshes cast their shadows. The lamp pickups and gate lock also use Meshy models. The earlier hooded study is in the collection. The game animates the Keeper’s steps, turns the lock to follow the sun and lifts it when the gate opens. Directional symbols retain their distinct geometric shapes.
 
 See models/README.md for model credits and models/sources.json for task IDs, the source descriptions and export settings. The Collection page lets a player inspect the assets inside the running game. The game has no external runtime dependencies. It uses Three.js, Cormorant Garamond and Jost. Their license texts are embedded in the HTML. No credentials or billing configuration are needed.
 
-Game by Himanshu Kumar. Developed with OpenAI Codex for implementation, puzzle search, automated testing and editing. The three source models were created with Meshy and adapted for the game. See [the collection records](models/README.md) for attribution and changes.
+Game by Himanshu Kumar. Developed with OpenAI Codex for implementation, puzzle search, automated testing and editing. The five source models were created with Meshy and adapted for the game. See [the collection records](models/README.md) for attribution and changes.

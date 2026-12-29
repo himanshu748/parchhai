@@ -30,7 +30,7 @@ with sync_playwright() as api:
     }""")
     p.goto(Path("docs/index.html").resolve().as_uri() + "#chapter=1")
     p.wait_for_selector(
-        'html[data-artwork="keeper lantern prism"][data-paint=ready]', state="attached"
+        'html[data-artwork="keeper lantern prism sun tara"][data-paint=ready]', state="attached"
     )
 
     def shot(name):

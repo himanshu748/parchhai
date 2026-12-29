@@ -3,7 +3,7 @@ import fs from 'node:fs'
 const read = (f) => fs.readFileSync(f, 'utf8'),
   data = (f) => fs.readFileSync(f).toString('base64')
 const fonts = ['cormorant-garamond', 'jost']
-const models = ['keeper', 'lantern', 'prism']
+const models = ['keeper', 'lantern', 'prism', 'sun', 'tara']
 const js = await build({
   entryPoints: ['src/play.js'],
   bundle: true,
@@ -30,7 +30,9 @@ const js = await build({
     ),
   },
 })
-const styles = ['src/style.css', 'src/workshop.css', 'src/edition.css'].map(read).join('\n')
+const styles = ['src/style.css', 'src/workshop.css', 'src/edition.css', 'src/river.css']
+  .map(read)
+  .join('\n')
 const css = await transform(styles, { loader: 'css', minify: true })
 let html = read('src/index.html')
   .replace('/*styles*/', () => css.code)

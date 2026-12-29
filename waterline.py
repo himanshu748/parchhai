@@ -30,7 +30,7 @@ with sync_playwright() as pw:
     }""")
     page.goto(Path("docs/index.html").resolve().as_uri() + "#chapter=1")
     page.wait_for_selector(
-        'html[data-artwork="keeper lantern prism"][data-paint=ready]', state="attached"
+        'html[data-artwork="keeper lantern prism sun tara"][data-paint=ready]', state="attached"
     )
     page.evaluate("""()=>{advance(2,'right');advance(8,'cross');advance(13,'cross')}""")
     assert page.is_visible("#postcard") and "Gold" in page.text_content("#overline")

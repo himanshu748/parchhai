@@ -1,3 +1,4 @@
+import { createRiver } from './river.js'
 import { createLens } from './lens.js'
 import { patterns, weave } from './tugs.mjs'
 import { woven } from './knots.mjs'
@@ -480,7 +481,11 @@ function playBoat(boat) {
   change(() => enter(twin ? 14 : boat[16] === '0' ? 5 : 10, null, { boat, code, line }))
 }
 const openBoats = workshop(playBoat, fx)
+const post = createRiver({ sound, storage, home: title, journey: () => beginJourney() })
+el('nightPost').onclick = () => post.open()
 el('start').onclick = () =>
+  !library.latest && !library.next ? post.open(0, true) : beginJourney()
+const beginJourney = () =>
   change(() => {
     const opening = !library.latest && library.next % levels.length === 0
     enter(library.latest?.i ?? library.next % levels.length, library.latest)
@@ -598,6 +603,11 @@ function frame(now) {
     now - old < (active && (!reduced || walk) ? 14 : 32)
   )
     return
+  if (post.active) {
+    old = now
+    post.frame(now)
+    return
+  }
   if (film.active) {
     old = now
     breeze(now * 0.001, 0, false)
@@ -664,6 +674,10 @@ function frame(now) {
   }
 }
 window.addEventListener('resize', () => {
+  if (post.active) {
+    post.resize()
+    return
+  }
   dirty = true
   paint(
     !active,
@@ -697,7 +711,15 @@ if (link) enter(Number(link[1]) - 1)
 if (location.hash === '#daily') el('daily').click()
 if (location.hash === '#collection') el('galleryBtn').click()
 // Consume a launch link once so a refresh can offer the current save.
-if (tug || hasBoat || link || location.hash === '#collection' || location.hash === '#daily') {
+if (location.hash === '#river') post.open()
+if (
+  location.hash === '#river' ||
+  tug ||
+  hasBoat ||
+  link ||
+  location.hash === '#collection' ||
+  location.hash === '#daily'
+) {
   try {
     history.replaceState(null, '', location.href.split('#')[0])
   } catch {}

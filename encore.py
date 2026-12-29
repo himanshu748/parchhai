@@ -17,7 +17,7 @@ with sync_playwright() as pw:
       Date.now=()=>today
     """)
     page.goto(Path('Parchhai.html').resolve().as_uri())
-    page.wait_for_selector('html[data-artwork="keeper lantern prism"]',state='attached')
+    page.wait_for_selector('html[data-artwork="keeper lantern prism sun tara"]',state='attached')
     def click(name):
         page.evaluate('id=>document.getElementById(id).click()',name)
     def wait(selector):
@@ -32,7 +32,7 @@ with sync_playwright() as pw:
     if os.getenv('PRINT_DIR'):
         event.value.save_as(Path(os.environ['PRINT_DIR'])/'Parchhai-Atlas.png')
     click('dismiss')
-    click('start')
+    click('start');click('riverSkip')
     wait('#play')
     click('right')
     click('cross')

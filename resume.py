@@ -30,7 +30,7 @@ with sync_playwright() as pw:
  assert not p.evaluate("localStorage.getItem('parchhai.run')")
  p.goto(uri+'?art#collection')
  p.wait_for_selector('#turntable:visible')
- for t in ['12,500','2,600','10,000']:
+ for t in ['14,806','2,600','10,000','13,714','12,500']:
   for n in (2,3,1):
    act(f'study button:nth-child({n})')
    if n>1: assert t in p.inner_text('#rotateLabel')

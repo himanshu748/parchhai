@@ -56,7 +56,31 @@ with sync_playwright() as api:
 
     if "sample" in sys.argv:
         sample()
+    if "delivery" in sys.argv or "all" in sys.argv:
+        # Steer the retail game using real clicks. Advance its frame clock at 24 Hz.
+        game = browser.new_page(viewport={"width": 1920, "height": 1080})
+        game.add_init_script("""let q=[], t=10
+            window.requestAnimationFrame=f=>q.push(f)
+            window.tick=()=>{const a=q;q=[];t+=1000/24;for(const f of a)f(t)}
+        """)
+        game.goto((HERE.parent / "docs" / "index.html").as_uri() + "#river")
+        game.wait_for_selector("html[data-paint=ready]",state="attached")
+        game.add_style_tag(content="nav,#riverHead,#riverBar,#riverPause{visibility:hidden}")
+        game.evaluate("tick()")
+        for i in range(72):
+            if i == 4:
+                game.mouse.click(.31*1920,.64*1080)
+            if i == 29:
+                game.mouse.click(.67*1920,.52*1080)
+            if i == 66:
+                game.mouse.click(.46*1920,.34*1080)
+            game.evaluate("tick()")
+            game.screenshot(path=out/f"delivery-{i:03}.jpg",type="jpeg",quality=96)
+        log("letters",game.locator("#postalCount").text_content())
+        game.close()
     for seq in shots:
+        if seq[0]=="signal" and "signal" not in sys.argv:
+            continue
         name, chapter, length = seq
         if name not in sys.argv and "all" not in sys.argv:
             continue
@@ -78,7 +102,7 @@ with sync_playwright() as api:
         p.goto((HERE.parent / "docs" / "index.html").as_uri())
         p.wait_for_selector("html[data-paint=ready]", state="attached")
         p.add_style_tag(
-            content="#start, .sublinks, #boats, #prologue, #silk, nav, #watch3d {display:none!important} #logo{animation:none!important;} #logo .kicker{font-size:21px}"
+            content="#nightPost, #start, .sublinks, #boats, #prologue, #silk, nav, #watch3d {display:none!important} #logo{animation:none!important;} #logo .kicker{font-size:21px}"
         )
         p.evaluate("document.fonts.ready")
         (HERE / "work").mkdir(exist_ok=True)

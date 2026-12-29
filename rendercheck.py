@@ -29,7 +29,7 @@ with sync_playwright() as pw:
     window.advance=()=>{time+=120;const list=queue;queue=[];for (const cb of list)cb(time)}
     """)
     page.goto(path+'#chapter=16')
-    page.wait_for_selector('html[data-artwork="keeper lantern prism"][data-paint=ready]',state='attached')
+    page.wait_for_selector('html[data-artwork="keeper lantern prism sun tara"][data-paint=ready]',state='attached')
     page.evaluate('document.fonts.ready')
     data=page.evaluate("""()=>{
         advance()

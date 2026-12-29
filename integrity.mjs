@@ -5,8 +5,8 @@ import { createHash } from 'node:crypto'
 const json = (path) => JSON.parse(fs.readFileSync(path))
 const sources = json('models/sources.json'),
   records = json('models/inspection.json')
-assert.equal(records.length, 3)
-assert.equal(sources.length, 3)
+assert.equal(records.length, 5)
+assert.equal(sources.length, 5)
 for (const { key, id, license, goal, resolution, source } of sources) {
   const path = 'models/' + key + '.glb',
     bytes = fs.readFileSync(path)
@@ -25,9 +25,10 @@ for (const { key, id, license, goal, resolution, source } of sources) {
   assert.equal(bytes.readUInt32LE(4), 2)
   assert.equal(bytes.readUInt32LE(8), bytes.length)
   const gltf = JSON.parse(bytes.toString('utf8', 20, 20 + bytes.readUInt32LE(12)))
-  assert.equal(license, 'cc-by-4.0')
+  if (!['sun', 'tara'].includes(key)) assert.equal(license, 'cc-by-4.0')
   assert.ok(gltf.asset.copyright.includes(id))
-  assert.ok(gltf.asset.copyright.includes('https://creativecommons.org/licenses/by/4.0/'))
+  if (license)
+    assert.ok(gltf.asset.copyright.includes('https://creativecommons.org/licenses/by/4.0/'))
   assert.ok([...gltf.images, ...gltf.buffers].every((x) => !x.uri))
   assert.equal(gltf.meshes.length, 1)
   const n = gltf.accessors[gltf.meshes[0].primitives[0].indices].count / 3

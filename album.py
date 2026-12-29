@@ -8,7 +8,7 @@ with sync_playwright() as pw, tempfile.TemporaryDirectory() as temp:
     errors=[]
     p.on('pageerror',lambda e:errors.append(str(e)))
     p.goto(Path('Parchhai.html').resolve().as_uri())
-    p.wait_for_selector('html[data-artwork="keeper lantern prism"]',state='attached')
+    p.wait_for_selector('html[data-artwork="keeper lantern prism sun tara"]',state='attached')
     def tap(s): p.locator(s).evaluate('e=>e.click()')
     p.locator('#sound').tap(timeout=50000)
     assert p.locator('#sound').get_attribute('aria-label')=='Mute'
@@ -20,7 +20,7 @@ with sync_playwright() as pw, tempfile.TemporaryDirectory() as temp:
         assert p.evaluate("document.getElementById('dialog').scrollWidth<=innerWidth")
     tap('#dismiss')
     for chapter in [1,16]:
-        if chapter==1: tap('#start')
+        if chapter==1: tap('#start');tap('#riverSkip')
         else:
             p.reload()
             tap('#chapters')

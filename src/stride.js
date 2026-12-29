@@ -11,10 +11,14 @@ export function prepareStride(keeper, shadow) {
     const delta = new Float32Array(p.count * 3)
     for (let i = 0; i < p.count; i++) {
       const height = p.getY(i)
-      if (height > 0.4) continue
-      const swing = sign * (1 - height / 0.4) * (p.getX(i) < 0 ? 1 : -1)
+      if (height > 0.54) continue
+      // The shoes alternate. Fabric above the ankle bends continuously
+      // across the centre seam rather than splitting into rigid halves.
+      const falloff = 1 - height / 0.54
+      const side = Math.tanh(-p.getX(i) * (height < 0.11 ? 36 : 7))
+      const swing = sign * falloff * side
       delta[3 * i + 1] = Math.max(0, swing) * 0.063
-      delta[3 * i + 2] = swing * 0.14
+      delta[3 * i + 2] = swing * 0.155
     }
     return new T.BufferAttribute(delta, 3)
   })

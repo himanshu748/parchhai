@@ -12,10 +12,10 @@ with sync_playwright() as pp:
  p.on('console',lambda m:print(m.text[:180],flush=True))
  p.set_default_timeout(90000)
  p.goto(Path('Parchhai.html').resolve().as_uri())
- p.wait_for_selector('html[data-artwork="keeper lantern prism"]',state='attached')
+ p.wait_for_selector('html[data-artwork="keeper lantern prism sun tara"]',state='attached')
  result=p.evaluate("""async()=>{
  const el=id=>document.getElementById(id), click=id=>el(id).click(),wait=async f=>{let n=0;while(!f()){if(n++>260)throw Error(el('tip').innerText);await new Promise(r=>setTimeout(r,45))}}
- click('start')
+ click('start');click('riverSkip')
  let steps=0
  for(let i=0;i<16;i++){
   await wait(()=>el('dialog').hidden&&!el('play').hidden&&el('num').innerText.length>0)

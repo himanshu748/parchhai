@@ -19,7 +19,8 @@ export const loaded = Promise.allSettled(
       metalness: 0.05,
       emissiveMap: tex,
       emissive: 0xffffff,
-      emissiveIntensity: name === 'prism' ? 0.29 : 0.21,
+      emissiveIntensity:
+        name === 'prism' ? 0.29 : name === 'sun' || name === 'tara' ? 0.115 : 0.21,
     })
     pieces[name] = mesh
   }),

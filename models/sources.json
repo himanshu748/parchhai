@@ -38,5 +38,33 @@
     "goal": 10000,
     "resolution": 768,
     "height": 1.19
+  },
+  {
+    "key": "sun",
+    "source": "sun.glb",
+    "id": "01a2c2fb-00e9-7068-862c-9343bc61cfd8",
+    "reference_task": "01a2c2fa-0acc-74c7-8c28-1ee03e0730b9",
+    "name": "Chutki",
+    "geometry": "meshy-t3-preview",
+    "texture": "meshy-n1",
+    "provenance": "Created for Parchhai in Meshy Pro",
+    "description": "Vermilion lehenga with marigold embroidery, long plait and a brass diya.",
+    "goal": 14806,
+    "resolution": 1024,
+    "height": 1.62
+  },
+  {
+    "key": "tara",
+    "source": "tara.glb",
+    "id": "01a2c2fb-15a0-730b-8464-7b1a0f56a01b",
+    "reference_task": "01a2c2fa-23b6-74ab-adf8-eb15428017a9",
+    "name": "Tara",
+    "geometry": "meshy-t3-preview",
+    "texture": "meshy-n1",
+    "provenance": "Created for Parchhai in Meshy Pro",
+    "description": "Ultramarine sari with a crescent border, jasmine in her bun and a blue lotus.",
+    "goal": 13714,
+    "resolution": 1024,
+    "height": 1.68
   }
 ]
