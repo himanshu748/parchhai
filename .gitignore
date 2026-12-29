@@ -1,0 +1,8 @@
+node_modules/
+raw/
+*.log
+*.jpg
+!docs/cover.jpg
+.env*
+.DS_Store
+__pycache__/

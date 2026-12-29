@@ -1,0 +1,42 @@
+[
+  {
+    "key": "keeper",
+    "source": "m5.glb",
+    "id": "01a23008-465a-72be-a4a2-d6b729dc6710",
+    "name": "Little Crimson Lantern Keeper",
+    "geometry": "meshy-6-lite",
+    "texture": "meshy-6-lite",
+    "license": "cc-by-4.0",
+    "description": "Little Crimson Lantern Keeper",
+    "goal": 12500,
+    "resolution": 1024,
+    "height": 1.54
+  },
+  {
+    "key": "lantern",
+    "source": "m21.glb",
+    "id": "01a22fec-d800-72a8-981c-4caf08d144d3",
+    "name": "Golden Candle Lantern",
+    "geometry": "meshy-6-lite",
+    "texture": "meshy-6-lite",
+    "license": "cc-by-4.0",
+    "description": "Golden Candle Lantern",
+    "goal": 2600,
+    "resolution": 512,
+    "height": 0.76
+  },
+  {
+    "key": "prism",
+    "source": "m26.glb",
+    "id": "01a1f809-5c9e-7525-a96b-6864892b84de",
+    "name": "Helioprism",
+    "geometry": "meshy-7.1",
+    "texture": "meshy-7",
+    "license": "cc-by-4.0",
+    "description": "A single original ancient helioprism puzzle device from a forgotten sky civilization. A rotating double-sided beveled teal glass mirror in an intricate weathered bronze gimbal, large readable silhouette, subtle luminous cyan engravings, pale gold rings, eroded stone feet, balanced from every camera angle. Atmospheric science-fantasy, handcrafted stylization, cohesive PBR, mobile game-ready topology, isolated object only, no background, no text, no logo, no franchise. Centered upright at world origin. Symmetrical, clean silhouette, about 2 meters tall. The reflective glass face points forward along the positive Z axis.\n\nAvoid: text, letters, numbers, logo, watermark, trademark, brand, character, person, face, hands, creature, animal, background, ground plane, environment, scenery, sky, phot",
+    "materials": "Weathered bronze and pale gold metal, slightly oxidized; teal glass with a soft cyan emissive edge; dark stone feet; no rust holes; no stickers; readable at a distance.",
+    "goal": 10000,
+    "resolution": 768,
+    "height": 1.19
+  }
+]

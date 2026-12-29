@@ -1,0 +1,191 @@
+[
+  {
+    "file": {
+      "path": "models/keeper.glb",
+      "format": "glb",
+      "bytes": 681084,
+      "sha256": "5dd782c0b8f481be15f1ba972794a49b49be837d82091dcff7129354ab7cb609"
+    },
+    "units": "m",
+    "up_axis": "+y",
+    "bounds": {
+      "min": {
+        "x": -0.442658,
+        "y": 0,
+        "z": -0.428878
+      },
+      "max": {
+        "x": 0.442658,
+        "y": 1.54,
+        "z": 0.428878
+      },
+      "size": {
+        "x": 0.885315,
+        "y": 1.54,
+        "z": 0.857756
+      },
+      "center": {
+        "x": 0,
+        "y": 0.77,
+        "z": 0
+      },
+      "height": 1.54,
+      "bottom": 0,
+      "method": "vertices"
+    },
+    "geometry": {
+      "triangles": 12500,
+      "vertices": 12936,
+      "meshes": 1,
+      "mesh_instances": 1,
+      "primitives": 1
+    },
+    "textures": {
+      "count": 1,
+      "max_dimension": 1024,
+      "images": [
+        {
+          "name": null,
+          "uri": null,
+          "location": "embedded",
+          "mime_type": "image/jpeg",
+          "format": "jpeg",
+          "width": 1024,
+          "height": 1024,
+          "bytes": 190744
+        }
+      ]
+    },
+    "skins": [],
+    "joints": 0,
+    "animations": [],
+    "sourceTask": "01a23008-465a-72be-a4a2-d6b729dc6710",
+    "originalSHA256": "f00793dac6439a24483512112a88e457c6243b9c1a42886a46bad933a458cf83"
+  },
+  {
+    "file": {
+      "path": "models/lantern.glb",
+      "format": "glb",
+      "bytes": 152976,
+      "sha256": "de6e852994767cfddca8308fe172f60bec1a2e99548406ecb49c3f3a6120b1a3"
+    },
+    "units": "m",
+    "up_axis": "+y",
+    "bounds": {
+      "min": {
+        "x": -0.156904,
+        "y": 0,
+        "z": -0.156785
+      },
+      "max": {
+        "x": 0.156904,
+        "y": 0.76,
+        "z": 0.156785
+      },
+      "size": {
+        "x": 0.313808,
+        "y": 0.76,
+        "z": 0.313569
+      },
+      "center": {
+        "x": 0,
+        "y": 0.38,
+        "z": 0
+      },
+      "height": 0.76,
+      "bottom": 0,
+      "method": "vertices"
+    },
+    "geometry": {
+      "triangles": 2600,
+      "vertices": 2703,
+      "meshes": 1,
+      "mesh_instances": 1,
+      "primitives": 1
+    },
+    "textures": {
+      "count": 1,
+      "max_dimension": 512,
+      "images": [
+        {
+          "name": null,
+          "uri": null,
+          "location": "embedded",
+          "mime_type": "image/jpeg",
+          "format": "jpeg",
+          "width": 512,
+          "height": 512,
+          "bytes": 49492
+        }
+      ]
+    },
+    "skins": [],
+    "joints": 0,
+    "animations": [],
+    "sourceTask": "01a22fec-d800-72a8-981c-4caf08d144d3",
+    "originalSHA256": "a369d0e0d8facd4b59614d58457b61f6bb8e8a3d3f9cdb1a360ab7df4cd1a487"
+  },
+  {
+    "file": {
+      "path": "models/prism.glb",
+      "format": "glb",
+      "bytes": 576488,
+      "sha256": "03db766005e84765b86650bcc5f50ff591ab1220e8c645ebed40bdc47272e935"
+    },
+    "units": "m",
+    "up_axis": "+y",
+    "bounds": {
+      "min": {
+        "x": -0.591645,
+        "y": 0,
+        "z": -0.363846
+      },
+      "max": {
+        "x": 0.591645,
+        "y": 1.19,
+        "z": 0.363846
+      },
+      "size": {
+        "x": 1.18329,
+        "y": 1.19,
+        "z": 0.727693
+      },
+      "center": {
+        "x": 0,
+        "y": 0.595,
+        "z": 0
+      },
+      "height": 1.19,
+      "bottom": 0,
+      "method": "vertices"
+    },
+    "geometry": {
+      "triangles": 10000,
+      "vertices": 11285,
+      "meshes": 1,
+      "mesh_instances": 1,
+      "primitives": 1
+    },
+    "textures": {
+      "count": 1,
+      "max_dimension": 768,
+      "images": [
+        {
+          "name": null,
+          "uri": null,
+          "location": "embedded",
+          "mime_type": "image/jpeg",
+          "format": "jpeg",
+          "width": 768,
+          "height": 768,
+          "bytes": 153978
+        }
+      ]
+    },
+    "skins": [],
+    "joints": 0,
+    "animations": [],
+    "sourceTask": "01a1f809-5c9e-7525-a96b-6864892b84de",
+    "originalSHA256": "c93d6acaad1db56b46a354687d10fadb214cc491804d3e29ace6727f94be70bb"
+  }
+]

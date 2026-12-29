@@ -1,0 +1,41 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="description" content="Cross a lake on your own shadow. One Keeper becomes two in this 16-chapter puzzle game."><meta name="theme-color" content="#191329"><title>Parchhai • A shadow puzzle</title><style>/*styles*/</style></head><body>
+<canvas id="sky"></canvas><canvas id="world"></canvas><canvas id="air"></canvas>
+<svg width="0" height="0" style="position:absolute"><defs>
+<symbol id="speaker" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3z M16 9q3 3 0 6M19 6q6 6 0 12"/></symbol>
+<symbol id="mute" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3z M16 10l5 5m0-5-5 5"/></symbol>
+<symbol id="back" viewBox="0 0 24 24"><path d="M4 12h16M11 5l-7 7 7 7"/></symbol>
+<symbol id="undo" viewBox="0 0 24 24"><path d="M3 9h11a6 6 0 0 1 0 12h-3M9 3 3 9l6 6"/></symbol>
+<symbol id="hint" viewBox="0 0 24 24"><path d="M10 21h4M9 18c0-4-4-4-4-9a7 7 0 0 1 14 0c0 5-4 5-4 9zM12 8v5m-2-3h4"/></symbol>
+<symbol id="rotate" viewBox="0 0 24 24"><path d="M5 16a8 8 0 1 1 13 2M5 10v6h6"/></symbol>
+<symbol id="arrow" viewBox="0 0 24 24"><path d="M2 12h20m-7-7 7 7-7 7"/></symbol></defs></svg>
+<section id="home">
+<div id="logo"><svg viewBox="0 0 160 64" id="seal" aria-hidden="true"></svg>
+<h1>Parchhai</h1>
+<div class="kicker">A tale of light &amp; shadow</div>
+<button id="start" class="primary"><span>Begin journey</span><svg><use href="#arrow"/></svg></button>
+<div class="sublinks"><button id="chapters" class="link">Chapters</button><i></i><button id="galleryBtn" class="link">Collection</button></div></div>
+</section>
+<nav><button id="sound" class="disc" title="Turn on sound" aria-label="Turn on sound"><svg><use href="#mute"/></svg></button></nav>
+<section id="play" hidden>
+<header><button id="homeBtn" class="disc" aria-label="Return to title" title="Return to title"><svg><use href="#back"/></svg></button>
+<div><small id="num"></small><h2 id="name"></h2></div></header>
+<button id="rules" class="disc" aria-label="Rules and restart" title="Rules and restart">?</button><div id="status"><span id="count"></span><div id="gems"></div></div>
+<footer>
+<div id="turn"></div><div id="tip" role="status"></div>
+<button id="reclaim" hidden></button><div id="controls">
+<button id="undoBtn" class="disc" title="Undo (Z)" aria-label="Undo"><svg><use href="#undo"/></svg></button>
+<button id="left" class="disc spin" title="Turn left (←)" aria-label="Turn shadow left"><svg><use href="#rotate"/></svg></button>
+<button id="cross" class="primary">Cross</button>
+<button id="right" class="disc spin" title="Turn right (→)" aria-label="Turn shadow right"><svg><use href="#rotate"/></svg></button>
+<button id="help" class="disc" title="Hint (H)" aria-label="Hint"><svg><use href="#hint"/></svg></button>
+</div>
+<div class="kicker" id="guide">Turn the sun &nbsp; · &nbsp; Cross the shadow</div>
+</footer>
+</section>
+<section id="dialog" role="dialog" aria-modal="true" aria-labelledby="heading" hidden><article><small id="overline"></small><div id="exhibit" hidden>
+<div id="relic"><button id="prevModel" class="disc" aria-label="Previous model"><svg><use href="#back"/></svg></button>
+<div id="vault"><canvas id="turntable" tabindex="0"></canvas></div>
+<button id="nextModel" class="disc" aria-label="Next model"><svg><use href="#arrow"/></svg></button></div>
+<small id="rotateLabel">Drag to rotate</small><div id="study"><button aria-pressed="true">Paint</button><button aria-pressed="false">Clay</button><button aria-pressed="false">Wire</button></div></div><div id="trace" hidden></div><h2 id="heading"></h2><p id="copy"></p><div id="credit"><span id="source"></span><br>Adapted for Parchhai · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a></div><div id="choices"></div><button class="primary" id="next"></button><button class="link" id="dismiss"></button></article></section>
+<div id="fade"></div>
+<script>/*game*/</script></body></html>

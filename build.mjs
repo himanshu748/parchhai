@@ -1,0 +1,48 @@
+import { build } from 'esbuild'
+import fs from 'node:fs'
+const read = (f) => fs.readFileSync(f, 'utf8'),
+  data = (f) => fs.readFileSync(f).toString('base64')
+const fonts = ['cormorant-garamond', 'jost']
+const models = ['keeper', 'lantern', 'prism']
+const js = await build({
+  entryPoints: ['src/play.js'],
+  bundle: true,
+  write: false,
+  minify: true,
+  define: {
+    MODEL_DATA: JSON.stringify(
+      Object.fromEntries(
+        models.map((key) => [key, data('models/' + key + '.glb')]),
+      ),
+    ),
+  },
+})
+let html = read('src/index.html')
+  .replace('/*styles*/', () => read('src/style.css'))
+  .replace('/*game*/', () =>
+    js.outputFiles[0].text.replace(/<\/script/gi, '<\\/script'),
+  )
+for (const f of fonts)
+  html = html.replace(
+    f + '-file',
+    data(
+      'node_modules/@fontsource/' +
+        f +
+        '/files/' +
+        f +
+        '-latin-' +
+        (f == 'jost' ? 400 : 500) +
+        '-normal.woff2',
+    ),
+  )
+fs.writeFileSync(
+  'Parchhai.html',
+  html +
+    '\n<!--\n' +
+    ['three', ...fonts.map((f) => '@fontsource/' + f)]
+      .map((f) => read('node_modules/' + f + '/LICENSE').replace(/--/g, '—'))
+      .join('\n') +
+    '\n-->',
+)
+fs.mkdirSync('docs', { recursive: true })
+fs.copyFileSync('Parchhai.html', 'docs/index.html')
