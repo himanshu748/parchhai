@@ -8,7 +8,7 @@ Turn the sun. Walk across the lake on your shadow. Each stone sinks as you leave
 
 Sail a folded letter through the lotus beds, then cross the lake on foot. Sixteen illustrated chapters tell the sisters’ story. Eight more puzzles tell two small stories, one before the flood and one on the way home. There’s also a daily lake and a folding table where you can make a puzzle for a friend. Play with touch, mouse or keyboard.
 
-[Play this build](https://parchhai-waterline.vercel.app/) &nbsp; / &nbsp; [YouTube trailer](https://youtu.be/jcAF_3R7UEw) &nbsp; / &nbsp; [1080p MP4](https://parchhai-waterline.vercel.app/gameplay.mp4) &nbsp; / &nbsp; [Original YC build](https://parchhai-lake.vercel.app/) &nbsp; / &nbsp; [How a Shadow Became a Bridge · 42 seconds](docs/making-of.mp4) &nbsp; / &nbsp; [Model credits](models/README.md)
+[Play this build](https://parchhai-waterline.vercel.app/) &nbsp; / &nbsp; [YouTube trailer](https://youtu.be/jcAF_3R7UEw) &nbsp; / &nbsp; [1080p MP4](https://parchhai-waterline.vercel.app/gameplay.mp4) &nbsp; / &nbsp; [YC listing](https://astra-games.ycombinator.com/g/parchhai-2ik) &nbsp; / &nbsp; [Original YC build](https://parchhai-lake.vercel.app/original/) &nbsp; / &nbsp; [How a Shadow Became a Bridge · 42 seconds](docs/making-of.mp4) &nbsp; / &nbsp; [Model credits](models/README.md)
 
 [Start at water level](https://parchhai-waterline.vercel.app/#water) and press **Cross**. Drag to look around the shrine. When your feet touch the next court the view returns overhead. A floating diya marks the stone that sank. The same link starts on the illustrated board if your browser lacks WebGL.
 
