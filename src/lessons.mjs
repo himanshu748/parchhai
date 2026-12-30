@@ -55,7 +55,9 @@ export function lessons(cells, chapter, current) {
     ],
     controls: [
       'Controls',
-      'Drag from the Keeper to a lamp, or tap to aim and tap again to cross. Hold Cross to preview. Hints and undo cost gold.',
+      pair
+        ? 'Drag from the Keeper to a lamp, or tap to aim and tap again to cross. Hold Cross to preview. Hints and undo cost gold.'
+        : 'Drag from the Keeper through one or two stones. Slide back to shorten. Release over water to cancel. Hints and undo cost gold.',
     ],
     keys: [
       'Keyboard',

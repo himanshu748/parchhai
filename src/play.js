@@ -21,7 +21,7 @@ import { lake } from './daily.mjs'
 import { illustrate, souvenir, boatCard } from './album.js'
 import { hideGallery, viewGallery } from './gallery.js'
 import { paint, breeze } from './city.js'
-import { levels, board, vectors, lamps, actor } from './levels.mjs'
+import { levels, board, vectors, lamps, actor, next } from './levels.mjs'
 import { setupBoard, fit, render, supportsFilm } from './stage.js'
 
 let storage
@@ -399,9 +399,13 @@ function locked() {
     controls.previewing
   )
 }
-// Remember one explicit turn just before landing. Never buffer a crossing.
+// A second landing requires a deliberate two-stone drag. A key press can
+// change direction only. Interruptions discard the unstarted leg.
 function clearTurn() {
-  if (walk) walk.turn = null
+  if (walk) {
+    walk.turn = null
+    walk.follow = null
+  }
 }
 window.addEventListener('blur', clearTurn)
 window.addEventListener('resize', clearTurn)
@@ -409,6 +413,7 @@ function aim(n) {
   if (walk) {
     const timeLeft = walk.start + walk.duration - performance.now()
     if (
+      !walk.follow &&
       !reduced &&
       !graphicsLost &&
       !document.hidden &&
@@ -426,19 +431,31 @@ function aim(n) {
   update()
   fx(run.target ? 614 : 304, 0.136)
 }
-function cross() {
+function cross(follow = null, linked = false) {
   if (locked()) return
   const move = run.begin()
   if (!move) return
   controls.cancel()
   walk = {
     move,
+    follow,
     from: actor(run.cells, run.route),
     step: 0,
     end: move.end,
     start: performance.now(),
     phase: 0,
-    duration: lens.view ? (move.long ? 1880 : 1430) : move.long ? 825 : 545,
+    duration:
+      follow || linked
+        ? move.long
+          ? 565
+          : 375
+        : lens.view
+          ? move.long
+            ? 1880
+            : 1430
+          : move.long
+            ? 825
+            : 545,
   }
   update()
   sound.cue('step', Math.sign(vectors[run.dir][0]))
@@ -723,9 +740,21 @@ function frame(now) {
         walk.end.kind === 'G' ? 'gate' : 'stone',
       )
       splash(bankPan(cells, walk.from, walk.end, 0), walk.move.long)
+      const follow = walk.follow
       walk = null
       overhead()
-      if (run.won) {
+      // Revalidate against the real landing before spending the second move.
+      // Both landings use the same save, gold, undo and replay paths as taps.
+      if (
+        follow &&
+        !locked() &&
+        !run.won &&
+        cells.players === 1 &&
+        next(cells, route, follow.d) === follow.to &&
+        run.turn(follow.d)
+      ) {
+        cross(null, true)
+      } else if (run.won) {
         const sunrise = !extra && stage === levels.length - 1
         finished = now + (sunrise && !reduced ? 2100 : 380)
         if (sunrise) {

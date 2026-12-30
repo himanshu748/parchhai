@@ -154,10 +154,11 @@ export function bindControls({
     const dx = e.clientX - x,
       dy = e.clientY - y
     if (handle && (dragging || Math.hypot(dx, dy) > 18)) {
-      const direction = handle.drop(e.clientX, e.clientY)
-      if (direction == null) return
-      aim(direction)
-      return cross()
+      const [first, second] = handle.drop(e.clientX, e.clientY)
+      if (!first) return
+      aim(first.d)
+      if (target() === first.to) cross(second)
+      return
     }
     if (Math.abs(dx) > 31 && Math.abs(dx) > Math.abs(dy) * 1.2)
       return aim(dir + Math.sign(dx))

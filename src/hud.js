@@ -35,6 +35,8 @@ export function refreshHud(run, { stage, extra, walk, finished, message }) {
         : 'Tap a stone to aim  ·  Tap again to cross'
   if (!walk && !goal && (!past.length || cells.knots))
     el('guide').textContent = 'Drag from the Keeper   ·   Or tap to aim'
+  if (!walk && !pair && !past.length && !goal && !extra)
+    el('guide').textContent = 'Drag through two stones  ·  Or tap to aim'
   if (risk) el('guide').textContent = 'Hold to preview  ·  Cross to go anyway'
   const info = []
   if (pair) info.push(blue ? 'Moon’s turn' : 'Sun’s turn')
@@ -124,7 +126,7 @@ export function refreshHud(run, { stage, extra, walk, finished, message }) {
       goal
         ? 'The bridge is lit. Press Cross.'
         : dir === 0
-          ? 'Tap the lamp or turn right once.'
+          ? 'Drag from Chutki through the lamp to the gate.'
           : 'Aim the shadow at the glowing lamp.',
     )
   if (extra?.boat && !count)

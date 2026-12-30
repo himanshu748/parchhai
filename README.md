@@ -70,7 +70,7 @@ Each solution records one bit per plain lamp, indicating whether the departure i
 
 Open **?** or press **Esc** to see a short illustrated lesson. It starts with the current chapter’s mechanic. On a marked stone it starts with the exit rule instead. The arrows turn pages. Use Resume or Esc to return to the board. Daily lakes and Paper Boats use the rules on their own maps.
 
-Drag from the Keeper and release on a highlighted stone to cross in one gesture. Drag clear of the halo into open water to cancel. For your first crossing, you can also tap the lamp in the middle, tap it again, then tap the domed gate. With a keyboard, press Right once and Space twice, waiting for each landing. The first chapter teaches you to cross. The second teaches you what it costs to leave.
+Drag from the Keeper and release on a highlighted stone to cross in one gesture. When travelling alone, drag through the centre of a lamp and onto a second stone to cross both in one stroke. Slide back to the first lamp to shorten the path. Both landings count separately, and Undo takes back one step at a time. The two sisters still take one turn each. Drag clear of the halo into open water to cancel. For your first crossing, you can also tap the lamp in the middle, tap it again, then tap the domed gate. With a keyboard, press Right once and Space twice, waiting for each landing. The first chapter teaches you to cross. The second teaches you what it costs to leave.
 
 A gold diya follows Sun and a blue one follows Moon. These floating lights show where stones used to be. You can stretch across the gap.
 
