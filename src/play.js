@@ -51,13 +51,17 @@ if (location.protocol === 'https:' || location.protocol === 'http:') {
   }
 }
 const thread = createThread()
-const lens = createLens((rotate) => {
-  dirty = true
-  if (rotate) return
-  controls.cancel()
-  paint(false, stage, !!lens.view)
-  update()
-}, locked)
+const lens = createLens(
+  (rotate) => {
+    dirty = true
+    if (rotate) return
+    controls.cancel()
+    paint(false, stage, !!lens.view)
+    update()
+  },
+  locked,
+  supportsFilm,
+)
 function overhead() {
   if (!lens.view) return
   lens.reset()
@@ -374,14 +378,15 @@ function update(message) {
   refreshHud(run, { stage, extra, walk, finished, message })
   thread.sync(run, !!finished)
   el('waterView').disabled = !!walk || !!finished
+  el('cross').title = lens.view
+    ? 'Cross at water level. Switch to Overhead to preview the next turn.'
+    : 'Tap to cross. Hold here or hold P to preview the next turn.'
   if (lens.view) {
-    el('guide').textContent = 'Drag to look around  ·  V for overhead'
-    if (run.rewind || el('cross').classList.contains('risk')) return
-    el('tip').textContent = walk
-      ? 'Follow the shadow.'
-      : run.target
-        ? 'Cross here to walk at water level.'
-        : 'Turn the sun until a bridge appears.'
+    el('guide').textContent = 'Turn & cross · Drag to look · Overhead to aim'
+    if (walk || finished || message || run.rewind || el('cross').classList.contains('risk'))
+      return
+    if (!run.target && el('tip').textContent.startsWith('Drag'))
+      el('tip').textContent = 'Turn the sun until a bridge appears.'
   }
 }
 function saveRun() {
@@ -742,7 +747,7 @@ function frame(now) {
       splash(bankPan(cells, walk.from, walk.end, 0), walk.move.long)
       const follow = walk.follow
       walk = null
-      overhead()
+      if (lens.landed(run.won)) paint(false, stage)
       // Revalidate against the real landing before spending the second move.
       // Both landings use the same save, gold, undo and replay paths as taps.
       if (

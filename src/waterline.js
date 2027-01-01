@@ -1,5 +1,6 @@
 import * as T from 'three'
-import { reflectionBudget } from './mirror.mjs'
+import { reflectionBudget, reflectionSize } from './mirror.mjs'
+import { lensFraming } from './framing.mjs'
 
 // A second, lower-resolution view reflects the actual moving geometry.
 // Draw it for a replay or a water-level crossing. Overhead picking stays stable.
@@ -75,24 +76,21 @@ export function waterline(scene) {
   ) => {
     const aspect = innerWidth / innerHeight
     budget.update(dt, !!orbit)
-    if (aspect < 1 && tex.width !== 270) tex.setSize(270, 480)
-    if (aspect >= 1 && tex.width !== 480) tex.setSize(480, 270)
+    const [width, height] = reflectionSize(aspect, budget.limited)
+    const resized = tex.width !== width || tex.height !== height
+    if (resized) tex.setSize(width, height)
     shot.aspect = aspect
     const yaw = orbit?.yaw ?? 0.49 * Math.sin(0.52 * t - 0.68)
     const pitch = orbit?.pitch ?? 0.19 + 0.091 * Math.sin(0.83 * t - 0.32)
     eye.set(Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch), Math.cos(yaw) * Math.cos(pitch))
     center.copy(player.position)
     center.y = 0.685
+    const { lead, distance } = lensFraming(aspect, !!orbit, t)
     if (target) {
-      const lead = Math.min(0.24, 0.15 / aspect)
       center.x += (target.p.x - player.position.x) * lead
       center.z += (target.p.z - player.position.z) * lead
     }
-    const dist = Math.max(
-      orbit ? 6.45 : 5.9 + 0.63 * Math.cos(t * 0.86),
-      (orbit ? 3.94 : 4.93) / aspect,
-    )
-    shot.position.copy(center).addScaledVector(eye, dist)
+    shot.position.copy(center).addScaledVector(eye, distance)
     shot.lookAt(center)
     shot.updateProjectionMatrix()
     shot.updateMatrixWorld()
@@ -113,6 +111,7 @@ export function waterline(scene) {
     uniforms.time.value = t
     uniforms.tint.value.set(waiting ? 0x102447 : 0x391633)
     const changed =
+      resized ||
       prevYaw !== yaw ||
       prevPitch !== pitch ||
       prevAspect !== aspect ||

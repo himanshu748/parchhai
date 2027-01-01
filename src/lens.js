@@ -1,9 +1,8 @@
 import { el } from './ui.js'
-import { supportsFilm } from './stage.js'
 
-// One crossing at a time. Orbit never changes the light direction or the
-// puzzle. Leaving the shot hands picking back to the overhead camera.
-export function createLens(onChange, locked) {
+// Keep the chosen view across landings. Orbit never changes the light
+// direction or the puzzle. Leaving the lens restores overhead picking.
+export function createLens(onChange, locked, supportsFilm) {
   const world = el('world'),
     button = el('waterView')
   let orbit = null,
@@ -43,15 +42,22 @@ export function createLens(onChange, locked) {
     world.addEventListener(name, release)
   window.addEventListener('blur', release)
   window.addEventListener('resize', release)
+  function reset() {
+    set(false)
+    button.hidden = !supportsFilm()
+  }
   return {
     toggle,
+    landed(won) {
+      release()
+      if (!won || !active) return false
+      reset()
+      return true
+    },
     release,
     get view() {
       return active
     },
-    reset() {
-      set(false)
-      button.hidden = !supportsFilm()
-    },
+    reset,
   }
 }

@@ -31,3 +31,11 @@ export function reflectionBudget() {
     },
   }
 }
+
+// Lower the reflection pass's pixel budget only after sustained slow live
+// gameplay. Keep the portrait/landscape aspect and the main scene untouched.
+export function reflectionSize(aspect, limited) {
+  const long = limited ? 320 : 480
+  const short = limited ? 180 : 270
+  return aspect < 1 ? [short, long] : [long, short]
+}

@@ -2,6 +2,8 @@
 
 # Parchhai
 
+**Astra preview branch.** The separately deployed edition is built from this source with `npm ci && npm run build` (output `dist/`). The original production and competition links below remain the existing edition. Run the build to regenerate the offline HTML for this revision.
+
 For seven monsoons you’ve lit a lamp for your sister. Tonight her window answers.
 
 Turn the sun. Walk across the lake on your shadow. Each stone sinks as you leave it. By the time the moon rises, the gap you made might be the only way home.
@@ -10,7 +12,7 @@ Sail a folded letter through the lotus beds, then cross the lake on foot. Sixtee
 
 [Play this build](https://parchhai-waterline.vercel.app/) &nbsp; / &nbsp; [YouTube trailer](https://youtu.be/jcAF_3R7UEw) &nbsp; / &nbsp; [1080p MP4](https://parchhai-waterline.vercel.app/gameplay.mp4) &nbsp; / &nbsp; [YC listing](https://astra-games.ycombinator.com/g/parchhai-2ik) &nbsp; / &nbsp; [Original YC build](https://parchhai-lake.vercel.app/original/) &nbsp; / &nbsp; [How a Shadow Became a Bridge · 42 seconds](docs/making-of.mp4) &nbsp; / &nbsp; [Model credits](models/README.md)
 
-[Start at water level](https://parchhai-waterline.vercel.app/#water) and press **Cross**. Drag to look around the shrine. When your feet touch the next court the view returns overhead. A floating diya marks the stone that sank. The same link starts on the illustrated board if your browser lacks WebGL.
+[Start at water level](https://parchhai-waterline.vercel.app/#water) and press **Cross**. Drag to look around the shrine. Keep crossing at water level using the turn arrows and Cross, or choose Overhead to see the whole board. A floating diya marks the stone that sank. The same link starts on the illustrated board if your browser lacks WebGL.
 
 Turn on sound for **Two Tugs**, an original score made with OpenAI Sound. On a first visit, steer the paper boat to three lamps or skip directly to chapter one. In the 3D version, look through the sandstone arch when the bells ring. Escape skips a cinematic and pauses a boat. Reduced motion skips the cinematics.
 
@@ -74,7 +76,7 @@ Drag from the Keeper and release on a highlighted stone to cross in one gesture.
 
 A gold diya follows Sun and a blue one follows Moon. These floating lights show where stones used to be. You can stretch across the gap.
 
-With WebGL, aim a bridge and choose **Water view** or press V. Drag to look around, then press Cross to walk with the Keeper. The view returns overhead when you land. Tap Overhead or press Escape to return without spending a move. Tap aiming and the hold preview work in the overhead view.
+With WebGL, aim a bridge and choose **Water view** or press V. Drag to look around, then press Cross to walk with the Keeper. The camera stays at water level between crossings until the chapter is complete. Turn the shadow with the arrow controls and cross. Tap Overhead, or press V or Escape, to return without spending a move. Tap aiming, the hold preview, and the hint, undo and rules views still use the overhead board.
 
 Choose 3D collection on the title screen to rotate the five models by dragging or using the arrow keys. Compare Paint, Clay and Wire to see the texture, surface and triangle structure.
 

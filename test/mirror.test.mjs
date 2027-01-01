@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { reflectionBudget } from '../src/mirror.mjs'
+import { reflectionBudget, reflectionSize } from '../src/mirror.mjs'
 test('Only sustained slow live frames trim reflections. View changes always redraw.', () => {
   const b = reflectionBudget()
   for (let i = 0; i < 15; i++) b.update(0.11, false)
@@ -24,4 +24,14 @@ test('A replay clears the slow live lens state', () => {
   assert.ok(b.limited)
   b.update(0.08, false)
   assert.equal(b.limited, false)
+})
+
+test('slow reflections shed 56% of pixels without reducing main view or replay quality', () => {
+  for (const aspect of [390 / 844, 16 / 9]) {
+    const full = reflectionSize(aspect, false)
+    const lean = reflectionSize(aspect, true)
+    assert.equal(full[0] / full[1], lean[0] / lean[1])
+    assert.equal(full[0] * full[1], 129600)
+    assert.equal(lean[0] * lean[1], 57600)
+  }
 })
