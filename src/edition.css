@@ -372,6 +372,19 @@ footer {
   right: calc(4vw + 110px);
   min-height: 44px;
 }
+#play #status::before {
+  content: '';
+  position: absolute;
+  inset: 1px -9px;
+  z-index: -1;
+  border: 1px solid #ffdb9336;
+  background: #171023ce;
+  border-radius: 13px;
+  pointer-events: none;
+}
+#play #status #count {
+  color: #fff4d6;
+}
 #play #tip {
   max-width: min(92vw, 34em);
   margin-inline: auto;

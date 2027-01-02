@@ -22,6 +22,10 @@ const styles = ['style', 'workshop', 'edition', 'river']
   .join('\n')
 const css = await transform(styles, { loader: 'css', minify: true })
 let template = read('src/index.html').replace('/*styles*/', () => css.code)
+// Reuse the paper boat already drawn in the title. No extra icon request.
+const boat = template.match(/<symbol id="origami" viewBox="([^"]+)">([\s\S]*?)<\/symbol>/)
+const icon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${boat[1]}">${boat[2]}</svg>`
+template = template.replace('parchhai-icon', 'data:image/svg+xml,' + encodeURIComponent(icon))
 for (const f of fonts) {
   const weight = f === 'jost' ? 400 : 500
   template = template.replace(

@@ -378,7 +378,7 @@ function chapterLetter(flawless) {
 }
 function update(message) {
   dirty = true
-  refreshHud(run, { stage, extra, walk, finished, message })
+  refreshHud(run, { stage, extra, walk, finished, message, water: !!lens.view })
   thread.sync(run, !!finished)
   el('waterView').disabled = !!walk || !!finished
   el('cross').title = lens.view
@@ -388,11 +388,8 @@ function update(message) {
     el('guide').textContent =
       (lens.view ? 'Drag to look' : 'Hold to preview') + '  ·  Hints & undo cost gold'
   } else if (lens.view) {
-    el('guide').textContent = walk || finished ? '' : 'Drag to look  ·  Overhead to aim'
-    if (walk || finished || message || run.rewind || el('cross').classList.contains('risk'))
-      return
-    if (!run.target && el('tip').textContent.startsWith('Drag'))
-      el('tip').textContent = 'Turn the sun until a bridge appears.'
+    if (!run.rewind)
+      el('guide').textContent = walk || finished ? '' : 'Drag to look  ·  Overhead to aim'
   }
 }
 function saveRun() {

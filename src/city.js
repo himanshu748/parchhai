@@ -68,7 +68,12 @@ function panorama(c) {
   const focal = [0.73, 0.56, 0.178, 0.76][act]
   const H = Math.max(h * 0.32, Math.min(w / 4.13, h * 0.43))
   const W = Math.max(w, H * 4.13)
-  const x = (w - W) * Math.max(0, Math.min(1, focal + [-0.09, 0.12, -0.21, 0.03][stage % 4]))
+  const x =
+    (w - W) *
+    Math.max(
+      0,
+      Math.min(1, focal + [low && stage === 0 ? -0.06 : -0.09, 0.12, -0.21, 0.03][stage % 4]),
+    )
   const y = h * 0.258 - H * levelY
   bank = y + H * levelY
   sun = x + W * focal

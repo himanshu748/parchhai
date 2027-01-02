@@ -4,6 +4,7 @@ export function reflectionBudget() {
   let delayed = 0,
     smooth = 0,
     lastLimited,
+    reused = false,
     last = -Infinity
   return {
     update(seconds, live) {
@@ -24,14 +25,21 @@ export function reflectionBudget() {
       return delayed >= 4
     },
     refresh(t, changed) {
-      // Slow lamp sway and idle breathing can share one sample for two
-      // idle frames. The surface shader and main view still run every frame.
-      const interval = this.limited ? 0.11 : 0.055
-      if (changed || this.limited !== lastLimited || t < last || t - last >= interval) {
+      // Low-frequency breathing can share an idle sample. Even on a very
+      // slow device, reuse once before refreshing. Changes still draw now.
+      const interval = this.limited ? 0.19 : 0.098
+      if (
+        changed ||
+        this.limited !== lastLimited ||
+        t < last ||
+        (reused && t - last >= interval)
+      ) {
+        reused = false
         lastLimited = this.limited
         last = t
         return true
       }
+      reused = true
       return false
     },
   }

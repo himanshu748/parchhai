@@ -46,7 +46,9 @@ export function floatingLamps(scene, shot, level) {
     for (const tile of tiles) {
       if (tile.sink <= 0.8 || !tile.departed) continue
       const phase = t * 1.8 + tile.id * 2.17
-      const size = T.MathUtils.smoothstep(tile.sink, 0.8, 1)
+      const size =
+        T.MathUtils.smoothstep(tile.sink, 0.8, 1) *
+        Math.min(1.56, Math.max(1, shot.position.distanceTo(tile.p) / 6))
       pose.position.copy(tile.p)
       pose.position.x += 0.13 * Math.sin(phase * 0.7)
       pose.position.y = level + 0.015 + 0.014 * Math.sin(phase)

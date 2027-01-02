@@ -186,18 +186,18 @@ export function waterline(scene) {
       const travel =
         (center.x - anchor.x) * Math.cos(yaw) - (center.z - anchor.z) * Math.sin(yaw)
       const lateral = distance * Math.sin(yaw - anchor.yaw) - travel
-      const x = 8.5 * Math.tanh(lateral / 6)
+      const x = 15.4 * Math.tanh(lateral / 6)
       const y = -4.3 * Math.tanh((pitch - 0.19) * 6)
       if (opening) {
         // Use the same crop and transform as the first panorama.
         const ratio = Math.max(1, (0.32 * 4.13) / aspect)
         uniforms.sun.value.set(
-          0.5 + 1.19 * (0.14 + 0.09 * ratio) + x / 100,
-          0.848 - y / 100,
+          0.5 + 1.32 * (0.17 + 0.06 * ratio) + x / 100,
+          0.858 - y / 100,
           aspect,
         )
       }
-      const transform = `translate(${x.toFixed(3)}%,${y.toFixed(3)}%) scale(1.19)`
+      const transform = `translate(${x.toFixed(3)}%,${y.toFixed(3)}%) scale(1.32)`
       if (sky.style.getPropertyValue('--bank') !== transform) {
         sky.style.setProperty('--bank', transform)
         air.style.setProperty('--bank', transform)

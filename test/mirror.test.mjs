@@ -12,7 +12,8 @@ test('Only sustained slow live frames trim reflections. View changes always redr
   assert.equal(b.refresh(1, false), true)
   assert.equal(b.refresh(1.07, false), false)
   assert.equal(b.refresh(1.08, true), true)
-  assert.equal(b.refresh(1.21, false), true)
+  assert.equal(b.refresh(1.21, false), false)
+  assert.equal(b.refresh(1.31, false), true)
   assert.equal(b.refresh(0, false), true)
   for (let i = 0; i < 30; i++) b.update(0.032, true)
   assert.equal(b.limited, false)
@@ -36,13 +37,24 @@ test('slow reflections shed 56% of pixels without reducing main view or replay q
   }
 })
 
-test('stationary full quality reuses one frame, and movement or time reset breaks reuse', () => {
+test('stationary full quality reuses idle frames, and movement or time reset breaks reuse', () => {
   const b = reflectionBudget()
   assert.equal(b.refresh(1, false), true)
   assert.equal(b.refresh(1.033, false), false)
-  assert.equal(b.refresh(1.066, false), true)
-  assert.equal(b.refresh(1.08, true), true)
-  assert.equal(b.refresh(1.09, true), true)
+  assert.equal(b.refresh(1.066, false), false)
+  assert.equal(b.refresh(1.099, false), true)
+  assert.equal(b.refresh(1.11, true), true)
+  assert.equal(b.refresh(1.12, true), true)
   assert.equal(b.refresh(0, false), true)
   assert.equal(b.refresh(0, false), false)
+})
+
+test('a slow idle renderer skips a second clear even on very long frames', () => {
+  const b = reflectionBudget()
+  for (let i = 0; i < 5; i++) b.update(0.15, true)
+  assert.deepEqual(
+    [1, 1.6, 2.2, 2.8].map((t) => b.refresh(t, false)),
+    [true, false, true, false],
+  )
+  assert.equal(b.refresh(2.81, true), true)
 })

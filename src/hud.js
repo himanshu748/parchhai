@@ -1,10 +1,10 @@
 import { stitches } from './knots.mjs'
-import { el } from './ui.js'
+import { el, focusMode } from './ui.js'
 import { actor, distance, lamps, remaining, next, stranded, vectors } from './levels.mjs'
 export function tip(message) {
   el('tip').textContent = message
 }
-export function refreshHud(run, { stage, extra, walk, finished, message }) {
+export function refreshHud(run, { stage, extra, walk, finished, message, water }) {
   const { cells, route, past, dir, rewind } = run
   const q = actor(cells, route),
     count = lamps(cells, route),
@@ -57,7 +57,7 @@ export function refreshHud(run, { stage, extra, walk, finished, message }) {
   if (finished || message) return tip(message || 'The gate opens.')
   if (walk) return tip(long ? 'The last light stretches over water.' : 'Follow the shadow.')
   if (!vectors.some((_, d) => next(cells, route, d))) {
-    if (!rewind) showRewind(run)
+    showRewind(run)
     return tip(
       rings && done < rings.length
         ? 'An open ring remains. Try another path.'
@@ -129,9 +129,11 @@ export function refreshHud(run, { stage, extra, walk, finished, message }) {
     return tip(
       goal
         ? 'Cross your shadow to the lamp.'
-        : dir === 0
-          ? 'Drag from Chutki through the lamp to the gate.'
-          : 'Aim the shadow at the glowing lamp.',
+        : water
+          ? 'Turn the sun until a bridge appears.'
+          : dir === 0
+            ? 'Drag from Chutki through the lamp to the gate.'
+            : 'Aim the shadow at the glowing lamp.',
     )
   if (extra?.boat && !count)
     return tip(
@@ -147,7 +149,12 @@ export function refreshHud(run, { stage, extra, walk, finished, message }) {
           ? 'Save one stretch for an empty gap.'
           : 'Leave + straight and × diagonally.',
     )
-  if (!count && stage === 8) return tip('Tap the upper left lamp to stretch across the gap.')
+  if (!count && stage === 8)
+    return tip(
+      water
+        ? 'Aim for the upper left lamp in Overhead.'
+        : 'Tap the upper left lamp to stretch across the gap.',
+    )
   if (!count && stage === 12) return tip('Tara takes the next turn. Follow the diamond.')
   if (!count && stage === 14) return tip('Both Keepers share one long shadow.')
   if (!count && stage === 10) return tip('You can stretch across a stone after it sinks.')
@@ -155,13 +162,21 @@ export function refreshHud(run, { stage, extra, walk, finished, message }) {
   if (goal?.kind === 'x') return tip('The blue × casts diagonally when you leave it.')
   if (goal?.kind === '+') return tip('The gold + casts straight when you leave it.')
   if (stage === 1 && !count) return tip('Light every lamp. Each stone sinks behind you.')
-  tip(goal ? 'Cross to collect the lamp.' : 'Aim at a lamp or tap it to turn.')
+  tip(
+    goal
+      ? 'Cross to collect the lamp.'
+      : water
+        ? 'Use the arrows to turn the sun.'
+        : 'Aim at a lamp or tap it to turn.',
+  )
 }
 export function showRewind(run) {
   const rewind = run.rewind || run.recovery()
   el('reclaim').textContent = 'Rewind ' + rewind + (rewind === 1 ? ' move' : ' moves') + ' ↶'
   el('fresh').hidden = el('reclaim').hidden = !rewind
-  el('guide').textContent = 'Rewind to a way through  ·  R to restart'
+  el('guide').textContent = focusMode.keyboard
+    ? 'Rewind to a way through  ·  R to restart'
+    : 'Rewind to continue  ·  Restart for gold'
 }
 
 export function explainHint(run, path) {
