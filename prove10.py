@@ -30,7 +30,7 @@ with sync_playwright() as p:
   print('Surface renders',layers)
   pg.click('#nextModel')
  pg.click('#dismiss')
- pg.click('#start');pg.click('#riverSkip')
+ pg.click('#nightPost');pg.click('#riverSkip')
  pg.wait_for_selector('#play')
  pg.click('#right');pg.click('#cross');pg.wait_for_selector('#cross:enabled');pg.click('#cross');pg.wait_for_selector('#postcard')
  assert not errors,errors

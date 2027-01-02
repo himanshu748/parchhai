@@ -1,5 +1,6 @@
 import * as T from 'three'
 import { reflectionBudget, reflectionSize } from './mirror.mjs'
+import { floatingLamps } from './diyas.js'
 import { lensFraming } from './framing.mjs'
 
 // A second, lower-resolution view reflects the actual moving geometry.
@@ -55,6 +56,11 @@ export function waterline(scene) {
   const surface = new T.Mesh(new T.PlaneGeometry(80, 80), mat)
   surface.rotation.x = -Math.PI / 2
   const level = -0.8
+  const lamps = floatingLamps(scene, shot, level)
+  const haze = new T.Fog()
+  const sky = document.getElementById('sky')
+  const air = document.getElementById('air')
+  surface.renderOrder = -1
   surface.position.y = level
   surface.visible = false
   scene.add(surface)
@@ -73,6 +79,8 @@ export function waterline(scene) {
     waitingFoot,
     dt,
     count,
+    age,
+    moving,
   ) => {
     const aspect = innerWidth / innerHeight
     budget.update(dt, !!orbit)
@@ -81,19 +89,50 @@ export function waterline(scene) {
     if (resized) tex.setSize(width, height)
     shot.aspect = aspect
     const yaw = orbit?.yaw ?? 0.49 * Math.sin(0.52 * t - 0.68)
-    const pitch = orbit?.pitch ?? 0.19 + 0.091 * Math.sin(0.83 * t - 0.32)
+    // Descend into the shot without delaying input. Ease the camera's lead
+    // back in after a landing, so the next target can't pull it away at once.
+    const approach = orbit ? T.MathUtils.smoothstep(orbit.approach, 0, 1) : 0
+    if (orbit) orbit.approach = Math.max(0, orbit.approach - dt)
+    const pitch = orbit
+      ? orbit.pitch + approach * 0.11
+      : 0.19 + 0.091 * Math.sin(0.83 * t - 0.32)
     eye.set(Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch), Math.cos(yaw) * Math.cos(pitch))
     center.copy(player.position)
-    center.y = 0.685
-    const { lead, distance } = lensFraming(aspect, !!orbit, t)
-    if (target) {
-      center.x += (target.p.x - player.position.x) * lead
-      center.z += (target.p.z - player.position.z) * lead
-    }
+    center.y = orbit ? 0.45 : 0.685
+    const dx = target ? target.p.x - center.x : 0
+    const dz = target ? target.p.z - center.z : 0
+    const framing = lensFraming(
+      aspect,
+      !!orbit,
+      t,
+      dx * Math.cos(yaw) - dz * Math.sin(yaw),
+      -dx * eye.x - dz * eye.z,
+    )
+    const lead = orbit ? framing.lead * T.MathUtils.smoothstep(age, 0.1, 0.68) : framing.lead
+    const distance = framing.distance * (1 + approach * 0.16)
+    center.x += dx * lead
+    center.z += dz * lead
     shot.position.copy(center).addScaledVector(eye, distance)
     shot.lookAt(center)
     shot.updateProjectionMatrix()
     shot.updateMatrixWorld()
+    lamps(tiles, t)
+    if (orbit) {
+      // A finite painted backdrop: project the camera's orbit and tracking
+      // motion onto the far bank. Move window lights with their reflections.
+      orbit.origin ??= { x: center.x, z: center.z, yaw }
+      const anchor = orbit.origin
+      const travel =
+        (center.x - anchor.x) * Math.cos(yaw) - (center.z - anchor.z) * Math.sin(yaw)
+      const lateral = distance * Math.sin(yaw - anchor.yaw) - travel
+      const x = 8.5 * Math.tanh(lateral / 6)
+      const y = -4.3 * Math.tanh((pitch - 0.19) * 6)
+      const transform = `translate(${x.toFixed(3)}%,${y.toFixed(3)}%) scale(1.19)`
+      if (sky.style.getPropertyValue('--bank') !== transform) {
+        sky.style.setProperty('--bank', transform)
+        air.style.setProperty('--bank', transform)
+      }
+    }
     for (const c of tiles) {
       if (c === current || (!orbit && c === target)) continue
       const dx = c.p.x - center.x,
@@ -104,13 +143,19 @@ export function waterline(scene) {
         Math.abs(dx * eye.z - dz * eye.x) < (orbit ? 1.07 : 1.4) &&
         !(c === target && c.kind !== 'G')
       ) {
-        c.tower.visible = c.shade.visible = false
+        // The arch may block the Keeper from behind. Its landing must
+        // still carry the bridge when the camera looks back at the trail.
+        if (c.portal) c.portal.visible = false
+        else c.tower.visible = c.shade.visible = false
         if (c === waiting) waitingFoot.visible = twin.visible = false
       }
     }
     uniforms.time.value = t
     uniforms.tint.value.set(waiting ? 0x102447 : 0x391633)
     const changed =
+      !orbit ||
+      moving ||
+      age < 1 ||
       resized ||
       prevYaw !== yaw ||
       prevPitch !== pitch ||
@@ -118,7 +163,7 @@ export function waterline(scene) {
       prevBoard !== tiles ||
       prevTarget !== target ||
       prevCount !== count ||
-      previousEye.distanceToSquared(shot.position) > 0.0025
+      previousEye.distanceToSquared(shot.position) > 1e-10
     if (budget.refresh(t, changed)) {
       previousEye.copy(shot.position)
       prevYaw = yaw
@@ -159,10 +204,21 @@ export function waterline(scene) {
         renderer.clippingPlanes = oldPlanes
       }
     }
+    // Cut the submerged masonry at the same plane as its mirror. Haze
+    // starts beyond the Keeper so portrait and landscape retain contrast.
+    const planes = renderer.clippingPlanes,
+      fog = scene.fog
+    haze.color.set(waiting ? 0x475178 : 0xa05d56)
+    haze.near = distance + 0.4
+    haze.far = distance + 18
+    scene.fog = haze
+    renderer.clippingPlanes = clipPlane
     surface.visible = true
     try {
       batches.draw(renderer, shot)
     } finally {
+      scene.fog = fog
+      renderer.clippingPlanes = planes
       surface.visible = false
     }
   }

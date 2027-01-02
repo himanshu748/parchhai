@@ -81,7 +81,7 @@ with sync_playwright() as api:
                 assert page.is_hidden("#dialog")
             else:
                 if mode != "late":
-                    page.tap("#start")
+                    page.tap("#nightPost")
                     page.wait_for_selector("#riverCanvas")
                     page.touchscreen.tap(121, 540)
                     page.wait_for_function(

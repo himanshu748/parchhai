@@ -66,7 +66,7 @@
           Tonight, her window answered.
         </p>
         <button id="start" class="primary">
-          <span>Begin journey</span>
+          <span>Cross the lake</span>
           <svg><use href="#arrow" /></svg>
         </button>
         <div class="sublinks">
@@ -135,7 +135,7 @@
       </div>
     </section>
     <nav>
-      <label id="audioState" for="sound">Sound off</label>
+      <label id="audioState" for="sound">Enable sound</label>
       <button id="sound" class="disc" title="Turn on sound" aria-label="Turn on sound">
         <svg><use href="#mute" /></svg>
       </button>
@@ -198,8 +198,15 @@
         <div id="tip" role="status"></div>
         <button id="reclaim" hidden></button>
         <button id="fresh" title="Start over for gold (R)" hidden>Restart for gold</button>
+        <span id="goldCost" hidden>Hints and undo cost gold for this run.</span>
         <div id="controls">
-          <button id="undoBtn" class="disc" title="Undo (Z)" aria-label="Undo">
+          <button
+            id="undoBtn"
+            class="disc"
+            title="Undo (Z) · forfeits gold for this run"
+            aria-label="Undo"
+            aria-describedby="goldCost"
+          >
             <svg><use href="#undo" /></svg>
           </button>
           <button
@@ -231,6 +238,7 @@
             class="disc"
             title="Hint (H) · forfeits gold for this run"
             aria-label="Hint"
+            aria-describedby="goldCost"
           >
             <svg><use href="#hint" /></svg>
           </button>

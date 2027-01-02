@@ -1,4 +1,4 @@
-import { el } from './ui.js'
+import { el, reduced } from './ui.js'
 
 // Keep the chosen view across landings. Orbit never changes the light
 // direction or the puzzle. Leaving the lens restores overhead picking.
@@ -8,7 +8,13 @@ export function createLens(onChange, locked, supportsFilm) {
   let orbit = null,
     active = null
   function set(enabled) {
-    active = enabled ? { yaw: innerWidth < innerHeight ? -0.43 : -0.21, pitch: 0.19 } : null
+    active = enabled
+      ? {
+          yaw: innerWidth < innerHeight ? -0.43 : -0.21,
+          pitch: 0.19,
+          approach: reduced ? 0 : 1,
+        }
+      : null
     orbit = null
     document.body.classList.toggle('closeup', enabled)
     button.setAttribute('aria-pressed', String(enabled))
@@ -48,6 +54,9 @@ export function createLens(onChange, locked, supportsFilm) {
   }
   return {
     toggle,
+    open() {
+      if (supportsFilm()) set(true)
+    },
     landed(won) {
       release()
       if (!won || !active) return false

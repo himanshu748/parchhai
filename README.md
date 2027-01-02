@@ -2,19 +2,19 @@
 
 # Parchhai
 
-**Astra preview branch.** The separately deployed edition is built from this source with `npm ci && npm run build` (output `dist/`). The original production and competition links below remain the existing edition. Run the build to regenerate the offline HTML for this revision.
+**Local Astra review.** Run `npm ci && npm run build` and open `Parchhai.html` for this revision. The links below point to earlier public editions.
 
 For seven monsoons you’ve lit a lamp for your sister. Tonight her window answers.
 
 Turn the sun. Walk across the lake on your shadow. Each stone sinks as you leave it. By the time the moon rises, the gap you made might be the only way home.
 
-Sail a folded letter through the lotus beds, then cross the lake on foot. Sixteen illustrated chapters tell the sisters’ story. Eight more puzzles tell two small stories, one before the flood and one on the way home. There’s also a daily lake and a folding table where you can make a puzzle for a friend. Play with touch, mouse or keyboard.
+Cross the lake on foot or sail a folded letter through the lotus beds. Sixteen illustrated chapters tell the sisters’ story. Eight more puzzles tell two small stories, one before the flood and one on the way home. There’s also a daily lake and a folding table where you can make a puzzle for a friend. Play with touch, mouse or keyboard.
 
-[Play this build](https://parchhai-waterline.vercel.app/) &nbsp; / &nbsp; [YouTube trailer](https://youtu.be/jcAF_3R7UEw) &nbsp; / &nbsp; [1080p MP4](https://parchhai-waterline.vercel.app/gameplay.mp4) &nbsp; / &nbsp; [YC listing](https://astra-games.ycombinator.com/g/parchhai-2ik) &nbsp; / &nbsp; [Original YC build](https://parchhai-lake.vercel.app/original/) &nbsp; / &nbsp; [How a Shadow Became a Bridge · 42 seconds](docs/making-of.mp4) &nbsp; / &nbsp; [Model credits](models/README.md)
+[Public preview](https://parchhai-waterline.vercel.app/) &nbsp; / &nbsp; [YouTube trailer](https://youtu.be/jcAF_3R7UEw) &nbsp; / &nbsp; [1080p MP4](https://parchhai-waterline.vercel.app/gameplay.mp4) &nbsp; / &nbsp; [YC listing](https://astra-games.ycombinator.com/g/parchhai-2ik) &nbsp; / &nbsp; [Original YC build](https://parchhai-lake.vercel.app/original/) &nbsp; / &nbsp; [How a Shadow Became a Bridge · 42 seconds](docs/making-of.mp4) &nbsp; / &nbsp; [Model credits](models/README.md)
 
 [Start at water level](https://parchhai-waterline.vercel.app/#water) and press **Cross**. Drag to look around the shrine. Keep crossing at water level using the turn arrows and Cross, or choose Overhead to see the whole board. A floating diya marks the stone that sank. The same link starts on the illustrated board if your browser lacks WebGL.
 
-Turn on sound for **Two Tugs**, an original score made with OpenAI Sound. On a first visit, steer the paper boat to three lamps or skip directly to chapter one. In the 3D version, look through the sandstone arch when the bells ring. Escape skips a cinematic and pauses a boat. Reduced motion skips the cinematics.
+Turn on sound for **Two Tugs**, an original score made with OpenAI Sound. Choose **Cross the lake** to start with the shadow bridge ready. Choose **Night Post** for the boat prologue. In the 3D version, look through the sandstone arch when the bells ring. Escape skips a cinematic and pauses a boat. Reduced motion skips the cinematics.
 
 Try **Paper Boats → Routes** to compare the five ways out of the opening example. Step through the diagrams to see where the proposed sign cuts off a path. Then choose **Make unique** and test the remaining route yourself.
 
@@ -32,7 +32,7 @@ Choose **Watch crossing** after a win for a water-level replay of the actual rou
 
 ## Night Post
 
-Begin journey puts you at the helm of a paper boat. Tap the glowing diya, drag across the lake or steer with the arrow keys or WASD. The next light flares when you arrive. Lotus stems slow the boat. A steady hand can follow the current to a clean passage. Press P or Escape to pause.
+**Night Post** puts you at the helm of a paper boat. Tap the glowing diya, drag across the lake or steer with the arrow keys or WASD. The next light flares when you arrive. Lotus stems slow the boat. A steady hand can follow the current to a clean passage. Press P or Escape to pause.
 
 **Cross on foot** starts the first chapter after your letter arrives. **Skip to chapter 1** goes straight to the puzzles. A saved crossing takes priority the next time you play. Choose [Night Post](https://parchhai-waterline.vercel.app/#river) from the cover for three deliveries with their own currents, letters and local best times.
 
@@ -72,7 +72,7 @@ Each solution records one bit per plain lamp, indicating whether the departure i
 
 Open **?** or press **Esc** to see a short illustrated lesson. It starts with the current chapter’s mechanic. On a marked stone it starts with the exit rule instead. The arrows turn pages. Use Resume or Esc to return to the board. Daily lakes and Paper Boats use the rules on their own maps.
 
-Drag from the Keeper and release on a highlighted stone to cross in one gesture. When travelling alone, drag through the centre of a lamp and onto a second stone to cross both in one stroke. Slide back to the first lamp to shorten the path. Both landings count separately, and Undo takes back one step at a time. The two sisters still take one turn each. Drag clear of the halo into open water to cancel. For your first crossing, you can also tap the lamp in the middle, tap it again, then tap the domed gate. With a keyboard, press Right once and Space twice, waiting for each landing. The first chapter teaches you to cross. The second teaches you what it costs to leave.
+In Overhead, drag from the Keeper and release on a highlighted stone to cross in one gesture. When travelling alone, drag through the centre of a lamp and onto a second stone to cross both in one stroke. Slide back to the first lamp to shorten the path. Both landings count separately, and Undo takes back one step at a time. The two sisters still take one turn each. Drag clear of the halo into open water to cancel. From **Cross the lake**, press Cross or Space once for the lamp and again for the gate. In the chapter selector version of First Light, first turn right once to aim. The first chapter teaches you to cross. The second teaches you what it costs to leave.
 
 A gold diya follows Sun and a blue one follows Moon. These floating lights show where stones used to be. You can stretch across the gap.
 
@@ -149,6 +149,7 @@ For browser tests install Python Playwright and its Chromium browser. Optionally
 | python campaign.py | Finish 16 chapters through the hint controls and verify all route traces. |
 | python lessons.py | Check illustrated chapters and navigation with touch and keyboard across five sizes. |
 | python waterline.py | Check the replay camera, turn timing, resizing, pause and save isolation. |
+| python crossing_review.py | Check direct entry, sound choice, orbit, gate timing, reduced motion and Canvas 2D. |
 | python first_light.py | Launch at water level and on Canvas, confirm audio output and mute, and earn gold. |
 | python mending.py | Earn and spend stretches, rewind a dead end, test a late turn and win all four new patterns. |
 | python wake.py | Race a saved boat, compare splits, retry, resize and reload with and without reduced motion. |

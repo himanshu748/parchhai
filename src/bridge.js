@@ -1,16 +1,19 @@
 import * as T from 'three'
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
 const pi = Math.PI
 const basic = (color) => new T.MeshBasicMaterial({ color, side: T.DoubleSide })
 export function createBridge() {
   const bridge = new T.Group()
-  function block(x, y, z, w, b, d, color) {
-    const m = new T.Mesh(new T.BoxGeometry(w, b, d), basic(color))
+  function block(x, y, z, w, b, material) {
+    const m = new T.Mesh(new RoundedBoxGeometry(w, b, 1, 1, b * 0.28), material)
     m.position.set(x, y, z)
     bridge.add(m)
     return m
   }
-  block(0, -0.004, 0.5, 0.49, 0.174, 1, 0x161326)
-  const rails = [-0.255, 0.255].map((x) => block(x, 0.085, 0.5, 0.025, 0.018, 1, 0xffdb92))
+  const backing = new T.MeshStandardMaterial({ color: 0x35203e, roughness: 0.72 })
+  block(0, 0.026, 0.5, 0.49, 0.114, backing)
+  const braid = new T.MeshStandardMaterial({ metalness: 0.44, roughness: 0.34 })
+  for (const x of [-0.251, 0.251]) block(x, 0.084, 0.5, 0.032, 0.026, braid)
   // The red thread from the sisters’ shawl runs through a woven indigo band.
   // All repeats share one texture and one draw, including on long crossings.
   const weave = document.createElement('canvas')
@@ -44,7 +47,13 @@ export function createBridge() {
   fabric.repeat.y = 7
   const ribbon = new T.Mesh(
     new T.PlaneGeometry(0.485, 1),
-    new T.MeshBasicMaterial({ map: fabric }),
+    new T.MeshStandardMaterial({
+      map: fabric,
+      roughness: 0.87,
+      emissiveMap: fabric,
+      emissive: 0xffd2ae,
+      emissiveIntensity: 0.22,
+    }),
   )
   ribbon.position.set(0, 0.085, 0.5)
   ribbon.rotation.x = -pi / 2
@@ -58,10 +67,33 @@ export function createBridge() {
     steps.add(m)
   }
 
-  function pose({ origin, angle, direction, spacing, long, showSteps, t }) {
-    if (!bridge.visible) return
-    for (const rail of rails) rail.material.color.set(long ? 0x65ecff : 0xffdb92)
-    fabric.repeat.y = (long ? 2 : 1) * (direction % 2 ? 9 : 6)
+  let source, destination, elapsed
+  function pose({
+    origin,
+    target,
+    angle,
+    direction,
+    spacing,
+    long,
+    showSteps,
+    t,
+    dt,
+    reveal,
+  }) {
+    if (source !== origin || destination !== target) elapsed = 0
+    source = origin
+    destination = target
+    bridge.visible = !!target
+    if (!target) return
+    elapsed += dt
+    // Anchor the pattern at the near end while the seam runs out. A move
+    // can start immediately, even in the first frame of the reveal.
+    const length = reveal ? T.MathUtils.smoothstep(elapsed, 0, 0.43) : 1
+    braid.color.set(long ? 0x65ecff : 0xffcf75)
+    braid.emissive.copy(braid.color)
+    braid.emissiveIntensity = 0.46 + (1 - length) * 0.54
+    fabric.repeat.y = length * (long ? 2 : 1) * (direction % 2 ? 9 : 6)
+    fabric.offset.y = -fabric.repeat.y
     bridge.position.copy(origin)
     bridge.rotation.y = pi - angle
     // Leave room on the landing for the Keeper’s feet and contact shadow.
@@ -71,6 +103,7 @@ export function createBridge() {
       (spacing * (long ? 2 : 1)) /
         Math.max(Math.abs(Math.cos(angle)), Math.abs(Math.sin(angle))) -
       0.68
+    bridge.scale.z *= Math.max(0.001, length)
     steps.visible = showSteps
     steps.position.z = (t * 0.22) % 0.28
   }

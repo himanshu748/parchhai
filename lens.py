@@ -63,9 +63,9 @@ with sync_playwright() as api:
     p.evaluate("advance(6)")
     shot("crossing")
     p.evaluate("advance(9)")
-    assert p.get_attribute("#waterView", "aria-pressed") == "false"
+    assert p.get_attribute("#waterView", "aria-pressed") == "true"
     assert p.text_content("#count").startswith("1 / 1")
-    p.evaluate("advance(2,'waterView');advance(19,'cross')")
+    p.evaluate("advance(20,'cross')")
     assert p.is_visible("#postcard") and "Gold" in p.text_content("#overline")
     assert not errors, errors
     print("Camera orbit, resize, two water-level crossings and gold passed.")

@@ -95,3 +95,14 @@ test('manual overhead and unsupported WebGL preserve the original non-water inte
   assert.equal(unsupported.lens.view, null)
   assert.deepEqual(unsupported.changes, [])
 })
+
+test('entry can frame the opening during a fade without synthesizing a toggle', () => {
+  const { lens, lock, changes } = fixture()
+  lock(true)
+  lens.open()
+  assert.equal(lens.view.approach, 1)
+  assert.deepEqual(changes, [])
+  const unsupported = fixture({ supported: false })
+  unsupported.lens.open()
+  assert.equal(unsupported.lens.view, null)
+})

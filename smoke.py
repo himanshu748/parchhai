@@ -18,7 +18,7 @@ with sync_playwright() as pw:
   assert p.inner_text('#heading')==item
   touch('nextModel')
  touch('dismiss')
- touch('sound');touch('start');touch('riverSkip');ready()
+ touch('sound');touch('nightPost');touch('riverSkip');ready()
  touch('right');touch('cross');ready();touch('undoBtn');ready()
  assert p.inner_text('#count')=='0 / 1 LAMP'
  for level in range(16):

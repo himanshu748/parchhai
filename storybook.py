@@ -32,7 +32,7 @@ with sync_playwright() as pw, tempfile.TemporaryDirectory() as scratch:
     tap('chapters')
     assert p.is_disabled('#readStory')
     tap('dismiss')
-    tap('start');tap('riverSkip')
+    tap('nightPost');tap('riverSkip')
     wait('#help:enabled')
     # Aim, drag vertically, right click and turn away. None should move.
     p.touchscreen.tap(270,450)

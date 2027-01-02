@@ -32,7 +32,7 @@ with sync_playwright() as pw:
     if os.getenv('PRINT_DIR'):
         event.value.save_as(Path(os.environ['PRINT_DIR'])/'Parchhai-Atlas.png')
     click('dismiss')
-    click('start');click('riverSkip')
+    click('nightPost');click('riverSkip')
     wait('#play')
     click('right')
     click('cross')

@@ -341,17 +341,64 @@ footer {
 #eyes {
   filter: drop-shadow(0 2px 4px #140d26);
 }
+/* Keep the title's sound choice visible on touch screens, too. */
+#home:not([hidden]) ~ nav #audioState {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding-left: 12px;
+}
+#home:not([hidden]) ~ nav {
+  padding-left: 0;
+  gap: 7px;
+}
+@media (max-height: 700px) and (max-aspect-ratio: 1/1) {
+  #home #logo h1 {
+    top: max(56px, 9vh);
+    font-size: min(17vw, 8.5vh);
+  }
+  #home #logo .kicker {
+    top: max(109px, 19vh);
+  }
+}
+
+/* Header controls occupy one row. On narrow screens, the second row
+   pairs the trail on the left with the camera on the right. */
+#play {
+  --hud-top: max(env(safe-area-inset-top), 4vh);
+}
+#play #status {
+  top: var(--hud-top);
+  right: calc(4vw + 110px);
+  min-height: 44px;
+}
+#play #tip {
+  max-width: min(92vw, 34em);
+  margin-inline: auto;
+  font-size: clamp(18px, min(5.1vw, 2.9vh), 30px);
+}
+#play #guide {
+  min-height: 1.45em;
+  letter-spacing: 0.13em;
+}
+#play #controls button {
+  min-height: 44px;
+  min-width: 44px;
+}
+#play #controls #cross {
+  min-height: max(44px, var(--size));
+}
 #waterView {
   position: absolute;
   right: 4vw;
-  top: calc(max(env(safe-area-inset-top), 4vh) + var(--size) + 12px);
+  top: calc(var(--hud-top) + 54px);
   border: 1px solid #f8ce865c;
   background: #15101dc7;
   text-transform: uppercase;
   font: 11px J;
   letter-spacing: 0.13em;
   padding: 0 15px;
-  height: 40px;
+  height: 44px;
   gap: 8px;
   color: #ffe5b4;
   border-radius: 32px;
@@ -369,14 +416,58 @@ footer {
     font-size: 9px;
     gap: 5px;
     padding: 0 10px;
-    height: 36px;
-    top: calc(max(env(safe-area-inset-top), 4vh) + 51px);
+    min-width: 96px;
+  }
+}
+@media (max-width: 680px) {
+  #play header {
+    gap: 8px;
+    max-width: calc(92vw - 106px);
+  }
+  #play #num {
+    display: block;
+    font-size: clamp(9px, 2.5vw, 10px);
+    letter-spacing: 0.1em;
+  }
+  #play #name {
+    font-size: clamp(17px, 5.1vw, 22px);
+    line-height: 1.05;
+  }
+  #play #status {
+    left: calc(4vw + 52px);
+    right: auto;
+    top: calc(var(--hud-top) + 54px);
+    max-width: calc(92vw - 170px);
+    padding: 0;
+    text-align: left;
+  }
+  #play #gems {
+    justify-content: flex-start;
+    gap: 4px;
+    margin: 6px 0;
+  }
+  #play #gems i {
+    width: 6px;
+    height: 6px;
+  }
+  #play #turn {
+    font-size: 10px;
+    letter-spacing: 0.08em;
+  }
+  #play #guide {
+    font-size: clamp(9px, 2.5vw, 11px);
+    letter-spacing: 0.08em;
   }
 }
 @media (max-width: 365px) {
   #waterView svg {
     display: none;
   }
+}
+.closeup #sky,
+.closeup #air {
+  transform-origin: 50% 26%;
+  transform: var(--bank);
 }
 .closeup #thread,
 .closeup #eyes {
@@ -387,6 +478,10 @@ footer {
 }
 .closeup #world:active {
   cursor: grabbing;
+}
+/* Keep the text in place while the final gate opens. */
+.closeup #play:has(#waterView:disabled) #controls {
+  opacity: 0.68;
 }
 .closeup #play footer::before {
   background: linear-gradient(transparent, #0b0d1961 17%, #0b0d19c7 57%, #0b0d19b8);

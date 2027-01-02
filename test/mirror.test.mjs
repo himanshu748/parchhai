@@ -35,3 +35,14 @@ test('slow reflections shed 56% of pixels without reducing main view or replay q
     assert.equal(lean[0] * lean[1], 57600)
   }
 })
+
+test('stationary full quality reuses one frame, and movement or time reset breaks reuse', () => {
+  const b = reflectionBudget()
+  assert.equal(b.refresh(1, false), true)
+  assert.equal(b.refresh(1.033, false), false)
+  assert.equal(b.refresh(1.066, false), true)
+  assert.equal(b.refresh(1.08, true), true)
+  assert.equal(b.refresh(1.09, true), true)
+  assert.equal(b.refresh(0, false), true)
+  assert.equal(b.refresh(0, false), false)
+})

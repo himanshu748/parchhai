@@ -27,12 +27,13 @@ export function createSound() {
     soundWanted = localStorage.getItem('parchhai.sound') === 'yes'
   } catch {}
   function labelAudio() {
-    el('audioState').textContent = soundWanted ? 'Sound on' : 'Sound off'
+    el('audioState').textContent = soundWanted ? 'Sound on' : 'Enable sound'
     el('sound')
       .querySelector('use')
       .setAttribute('href', soundWanted ? '#speaker' : '#mute')
     el('sound').title = soundWanted ? 'Mute' : 'Turn on sound'
     el('sound').setAttribute('aria-label', el('sound').title)
+    el('sound').setAttribute('aria-pressed', String(soundWanted))
   }
   labelAudio()
   function start(enabled) {
@@ -88,7 +89,13 @@ export function createSound() {
     window.addEventListener(
       event,
       (e) => {
-        if (soundWanted && !audio && !el('sound').contains(e.target)) sound(true)
+        if (
+          soundWanted &&
+          !audio &&
+          !el('sound').contains(e.target) &&
+          e.target !== el('audioState')
+        )
+          sound(true)
       },
       true,
     )

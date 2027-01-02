@@ -129,7 +129,10 @@ export function gate() {
     add(
       new T.ExtrudeGeometry(a, {
         depth: 0.12,
-        bevelEnabled: false,
+        bevelEnabled: true,
+        bevelSegments: 1,
+        bevelSize: 0.012,
+        bevelThickness: 0.012,
         curveSegments: 7,
       }),
       stone,

@@ -75,6 +75,10 @@ function init() {
     alpha: true,
     antialias: true,
   })
+  renderer.domElement.addEventListener(
+    'webglcontextrestored',
+    () => (invalidateMirror = true),
+  )
   scene = new T.Scene()
   batches = createBatches(scene)
   lake = new T.Group()
@@ -210,6 +214,7 @@ function init() {
   if (!keeper || !pieces.prism || !pieces.lantern)
     warmBoard().then(() => {
       putKeeper()
+      invalidateMirror = true
       veranda = undefined
       for (const c of tiles) install(c)
       batches.rebuild(tiles)
@@ -224,7 +229,7 @@ function install(c) {
     c.prism = pieces.prism.clone()
     c.prism.position.set(0, 0.06, 0.095)
     c.prism.scale.setScalar(0.84)
-    c.tower.add(c.prism)
+    c.portal.add(c.prism)
     currentGate = c
   }
   if (!c.lamp || c.kind !== 'o' || !pieces.lantern || c.relic) return
@@ -305,7 +310,9 @@ export function setupBoard(list, d) {
       door.position.set(0, 0.73, 0.16)
       const arch = models.gate.clone()
       arch.layers.enable(2)
-      t.add(arch, door)
+      c.portal = new T.Group()
+      c.portal.add(arch, door)
+      t.add(c.portal)
     } else if (c.kind !== 'S' && c.kind !== 'T') {
       c.lamp = models.gem.clone()
       c.pedestal = c.lamp.children[0]
@@ -384,7 +391,8 @@ export function pick(x, y) {
   }
   return best?.source
 }
-let trackingShot
+let trackingShot,
+  invalidateMirror = true
 export function render(t, dt, route, d, target, walk, reduced, tracking = false) {
   glimmers(cells, route, project, t, reduced, tracking)
   if (paperStage) return paperStage.draw(t, dt, route, d, target, walk)
@@ -439,10 +447,11 @@ export function render(t, dt, route, d, target, walk, reduced, tracking = false)
   const tread = walk && !reduced ? Math.sin(pi * f * 6) : 0
   const onBridge = walk ? Math.min(1, Math.min(f, 1 - f) * 12) : 0
   if (walk) player.position.lerp(tiles[walk.end.id].p, f)
-  player.position.y = 0.058 + 0.031 * onBridge + 0.022 * tread * tread
+  const sole = tracking && keeper ? 0.026 : 0.058
+  player.position.y = sole + (0.089 - sole) * onBridge + 0.014 * tread * tread
   foot.visible = !end
   foot.position.copy(player.position)
-  foot.position.y = 0.085 + 0.006 * onBridge
+  foot.position.y = tracking && keeper ? 0.032 + 0.059 * onBridge : 0.085 + 0.006 * onBridge
   foot.rotation.z = -a
   foot.scale.set(1 - 0.44 * onBridge, 1 + 0.16 * onBridge, 1)
   foot.material.opacity = 0.93 - 0.23 * tread * tread
@@ -450,8 +459,10 @@ export function render(t, dt, route, d, target, walk, reduced, tracking = false)
   player.rotation.y = facing
   if (keeper) {
     stride(keeper, walk && !reduced ? f : 0)
-    keeper.rotation.x = tracking ? 0 : -0.12
-    keeper.rotation.z = 0.024 * tread
+    // A slight shift around the planted feet carries the lamp with it.
+    const breath = tracking && !reduced ? Math.sin(t * 1.76) * (1 - onBridge) : 0
+    keeper.rotation.x = tracking ? 0.011 * breath + 0.035 * onBridge : -0.12
+    keeper.rotation.z = 0.024 * tread + 0.007 * breath
     keeper.rotation.y =
       walk && !reduced
         ? T.MathUtils.smoothstep(Math.min(f, 1 - f), 0, 0.19) *
@@ -510,7 +521,6 @@ export function render(t, dt, route, d, target, walk, reduced, tracking = false)
     burst.scale.set(0.18 + 0.8 * age, 0.12 + 1.2 * age, 0.18 + 0.8 * age)
     burst.material.opacity = 1 - age
   }
-  bridge.root.visible = !!target
   projection.visible = !target && !end
   projection.position.copy(p.p)
   projection.position.y = 0.105
@@ -529,6 +539,9 @@ export function render(t, dt, route, d, target, walk, reduced, tracking = false)
   const ready = !!target && Math.cos(diff) > 0.99
   bridge.pose({
     origin: p.p,
+    target,
+    dt,
+    reveal: !!tracking && !walk && !reduced,
     angle: a,
     direction: d,
     spacing: space,
@@ -560,7 +573,11 @@ export function render(t, dt, route, d, target, walk, reduced, tracking = false)
     )
   }
   for (const c of tiles) {
-    const gone = route.includes(c.source) && c !== p && c !== waiting && c.kind !== 'G'
+    if (c.portal) c.portal.visible = true
+    const index = route.indexOf(c.source)
+    const gone = index >= 0 && c !== p && c !== waiting && c.kind !== 'G'
+    c.departed = gone
+    c.cool = pair && index % 2 === 1
     if (c.sink == null || reduced) c.sink = Number(gone)
     else c.sink = T.MathUtils.clamp(c.sink + dt * (gone ? 2.6 : -5), 0, 1)
     if (c === p || c === waiting) c.sink = 0
@@ -568,7 +585,9 @@ export function render(t, dt, route, d, target, walk, reduced, tracking = false)
     const f = c.sink * c.sink
     c.tower.scale.set(1 - f * 0.58, 1 - f, 1 - f * 0.58)
     c.tower.position.y = -0.98 * f
-    c.shade.scale.setScalar((1 - f) * (1.04 + 0.032 * Math.cos(1.74 * t + c.id)))
+    c.shade.position.y = tracking ? -0.787 : -0.91
+    const radius = tracking ? (c.kind === 'G' ? 1.91 : 1.24) : 1.04
+    c.shade.scale.setScalar((1 - f) * (radius + 0.032 * Math.cos(1.74 * t + c.id)))
     if (c.lamp) {
       c.lamp.visible = !route.includes(c.source)
       c.lamp.position.y = 0.056 + (tracking ? 0.004 : 0.036) * Math.sin(t * 2 + c.x + c.z * 3)
@@ -595,7 +614,13 @@ export function render(t, dt, route, d, target, walk, reduced, tracking = false)
       waitingFoot,
       dt,
       route.length,
+      reduced ? 1 : age,
+      invalidateMirror ||
+        !!walk ||
+        Math.abs(Math.sin(diff / 2)) > 0.0005 ||
+        t - sankAt < 1.35,
     )
+    invalidateMirror = false
   } else batches.draw(renderer, camera)
 }
 

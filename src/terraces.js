@@ -50,11 +50,14 @@ export function steps() {
   box(0, -0.004, 0, 1.66, 0.022, 1.66, jade)
   box(0, 0.012, 0, 1.39, 0.015, 1.39, night)
   for (const s of [-1, 1]) {
-    const x = s * 0.908
-    box(x, 0.02, 0.695, 0.18, 0.27, 0.18, stone)
-    cyl(x, 0.177, 0.695, 0.165, 0.076, 0.103, brass, 8)
-    bead(x, 0.258, 0.695, 0.055, 0.104, 0xffcd57)
-    cyl(x, 0.368, 0.695, 0, 0.052, 0.137, cream, 8)
+    // Seat each brazier on the third step, clear of the straight
+    // and diagonal paths even when the arch cuts away in reverse view.
+    const x = s * 1.09,
+      z = 0.448
+    box(x, -0.155, z, 0.18, 0.62, 0.18, stone)
+    cyl(x, 0.177, z, 0.165, 0.076, 0.103, brass, 8)
+    bead(x, 0.258, z, 0.055, 0.104, 0xffcd57)
+    cyl(x, 0.368, z, 0, 0.052, 0.137, cream, 8)
   }
   return finish()
 }

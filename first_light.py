@@ -56,7 +56,7 @@ with sync_playwright() as api:
         p.tap("#cross")
         p.wait_for_selector("#help:enabled")
         assert p.text_content("#count").startswith("1 / 1")
-        assert p.get_attribute("#waterView","aria-pressed")=="false"
+        assert p.get_attribute("#waterView","aria-pressed")==str(webgl).lower()
         p.wait_for_timeout(400)
         photo("arrive")
         peak=p.evaluate("soundPeak()")

@@ -45,7 +45,11 @@ export function refreshHud(run, { stage, extra, walk, finished, message }) {
   if (rings) info.push(done + '/' + rings.length + (rings.length === 1 ? ' knot' : ' knots'))
   if (cells.limit)
     info.push(
-      (rings ? 'Long ' : 'Long shadows  ') + remaining(cells, route) + ' / ' + cells.limit,
+      (rings ? 'Long ' : 'Long shadows  ') +
+        remaining(cells, route) +
+        ' / ' +
+        cells.limit +
+        (long && !walk ? ' (−1)' : ''),
     )
   el('turn').textContent = info.join('   ·   ')
   el('turn').classList.toggle('moon', !!blue)
@@ -124,7 +128,7 @@ export function refreshHud(run, { stage, extra, walk, finished, message }) {
   if (stage === 0)
     return tip(
       goal
-        ? 'The bridge is lit. Press Cross.'
+        ? 'Cross your shadow to the lamp.'
         : dir === 0
           ? 'Drag from Chutki through the lamp to the gate.'
           : 'Aim the shadow at the glowing lamp.',

@@ -33,7 +33,9 @@ function alabaster() {
 }
 let grain
 export function stoneFinish() {
-  const mat = new T.MeshLambertMaterial({
+  const mat = new T.MeshStandardMaterial({
+    roughness: 0.8,
+    metalness: 0.025,
     vertexColors: true,
     flatShading: true,
     side: T.FrontSide,
@@ -62,6 +64,11 @@ export function stoneFinish() {
       float wear=.54+.68*grit;
       diffuseColor.rgb*=mix(vec3(wear),vec3(.31,.39,.47)*wear,moisture);
     `,
+        )
+        .replace(
+          '#include <roughnessmap_fragment>',
+          `#include <roughnessmap_fragment>
+          roughnessFactor=clamp(roughnessFactor+.18*(.65-grit)-.38*moisture,.32,.94);`,
         )
         .replace(
           '#include <opaque_fragment>',

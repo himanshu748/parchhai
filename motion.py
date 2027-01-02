@@ -19,7 +19,7 @@ with sync_playwright() as pp:
   p.keyboard.press('ArrowRight')
   p.locator('#nextModel').tap()
  p.locator('#dismiss').tap()
- p.locator('#start').tap();p.locator('#riverSkip').tap()
+ p.locator('#nightPost').tap();p.locator('#riverSkip').tap()
  p.wait_for_selector('#skipFilm:visible')
  p.locator('#skipFilm').evaluate('el=>el.click()')
  p.wait_for_selector('#play:visible')

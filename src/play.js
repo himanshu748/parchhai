@@ -1,3 +1,5 @@
+import { warmBoard } from './assets.js'
+import { ensurePainting } from './paintings.js'
 import { stepAt, bankPan } from './footfall.mjs'
 import { createRiver } from './river.js'
 import { createLens } from './lens.js'
@@ -118,7 +120,7 @@ function title(draw = true) {
   el('start').querySelector('span').textContent = bookmark
     ? 'Resume  ·  ' + names[bookmark.i]
     : !progress
-      ? 'Begin journey'
+      ? 'Cross the lake'
       : progress === levels.length
         ? 'Play again'
         : 'Continue'
@@ -219,7 +221,7 @@ function pause() {
   el('choices').append(map)
   if (focusMode.keyboard) el('next').focus({ preventScroll: true })
 }
-function enter(i, saved = library.resume(i), day = null, water = false) {
+function enter(i, saved = library.resume(i), day = null, opening = '') {
   sound.cue('lake')
   extra = day
   close()
@@ -241,6 +243,7 @@ function enter(i, saved = library.resume(i), day = null, water = false) {
             : board(i),
       i === 0 ? 0 : 6,
     )
+  if (opening && !restored) run.turn(1)
   const { cells, dir } = run
   thread.clear()
   try {
@@ -284,9 +287,9 @@ function enter(i, saved = library.resume(i), day = null, water = false) {
           ? 'Daily Lake'
           : levels[i][0]
   for (const id of ['air', 'sky']) el(id).classList.remove('daybreak')
-  if (water && !restored) run.turn(1)
-  if (water && supportsFilm()) lens.toggle()
-  else paint(false, i)
+  // Initial framing is part of entry, while user toggles are still locked.
+  if (opening && supportsFilm() && (!reduced || opening === 'water')) lens.open()
+  paint(false, i, !!lens.view)
   update()
   fx(434, 0.93)
 }
@@ -381,8 +384,11 @@ function update(message) {
   el('cross').title = lens.view
     ? 'Cross at water level. Switch to Overhead to preview the next turn.'
     : 'Tap to cross. Hold here or hold P to preview the next turn.'
-  if (lens.view) {
-    el('guide').textContent = 'Turn & cross · Drag to look · Overhead to aim'
+  if (!extra && stage === 0 && run.target && !run.hints && !run.undos && !walk && !finished) {
+    el('guide').textContent =
+      (lens.view ? 'Drag to look' : 'Hold to preview') + '  ·  Hints & undo cost gold'
+  } else if (lens.view) {
+    el('guide').textContent = walk || finished ? '' : 'Drag to look  ·  Overhead to aim'
     if (walk || finished || message || run.rewind || el('cross').classList.contains('risk'))
       return
     if (!run.target && el('tip').textContent.startsWith('Drag'))
@@ -448,6 +454,7 @@ function cross(follow = null, linked = false) {
     step: 0,
     end: move.end,
     start: performance.now(),
+    lastFrame: null,
     phase: 0,
     duration:
       follow || linked
@@ -546,9 +553,15 @@ function playBoat(boat) {
 }
 const openBoats = workshop(playBoat, fx)
 const post = createRiver({ sound, storage, home: title, journey: () => beginJourney() })
-el('nightPost').onclick = () => post.open()
-el('start').onclick = () =>
-  !library.latest && !library.next ? post.open(0, true) : beginJourney()
+// Night Post still offers the full boat prologue and opening scene.
+const firstVisit = () => !library.latest && !library.next
+el('nightPost').onclick = () => post.open(0, firstVisit(), true)
+el('start').onclick = () => {
+  if (!firstVisit()) return beginJourney()
+  warmBoard()
+  if (!reduced) ensurePainting('horizons')
+  change(() => enter(0, null, null, 'first'))
+}
 const beginJourney = () =>
   change(() => {
     const opening = !library.latest && library.next % levels.length === 0
@@ -635,7 +648,10 @@ function updateVisibility() {
   } else if (suspendedAt !== null) {
     const away = now - suspendedAt
     film.resume(away)
-    if (walk) walk.start += away
+    if (walk) {
+      walk.start += away
+      if (walk.lastFrame != null) walk.lastFrame += away
+    }
     if (finished) finished += away
     suspendedAt = null
     dirty = true
@@ -701,6 +717,11 @@ function frame(now) {
   breeze(t, active ? lamps(cells, route) / cells.total : 0, reduced)
   if (!active || modal) return
   if (walk) {
+    // Shader compilation on a cold lake must not swallow the whole walk.
+    if (lens.view && !reduced) {
+      walk.start += Math.max(0, now - (walk.lastFrame ?? walk.start) - 150)
+      walk.lastFrame = now
+    }
     let f = Math.max(0, Math.min(1, (now - walk.start) / (reduced ? 65 : walk.duration)))
     walk.phase = f * f * (3 - 2 * f)
     if (!reduced && f < 1 && walk.duration > 1000) {
@@ -747,7 +768,7 @@ function frame(now) {
       splash(bankPan(cells, walk.from, walk.end, 0), walk.move.long)
       const follow = walk.follow
       walk = null
-      if (lens.landed(run.won)) paint(false, stage)
+      if (!run.won) lens.landed(false)
       // Revalidate against the real landing before spending the second move.
       // Both landings use the same save, gold, undo and replay paths as taps.
       if (
@@ -761,7 +782,7 @@ function frame(now) {
         cross(null, true)
       } else if (run.won) {
         const sunrise = !extra && stage === levels.length - 1
-        finished = now + (sunrise && !reduced ? 2100 : 380)
+        finished = now + (sunrise && !reduced ? 2100 : lens.view && !reduced ? 720 : 380)
         if (sunrise) {
           el('sky').classList.add('daybreak')
           el('air').classList.add('daybreak')
@@ -773,8 +794,10 @@ function frame(now) {
       }
     }
   }
+  const showResult = finished && now > finished
+  if (showResult && lens.landed(true)) paint(false, stage)
   render(t, dt, route, run.dir, run.target, walk, reduced, lens.view || false)
-  if (finished && now > finished) {
+  if (showResult) {
     if (!extra && stage === levels.length - 1 && !reduced && supportsFilm()) {
       thread.clear()
       el('sky').classList.remove('daybreak')
@@ -811,7 +834,7 @@ const link = /^#chapter=(1[0-6]|[1-9])$/.exec(location.hash)
 const tug = /^#(tugs|mend)=([1-4])$/.exec(location.hash)
 const waterStart = location.hash === '#water'
 title(!waterStart && !link && !tug && location.hash !== '#river')
-if (waterStart) enter(0, library.resume(0), null, true)
+if (waterStart) enter(0, library.resume(0), null, 'water')
 if (tug) enterPattern(Number(tug[2]) - 1, tug[1] === 'mend')
 const hasBoat = location.hash.startsWith('#boat=')
 if (hasBoat) {

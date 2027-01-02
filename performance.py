@@ -79,7 +79,7 @@ def bench(browser):
     """)
     page.goto(url, wait_until="commit")
     page.wait_for_function("window.timing?.ready", timeout=60000)
-    page.tap("#start")
+    page.tap("#nightPost")
     page.wait_for_selector("#riverCanvas")
     page.touchscreen.tap(121, 540)
     page.wait_for_function(

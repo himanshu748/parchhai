@@ -3,6 +3,7 @@
 export function reflectionBudget() {
   let delayed = 0,
     smooth = 0,
+    lastLimited,
     last = -Infinity
   return {
     update(seconds, live) {
@@ -23,7 +24,11 @@ export function reflectionBudget() {
       return delayed >= 4
     },
     refresh(t, changed) {
-      if (changed || t < last || !this.limited || t - last >= 0.11) {
+      // Slow lamp sway and idle breathing can share one sample for two
+      // idle frames. The surface shader and main view still run every frame.
+      const interval = this.limited ? 0.11 : 0.055
+      if (changed || this.limited !== lastLimited || t < last || t - last >= interval) {
+        lastLimited = this.limited
         last = t
         return true
       }

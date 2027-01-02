@@ -20,7 +20,7 @@ with sync_playwright() as pw, tempfile.TemporaryDirectory() as temp:
         assert p.evaluate("document.getElementById('dialog').scrollWidth<=innerWidth")
     tap('#dismiss')
     for chapter in [1,16]:
-        if chapter==1: tap('#start');tap('#riverSkip')
+        if chapter==1: tap('#nightPost');tap('#riverSkip')
         else:
             p.reload()
             tap('#chapters')

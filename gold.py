@@ -14,11 +14,11 @@ with sync_playwright() as pw:
  p.wait_for_selector('html[data-artwork="keeper lantern prism sun tara"]',state='attached')
  data=p.evaluate("""async routes=>{
  const $=id=>document.getElementById(id),wait=async f=>{let i=0;while(!f()){if(i++>230)throw Error($('tip').innerText);await new Promise(r=>setTimeout(r,40))}}
- $('start').click();$('riverSkip').click()
+ $('start').click()
  let steps=0
  for (let i=0;i<routes.length;i++){
   await wait(()=>$('dialog').hidden&&!$('play').hidden)
-  let dir=i?6:0
+  let dir=i?6:1
   console.log('Chapter '+(i+1)+' '+$('name').textContent)
   for (const want of routes[i]){
     while(want!==dir){$('right').click();dir=(dir+1)%8}
