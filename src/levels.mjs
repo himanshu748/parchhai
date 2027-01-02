@@ -133,18 +133,30 @@ export function remaining(b, r) {
   for (let i = b.players; i < r.length; i++) if (distance(r[i], r[i - b.players]) === 2) n--
   return n
 }
-export function next(b, r, d) {
-  if (complete(b, r)) return null
+// A single ray test for moves, previews and explanations. The solver
+// sees only destinations, while input can describe a specific obstruction.
+export function inspectRay(b, r, d) {
+  if (complete(b, r)) return 'finished'
   const p = actor(b, r)
-  if ((p.kind === '+' && d % 2) || (p.kind === 'x' && !(d % 2))) return null
+  if (p.kind === '+' && d % 2) return 'straight'
+  if (p.kind === 'x' && !(d % 2)) return 'diagonal'
   const [near, far] = b.rays[p.id][d]
-  // Standing stones, including the other Keeper, block a ray.
-  const occupied =
+  const short =
     near && (near.kind === 'G' || !r.includes(near) || (b.players === 2 && r.at(-1) === near))
-  let c = occupied ? near : far
-  if (!c || (!occupied && (!b.limit || remaining(b, r) <= 0))) return null
-  if (c.kind === 'G') return gateOpen(b, r) ? c : null
-  return r.includes(c) ? null : c
+  const c = short ? near : far
+  if (!c) return 'gap'
+  if (!short && !b.limit) return near ? 'sunk' : 'short'
+  if (!short && remaining(b, r) <= 0) return 'spent'
+  if (c.kind === 'G') {
+    if (gateOpen(b, r)) return c
+    return r.length < b.length - 1 ? 'gate' : 'ring'
+  }
+  if (b.players === 2 && c === r.at(-1)) return 'keeper'
+  return r.includes(c) ? 'sunk' : c
+}
+export function next(b, r, d) {
+  const result = inspectRay(b, r, d)
+  return typeof result === 'string' ? null : result
 }
 // Inspect only the next turn. A warning never solves the puzzle for the player.
 export function stranded(b, route, destination) {
