@@ -22,13 +22,49 @@ export function prepareStride(keeper, shadow) {
     }
     return new T.BufferAttribute(delta, 3)
   })
+  // Lift the trailing side of the embroidered veil independently of
+  // the feet. Keep the hands, lamp, and the face clear of the wind.
+  const wind = new Float32Array(p.count * 3)
+  const offer = new Float32Array(p.count * 3)
+  for (let i = 0; i < p.count; i++) {
+    const x = p.getX(i),
+      y = p.getY(i),
+      z = p.getZ(i)
+    const cloth =
+      T.MathUtils.smoothstep(-z, 0.04, 0.24) *
+      T.MathUtils.smoothstep(y, 0.09, 0.37) *
+      (1 - T.MathUtils.smoothstep(y, 0.46, 1.34))
+    // Raise the lamp toward the gate. Ease from the elbows and leave
+    // the face, the back of the veil and the skirt below the waist alone.
+    const hands =
+      T.MathUtils.smoothstep(0.05, 0.18, z) *
+      T.MathUtils.smoothstep(0.65, 0.85, y) *
+      (1 - T.MathUtils.smoothstep(1.14, 1.26, y))
+    offer[3 * i + 1] = 0.069 * hands
+    wind[3 * i] = 0.1 * cloth
+    wind[3 * i + 1] = 0.041 * cloth
+    wind[3 * i + 2] = -0.092 * cloth * (1 + 0.38 * Math.sin(x * 15 + y * 8))
+  }
+  geometry.morphAttributes.position.push(
+    new T.BufferAttribute(wind, 3),
+    new T.BufferAttribute(offer, 3),
+  )
   keeper.updateMorphTargets()
   shadow.geometry = geometry
   shadow.updateMorphTargets()
   shadow.morphTargetInfluences = keeper.morphTargetInfluences
 }
-export function stride(keeper, phase) {
+export function stride(keeper, phase, time = 0) {
   const beat = Math.sin(phase * 6 * Math.PI) * Math.sin(Math.PI * phase)
+  keeper.morphTargetInfluences[2] = time
+    ? 0.31 +
+      0.14 * Math.sin(2 * time) +
+      0.1 * Math.cos(4.2 * time) +
+      0.44 * Math.sin(phase * Math.PI)
+    : 0
+  keeper.morphTargetInfluences[3] = time
+    ? 0.37 + 0.26 * Math.sin(time * 1.8) + 0.36 * Math.sin(phase * Math.PI)
+    : 0
   keeper.morphTargetInfluences[0] = Math.max(0, -beat)
   keeper.morphTargetInfluences[1] = Math.max(0, beat)
 }

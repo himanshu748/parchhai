@@ -59,6 +59,36 @@ export function createBridge() {
   ribbon.rotation.x = -pi / 2
   bridge.add(ribbon)
 
+  // One transparent pass for the illuminated stitch, both selvedges
+  // and the pool of lamp light travelling just ahead of each step.
+  const flame = new T.Mesh(
+    new T.PlaneGeometry(1.09, 1),
+    new T.ShaderMaterial({
+      uniforms: { foot: { value: 0 }, span: { value: 1 } },
+      transparent: true,
+      depthWrite: false,
+      blending: T.AdditiveBlending,
+      vertexShader: `varying vec2 coord;
+      void main(){coord=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+      fragmentShader: `varying vec2 coord;
+      uniform float foot,span;
+      void main(){
+        float x=abs(coord.x-.5), y=1.-coord.y;
+        float d=abs(y-foot)*span;
+        float bead=1./(1.+7.*d*d);
+        float rim=abs(x-.23);
+        float thread=1./(1.+520.*rim*rim);
+        float dash=pow(.5+.5*cos(40.*(y-foot)),4.);
+        float fall= smoothstep(0.,.09,y)*(1.-smoothstep(.9,1.,y));
+        float power=(.09+.65*bead+.12*dash)*thread+.48*bead*(1.-smoothstep(.05,.29,x));
+        gl_FragColor=vec4(vec3(1.,.39,.06)*power,fall);
+        #include <colorspace_fragment>
+      }`,
+    }),
+  )
+  flame.rotation.x = -pi / 2
+  flame.position.set(0, 0.103, 0.5)
+  bridge.add(flame)
   const steps = new T.Group()
   bridge.add(steps)
   for (let j = 0; j < 3; j++) {
@@ -70,6 +100,7 @@ export function createBridge() {
   let source, destination, elapsed
   function pose({
     origin,
+    travel,
     target,
     angle,
     direction,
@@ -104,6 +135,18 @@ export function createBridge() {
         Math.max(Math.abs(Math.cos(angle)), Math.abs(Math.sin(angle))) -
       0.68
     bridge.scale.z *= Math.max(0.001, length)
+    flame.visible = travel != null
+    if (flame.visible) {
+      const front = 0.91 * travel * travel
+      const span = bridge.scale.z
+      // Unweave from behind the heel as the old court submerges.
+      bridge.position.x += Math.sin(angle) * span * front
+      bridge.position.z -= Math.cos(angle) * span * front
+      bridge.scale.z *= 1 - front
+      fabric.repeat.y *= 1 - front
+      flame.material.uniforms.span.value = bridge.scale.z
+      flame.material.uniforms.foot.value = (travel - front) / (1 - front)
+    }
     steps.visible = showSteps
     steps.position.z = (t * 0.22) % 0.28
   }

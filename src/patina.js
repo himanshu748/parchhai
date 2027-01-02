@@ -60,7 +60,7 @@ export function stoneFinish() {
       #include <color_fragment>
       vec2 uvStone=vec2(vStone.x+.71*vStone.z,vStone.y+.48*vStone.z);
       float grit = texture2D(mineral,uvStone*1.35).r;
-      float moisture=1.-smoothstep(-.76,-.27,vStone.y+.22*(grit-.6));
+      float moisture=1.-smoothstep(-.71,.035,vStone.y+.24*(grit-.6));
       float wear=.54+.68*grit;
       diffuseColor.rgb*=mix(vec3(wear),vec3(.31,.39,.47)*wear,moisture);
     `,
@@ -76,6 +76,10 @@ export function stoneFinish() {
       float edge=1.-clamp(dot(normal,normalize(vViewPosition)),0.,1.);
       float contour=edge*edge*edge;
       outgoingLight+=contour*(.12+.22*moisture)*vec3(.42,.24,.13)*grit;
+      // Wavering reflected light pools along damp cornices.
+      float polish=smoothstep(.47,.85,grit)*smoothstep(.35,.94,normal.y);
+      outgoingLight+=vec3(.34,.16,.063)*polish*contour;
+      outgoingLight+=vec3(.037,.061,.085)*moisture*edge;
       #include <opaque_fragment>
     `,
         )
