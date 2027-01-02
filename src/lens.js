@@ -8,9 +8,11 @@ export function createLens(onChange, locked, supportsFilm) {
   let orbit = null,
     active = null
   function set(enabled) {
+    const startYaw = innerWidth < innerHeight ? -0.43 : -0.21
     active = enabled
       ? {
-          yaw: innerWidth < innerHeight ? -0.43 : -0.21,
+          yaw: startYaw,
+          startYaw,
           pitch: 0.19,
           approach: reduced ? 0 : 1,
         }
