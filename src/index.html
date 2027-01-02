@@ -161,6 +161,7 @@
       <button id="skipFilm">Skip scene ›</button>
     </section>
     <section id="play" hidden>
+      <svg id="options" aria-hidden="true"></svg>
       <div id="forecast" aria-hidden="true" hidden></div>
       <header>
         <button
@@ -195,6 +196,7 @@
         <span id="gems" aria-hidden="true"></span>
       </button>
       <footer>
+        <div id="voice" role="status"></div>
         <div id="turn"></div>
         <div id="tip" role="status"></div>
         <button id="reclaim" hidden></button>
@@ -288,6 +290,7 @@
         </div>
         <div id="illustration" hidden>
           <canvas id="view" role="img" width="1120" height="340"></canvas>
+          <button id="openLetter" aria-label="Read this illustrated letter">Letter</button>
         </div>
         <div id="trace" hidden></div>
         <h2 id="heading"></h2>

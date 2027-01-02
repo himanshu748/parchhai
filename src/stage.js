@@ -260,9 +260,11 @@ let paperStage, glimmers
 export function supportsFilm() {
   return !paperStage
 }
-let firstLight = false
-export function setupBoard(list, d, opening = false) {
-  firstLight = opening
+let firstLight = false,
+  chapter = -1
+export function setupBoard(list, d, stage = -1) {
+  chapter = stage
+  firstLight = chapter === 0
   if (!renderer && !paperStage) {
     glimmers = reflections(document.getElementById('tide'))
     const canvas = document.getElementById('world')
@@ -587,7 +589,24 @@ export function render(t, dt, route, d, target, walk, reduced, tracking = false)
     ring.scale.setScalar(1 + 0.042 * Math.sin(t * 4))
   }
   door.visible = gateOpen(cells, route)
-  door.material.opacity = close ? 0.43 : 1
+  // Two tugs. The window returns the signal when the last lamp opens
+  // the gate. Use existing light geometry, also visible from overhead.
+  const response =
+    !reduced &&
+    !end &&
+    !walk &&
+    age < 1 &&
+    door.visible &&
+    [0, 1, 3, 7, 10, 11].includes(chapter)
+      ? Math.sin(age * 2 * pi) ** 2
+      : 0
+  door.material.opacity = close ? 0.43 + response * 0.53 : 1
+  door.scale.set(2.8 + response * 1.9, 3.5 + response * 1.9, 1)
+  if (pair) {
+    const nod = !walk && !reduced ? Math.sin(age * pi) : 0
+    twin.rotation.x = 0.09 * nod
+    activeLight.scale.setScalar(1 + 0.26 * nod)
+  }
   if (currentGate) {
     const open = door.visible
     const lock = currentGate.prism

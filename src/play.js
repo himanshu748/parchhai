@@ -1,3 +1,4 @@
+import { handoff, passages } from './journey.mjs'
 import { warmBoard } from './assets.js'
 import { ensurePainting } from './paintings.js'
 import { stepAt, bankPan } from './footfall.mjs'
@@ -14,6 +15,7 @@ import { createBook } from './book.js'
 import { createSound } from './sound.js'
 import { createReplay } from './replay.js'
 import { bindControls } from './controls.js'
+import { showSteps } from './preview.js'
 import { showTrace } from './trace.js'
 import { refreshHud, explainHint } from './hud.js'
 import { createThread } from './thread.js'
@@ -151,7 +153,7 @@ function close() {
     el('postcard').hidden =
     el('illustration').hidden =
       true
-  el('dialog').classList.remove('letter')
+  el('dialog').classList.remove('letter', 'passage', 'waterEnd')
   el('dialog').classList.remove('atlas', 'paused', 'reading', 'bookshelf', 'loom')
   for (let id of ['play', 'home']) el(id).inert = false
   el('sound').inert = false
@@ -166,7 +168,7 @@ function dialog(top, name, text, btn, fn, secondary, other) {
     el('postcard').hidden =
     el('illustration').hidden =
       true
-  el('dialog').classList.remove('letter')
+  el('dialog').classList.remove('letter', 'passage', 'waterEnd')
   for (let id of ['play', 'home', 'sound']) el(id).inert = true
   modal = true
   el('dialog').hidden = false
@@ -247,7 +249,7 @@ function enter(i, saved = library.resume(i), day = null, opening = '') {
   const { cells, dir } = run
   thread.clear()
   try {
-    setupBoard(cells, dir, !day && i === 0)
+    setupBoard(cells, dir, day ? -1 : i)
   } catch (e) {
     console.error(e)
     dialog(
@@ -361,13 +363,21 @@ function chapterLetter(flawless) {
     (flawless ? '◆ Gold  ·  ' : '') +
       (cleared.size === 16 ? 'All 16 complete' : cleared.size + ' of 16 complete'),
     last ? 'Daybreak' : levels[stage][0],
-    levels[stage][2],
-    last ? (progress === 16 ? 'Return to title' : 'Continue journey') : 'Next chapter',
+    passages[stage] ?? levels[stage][2],
+    last
+      ? progress === 16
+        ? 'Return to title'
+        : 'Continue journey'
+      : 'To ' + levels[stage + 1][0],
     () => change(last && progress === 16 ? title : () => enter(last ? progress : stage + 1)),
     flawless ? 'Play again' : 'Try for gold',
     () => change(() => enter(stage)),
   )
   showLetter(flawless)
+  if (!last) {
+    el('dialog').classList.add('passage')
+    el('openLetter').onclick = () => story(stage, () => chapterLetter(flawless))
+  }
   if (cleared.size > 1) {
     el('dialog').classList.add('bookshelf')
     const read = el('readStory')
@@ -376,9 +386,10 @@ function chapterLetter(flawless) {
     read.onclick = () => story(Math.min(...cleared), () => chapterLetter(flawless))
   }
 }
-function update(message) {
+function update(message, aimed = false) {
   dirty = true
-  refreshHud(run, { stage, extra, walk, finished, message, water: !!lens.view })
+  refreshHud(run, { stage, extra, walk, finished, message, aimed, water: !!lens.view })
+  showSteps(handoff(stage, run, extra))
   thread.sync(run, !!finished)
   el('waterView').disabled = !!walk || !!finished
   el('cross').title = lens.view
@@ -386,7 +397,8 @@ function update(message) {
     : 'Tap to cross. Hold here or hold P to preview the next turn.'
   if (!extra && stage === 0 && run.target && !run.hints && !run.undos && !walk && !finished) {
     el('guide').textContent =
-      (lens.view ? 'Drag to look' : 'Hold to preview') + '  ·  Hints & undo cost gold'
+      (lens.view ? 'Drag to look' : 'Hold to preview') +
+      (run.past.length ? '  ·  Hints & undo cost gold' : '  ·  Hints cost gold')
   } else if (lens.view) {
     if (!run.rewind)
       el('guide').textContent = walk || finished ? '' : 'Drag to look  ·  Overhead to aim'
@@ -436,7 +448,7 @@ function aim(n) {
   if (locked() || !run.turn(n)) return
   controls.cancel()
   saveRun()
-  update()
+  update(null, true)
   fx(run.target ? 614 : 304, 0.136)
 }
 function cross(follow = null, linked = false) {
@@ -624,6 +636,7 @@ const controls = bindControls({
 })
 el('replay').onclick = () => {
   if (!busy && run?.won) {
+    el('dialog').classList.remove('waterEnd')
     thread.clear()
     if (!reduced) paint(false, stage, true)
     replay.play(
@@ -792,7 +805,10 @@ function frame(now) {
     }
   }
   const showResult = finished && now > finished
-  if (showResult && lens.landed(true)) paint(false, stage)
+  // Let the gate remain behind the next chapter prompt, even after
+  // leaving the orbit controls. Replays and resizes can redraw overhead.
+  const frameGate = showResult && !extra && stage === 0 && !!lens.view
+  if (showResult && !frameGate && lens.landed(true)) paint(false, stage)
   render(t, dt, route, run.dir, run.target, walk, reduced, lens.view || false)
   if (showResult) {
     if (!extra && stage === levels.length - 1 && !reduced && supportsFilm()) {
@@ -800,7 +816,13 @@ function frame(now) {
       el('sky').classList.remove('daybreak')
       paint(false, 0, true)
       film.start(true, win)
-    } else win()
+    } else {
+      win()
+      if (frameGate) {
+        lens.landed(true)
+        el('dialog').classList.add('waterEnd')
+      }
+    }
   }
 }
 window.addEventListener('resize', () => {
@@ -809,6 +831,7 @@ window.addEventListener('resize', () => {
     return
   }
   dirty = true
+  el('dialog').classList.remove('waterEnd')
   paint(
     !active,
     film.active ? 0 : stage,
@@ -817,7 +840,10 @@ window.addEventListener('resize', () => {
   if (active && !graphicsLost) {
     const { route, dir } = run
     fit()
-    if (!replay.active) thread.resize(run)
+    if (!replay.active) {
+      thread.resize(run)
+      showSteps(handoff(stage, run, extra))
+    }
     if (replay.active) {
       replay.resetTime()
       replay.frame(performance.now())

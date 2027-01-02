@@ -552,3 +552,178 @@ footer {
     font-size: 16px;
   }
 }
+
+#voice:not(:empty) {
+  font:
+    500 clamp(17px, min(6.1vw, 3.2vh), 28px) / 1.12 CG,
+    serif;
+  color: #ffe2a5;
+  text-shadow:
+    0 1px 4px #10071e,
+    0 0 9px #10071e,
+    0 0 3px #10071e;
+  width: fit-content;
+  max-width: 94%;
+  margin: 0 auto 6px;
+  text-wrap: balance;
+  background: radial-gradient(ellipse, #1d0a21a8, transparent 73%);
+}
+#forecast:not([hidden]) ~ footer #voice {
+  visibility: hidden;
+}
+
+/* Keep the shore and the player's last crossing in view between chapters.
+   The full-size painted plate is one action away in Read story. */
+body:has(#dialog.waterEnd:not([hidden])) :is(#sky, #air) {
+  transform-origin: 50% 26%;
+  transform: var(--bank);
+}
+body:has(#dialog.passage:not([hidden])) :is(#play, #sound, #thread, #eyes) {
+  visibility: hidden;
+}
+#dialog.letter.passage {
+  backdrop-filter: none;
+  background: linear-gradient(transparent 15%, #110d1a22 50%, #110d1aab 85%);
+  align-items: safe end;
+}
+#dialog.letter.passage article {
+  display: block;
+  width: min(100%, 850px);
+  color: #fff2c7;
+  padding: 20px 14px max(12px, env(safe-area-inset-bottom));
+  background: linear-gradient(#251525f5, #110d1a 90%);
+  border-top: 1px solid #efaf61b5;
+  position: relative;
+  box-shadow: 0 -12px 48px #110d1a4d;
+}
+#dialog.passage.letter #trace {
+  position: absolute;
+  top: 14px;
+  right: 4%;
+  margin: 0;
+}
+#dialog.passage.letter #trace svg {
+  width: 52px;
+  height: 48px;
+}
+#dialog.passage.letter #illustration.scene {
+  width: clamp(140px, 20vw, 207px);
+  margin: 0;
+  position: absolute;
+  top: 20%;
+  left: 3%;
+}
+#dialog.passage.letter :is(#heading, #overline) {
+  display: block;
+  width: fit-content;
+  max-width: calc(100% - 180px);
+  margin-inline: auto;
+}
+#dialog.passage.letter #heading {
+  font-size: clamp(28px, 4.4vh, 44px);
+  margin: 5px auto 7px;
+}
+#dialog.passage.letter #copy {
+  color: #ffebd8;
+  font-size: clamp(18px, 2.8vh, 25px);
+  max-width: min(94%, 420px);
+  margin: 0 auto;
+}
+#dialog.passage.letter #next {
+  min-height: 44px;
+  margin: 16px auto 4px;
+  padding-inline: 18px;
+  max-width: 100%;
+  letter-spacing: 0.13em;
+}
+#dialog.passage.letter :is(#replay, #dismiss, #postcard),
+#dialog.passage.letter.bookshelf #readStory {
+  display: inline-flex;
+  margin: 0;
+  min-height: 44px;
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  padding: 0 8px;
+}
+@media (min-width: 720px) {
+  #dialog.letter.passage article {
+    padding-left: clamp(190px, 25vw, 250px);
+  }
+}
+@media (max-width: 719px) {
+  #dialog.passage.letter #illustration.scene {
+    width: 60px;
+    left: 3%;
+    top: 13px;
+  }
+  #dialog.passage.letter :is(#heading, #overline) {
+    max-width: calc(100% - 136px);
+  }
+  #dialog.passage.letter :is(#replay, #dismiss, #postcard),
+  #dialog.passage.letter.bookshelf #readStory {
+    width: 46%;
+    padding: 0;
+    justify-content: center;
+  }
+}
+@media (max-height: 500px) {
+  #dialog.passage.letter #trace {
+    top: 4px;
+  }
+  #dialog.letter.passage article {
+    padding-block: 8px;
+  }
+  #dialog.passage.letter #next {
+    margin: 6px auto 0;
+  }
+  #dialog.passage.letter #copy {
+    font-size: 17px;
+  }
+  #dialog.passage.letter :is(#replay, #dismiss, #postcard),
+  #dialog.passage.letter.bookshelf #readStory {
+    width: auto;
+    padding-inline: 6px;
+    font-size: 10px;
+  }
+}
+#options {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: #7cf5ff;
+  stroke-width: 2.5;
+  pointer-events: none;
+}
+#options ellipse {
+  filter: drop-shadow(0 1px 2px #102d33) drop-shadow(0 0 4px #4be1ff);
+}
+.closeup #options,
+#options:has(+ #forecast:not([hidden])) {
+  visibility: hidden;
+}
+#openLetter {
+  display: none;
+}
+#dialog.passage #openLetter {
+  display: flex;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+  align-items: end;
+  background: linear-gradient(transparent 48%, #15071ccd);
+  text-shadow: 0 1px 3px #050211;
+  font: 500 10px J;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  padding: 0 0 5px;
+}
+#dialog.passage #openLetter:focus-visible {
+  outline-offset: -4px;
+}
+#dialog.passage.letter #illustration.scene {
+  min-height: 44px;
+}

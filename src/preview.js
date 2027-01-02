@@ -1,4 +1,5 @@
 import { actor, complete, distance, next, remaining, vectors } from './levels.mjs'
+import { el } from './ui.js'
 import { project } from './stage.js'
 
 // This is a rules preview, deliberately independent of the route solver.
@@ -83,4 +84,25 @@ export function forecast(board, trail, destination) {
       marks +
       '</svg>',
   }
+}
+
+// Both renderers expose the same overhead projection. Draw the possible
+// landings without taking pointer events away from the board.
+export function showSteps(options) {
+  const layer = el('options')
+  if (!options.length && !layer.childElementCount) return
+  layer.replaceChildren(
+    ...options.map((c) => {
+      const [x, y, scale] = project(c)
+      const ring = document.createElementNS('http://www.w3.org/2000/svg', 'ellipse')
+      for (const [key, value] of Object.entries({
+        cx: x,
+        cy: y,
+        rx: scale * 1.26,
+        ry: scale * 0.9,
+      }))
+        ring.setAttribute(key, value)
+      return ring
+    }),
+  )
 }

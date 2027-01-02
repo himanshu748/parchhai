@@ -1,10 +1,11 @@
+import { answer, voice, splitShore } from './journey.mjs'
 import { stitches } from './knots.mjs'
 import { el, focusMode } from './ui.js'
 import { actor, distance, lamps, remaining, next, stranded, vectors } from './levels.mjs'
 export function tip(message) {
   el('tip').textContent = message
 }
-export function refreshHud(run, { stage, extra, walk, finished, message, water }) {
+export function refreshHud(run, { stage, extra, walk, finished, message, water, aimed }) {
   const { cells, route, past, dir, rewind } = run
   const q = actor(cells, route),
     count = lamps(cells, route),
@@ -18,7 +19,13 @@ export function refreshHud(run, { stage, extra, walk, finished, message, water }
   if (gems.children.length !== total)
     gems.replaceChildren(...Array.from({ length: total }, () => document.createElement('i')))
   for (const [i, dot] of [...gems.children].entries()) dot.classList.toggle('lit', i < count)
+  const split = !walk && !extra && stage === 1 && splitShore(cells, route)
   const risk = !walk && stranded(cells, route, goal)
+  const line =
+    walk || finished || (!split && (risk || rewind)) || message
+      ? ''
+      : voice(stage, run, extra)
+  if (el('voice').textContent !== line) el('voice').textContent = line
   el('cross').classList.toggle('risk', risk)
   el('cross').disabled = !goal || !!walk
   el('cross').textContent = long ? 'Stretch' : 'Cross'
@@ -39,7 +46,10 @@ export function refreshHud(run, { stage, extra, walk, finished, message, water }
     el('guide').textContent = 'Drag through two stones  ·  Or tap to aim'
   if (risk) el('guide').textContent = 'Hold to preview  ·  Cross to go anyway'
   const info = []
-  if (pair) info.push(blue ? 'Moon’s turn' : 'Sun’s turn')
+  if (pair)
+    info.push(
+      extra ? (blue ? 'Moon’s turn' : 'Sun’s turn') : blue ? 'Tara · Moon' : 'Chutki · Sun',
+    )
   const rings = cells.knots && stitches(cells, route)
   const done = rings?.filter((n) => n === 3).length
   if (rings) info.push(done + '/' + rings.length + (rings.length === 1 ? ' knot' : ' knots'))
@@ -55,8 +65,16 @@ export function refreshHud(run, { stage, extra, walk, finished, message, water }
   el('turn').classList.toggle('moon', !!blue)
   el('fresh').hidden = el('reclaim').hidden = !rewind || !!walk
   if (finished || message) return tip(message || 'The gate opens.')
-  if (walk) return tip(long ? 'The last light stretches over water.' : 'Follow the shadow.')
+  if (walk)
+    return tip(
+      long
+        ? 'One long shadow spans the gap.'
+        : !extra && stage < 2 && !past.length
+          ? 'The step sinks as you leave it.'
+          : 'Follow the shadow.',
+    )
   if (!vectors.some((_, d) => next(cells, route, d))) {
+    el('voice').textContent = ''
     showRewind(run)
     return tip(
       rings && done < rings.length
@@ -68,6 +86,12 @@ export function refreshHud(run, { stage, extra, walk, finished, message, water }
             : total - count + ' lamps are out of reach.',
     )
   }
+  if (split) {
+    showRewind(run)
+    el('guide').textContent = 'Two exits  ·  Both need this step'
+    return tip('Leave here and one lamp is cut off.')
+  }
+  if (aimed && !extra && !goal && !rewind) return tip(answer(cells, route, dir))
   if (risk)
     return tip(
       pair
@@ -80,7 +104,12 @@ export function refreshHud(run, { stage, extra, walk, finished, message, water }
         ? 'Moon can stretch across the gap now.'
         : 'Knot tied. Save the stretch for Moon.',
     )
-  if (long) return tip('Stretch over one gap. Costs one long shadow.')
+  if (long)
+    return tip(
+      pair
+        ? 'Stretch spends one shared long shadow.'
+        : 'Stretch across the gap for one long shadow.',
+    )
   if (pair && count === total)
     return tip(
       goal
@@ -89,10 +118,19 @@ export function refreshHud(run, { stage, extra, walk, finished, message, water }
           ? 'Bring the other Keeper to the gate.'
           : 'Lead both Keepers to the gate.',
     )
-  if (goal?.kind === 'G') return tip('Cross into the open gate.')
+  if (goal?.kind === 'G')
+    return tip(
+      !extra && stage === 0 ? 'The gate is lit. Cross again.' : 'Cross into the open gate.',
+    )
   if (count === total) return tip('The sunstone has risen. Aim for the gate.')
-  if (!extra && stage === 12 && count === 1 && blue && !goal)
-    return tip('Now move Tara, the Keeper in blue.')
+  if (!extra && stage === 12 && count === 1 && blue)
+    return tip(
+      water
+        ? goal
+          ? 'Cross with Tara.'
+          : 'Move Tara. Turn the sun to aim.'
+        : 'Move Tara to a blue ring.',
+    )
   if (q.kind === 'x') return tip('This stone only casts diagonal shadows.')
   if (q.kind === '+') return tip('This stone casts straight shadows only.')
   if (rings) {
@@ -161,7 +199,14 @@ export function refreshHud(run, { stage, extra, walk, finished, message, water }
   if (!count && stage === 15) return tip('Take turns. Save both long shadows for later.')
   if (goal?.kind === 'x') return tip('The blue × casts diagonally when you leave it.')
   if (goal?.kind === '+') return tip('The gold + casts straight when you leave it.')
-  if (stage === 1 && !count) return tip('Light every lamp. Each stone sinks behind you.')
+  if (stage === 1 && !count && !extra && !water)
+    return tip(
+      goal
+        ? 'Hold Cross to see your exits for free.'
+        : 'Light all three lamps. Each step sinks.',
+    )
+  if (!extra && stage === 8 && count === 1 && !goal)
+    return tip('Stretch spent. Turn to the next lamp.')
   tip(
     goal
       ? 'Cross to collect the lamp.'

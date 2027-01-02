@@ -1,3 +1,4 @@
+import { answer } from './journey.mjs'
 import { grab } from './drag.js'
 import { gateOpen, woven } from './knots.mjs'
 import { el, focusMode } from './ui.js'
@@ -179,6 +180,8 @@ export function bindControls({
     if (c.kind === 'G' && !gateOpen(cells, route))
       return tip('Cross each ring with both threads first.')
     if (d < 0 || len > 2) return tip('Aim along a straight line or diagonal.')
+    const reason = answer(cells, route, d)
+    if (reason && !cells.knots) return tip(reason)
     if (p.kind === '+' && d % 2) return tip('Leave the gold + straight, never diagonally.')
     if (p.kind === 'x' && !(d % 2)) return tip('Leave the blue × diagonally.')
     if (len === 2 && !remaining(cells, route))
@@ -321,7 +324,10 @@ export function bindControls({
     if (k === 'enter' || k === ' ') {
       if (locked()) return
       if (target()) cross()
-      else tip('Aim the shadow at a reachable stone first.')
+      else {
+        const { cells, route, rewind } = getRun()
+        if (!rewind && !cells.knots) tip(answer(cells, route, dir))
+      }
     }
     if (k === 'h') help()
     if (k === 'z') undo()
