@@ -247,7 +247,7 @@ function enter(i, saved = library.resume(i), day = null, opening = '') {
   const { cells, dir } = run
   thread.clear()
   try {
-    setupBoard(cells, dir)
+    setupBoard(cells, dir, !day && i === 0)
   } catch (e) {
     console.error(e)
     dialog(

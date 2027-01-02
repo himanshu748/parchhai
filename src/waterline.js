@@ -1,7 +1,9 @@
 import * as T from 'three'
 import { reflectionBudget, reflectionSize } from './mirror.mjs'
+import { sunset, spray } from './sunset.js'
+import { ghats } from './ghats.js'
 import { floatingLamps } from './diyas.js'
-import { lensFraming } from './framing.mjs'
+import { lensFraming, firstLightFraming } from './framing.mjs'
 
 // A second, lower-resolution view reflects the actual moving geometry.
 // Draw it for a replay or a water-level crossing. Overhead picking stays stable.
@@ -18,6 +20,8 @@ export function waterline(scene) {
   const uniforms = {
     view: { value: tex.texture },
     time: { value: 0 },
+    sun: { value: new T.Vector3() },
+    splash: { value: new T.Vector3() },
     tint: { value: new T.Color() },
   }
   const mat = new T.ShaderMaterial({
@@ -38,18 +42,44 @@ export function waterline(scene) {
     varying vec4 clip;
     uniform sampler2D view;
     uniform float time;
-    uniform vec3 tint;
+    uniform vec3 tint,sun,splash;
     void main(){
       vec2 uv=.5+.5*clip.xy/clip.w;
       vec2 q=world.xz;
       float line=sin(q.y*31.+2.*time+1.2*sin(q.x*2.+q.y*6.));
       float swell=sin(q.x*2.4+q.y*8.-time*1.8)+.6*line;
       vec2 delta=vec2(.003*swell,.004*line+.004*swell);
+      float wake=0.;
+      float spark=0.;
+      if(sun.z>0. && splash.z<1.35){
+        float radius=length(q-splash.xy)+line*.027;
+        float wave=radius-.71-1.6*(1.-pow(1.-min(1.,splash.z*.74),3.));
+        float pulse=1.-smoothstep(.18,1.12,splash.z);
+        float crest=cos(24.*wave)*.5+.5;
+        wake=pulse*pow(crest,5.)*smoothstep(-.8,-.17,wave)*(1.-smoothstep(.02,.18,wave));
+        delta+=wake*.028;
+        spark=pulse/(1.+1.83*radius*radius);
+      }
       vec4 light=texture2D(view,vec2(uv.x,1.-uv.y)+delta);
       float rim=pow(max(0.,line),14.)*smoothstep(.54,1.4,swell);
       float fade=(1.-smoothstep(7.,22.,clip.w))*smoothstep(.0,.3,uv.y);
       vec3 shade=mix(tint,light.rgb,.63);
       gl_FragColor=vec4(shade+vec3(.20,.124,.072)*rim,fade*(light.a*.62+rim*.36));
+      if(sun.z>0.){
+        // Broken amber trail below the painted sun. Cap the high
+        // frequencies near the horizon where ripples get subpixel.
+        float slope=abs((uv.x-sun.x)*sun.z+.028*swell);
+        float path=1./(1.+86.*slope*slope);
+        float chop=sin(q.x*19.+q.y*13.+time)+.56*sin(25.*q.y-8.*q.x-time);
+        float cap=sin(clip.w*51.+chop*2.+swell*1.8+time);
+        float glint=pow(max(0.,cap),8.)*smoothstep(-.2,1.25,chop);
+        float shimmer=path*(.063+1.18*glint)+.047*glint;
+        float hot=shimmer+wake*(.9+.49*line)+spark*(.55+glint);
+        float coverage=(1.-smoothstep(16.,32.,clip.w))*smoothstep(.02,.22,uv.y);
+        vec3 base=mix(vec3(.003,.022,.038),vec3(.067,.038,.068),uv.y);
+        vec3 lake=mix(base,light.rgb,.74*light.a)+vec3(1.,.44,.098)*hot;
+        gl_FragColor=vec4(lake,coverage*min(.94,.56+.19*light.a+.75*hot));
+      }
       #include <colorspace_fragment>
     }`,
   })
@@ -57,6 +87,7 @@ export function waterline(scene) {
   surface.rotation.x = -Math.PI / 2
   const level = -0.8
   const lamps = floatingLamps(scene, shot, level)
+  let banks, drops
   const haze = new T.Fog()
   const sky = document.getElementById('sky')
   const air = document.getElementById('air')
@@ -81,6 +112,7 @@ export function waterline(scene) {
     count,
     age,
     moving,
+    opening,
   ) => {
     const aspect = innerWidth / innerHeight
     budget.update(dt, !!orbit)
@@ -88,17 +120,23 @@ export function waterline(scene) {
     const resized = tex.width !== width || tex.height !== height
     if (resized) tex.setSize(width, height)
     shot.aspect = aspect
-    const yaw = orbit?.yaw ?? 0.49 * Math.sin(0.52 * t - 0.68)
+    const first = opening
+      ? firstLightFraming(aspect, age, opening, orbit.yaw - orbit.startYaw)
+      : null
+    const yaw = first?.yaw ?? orbit?.yaw ?? 0.49 * Math.sin(0.52 * t - 0.68)
     // Descend into the shot without delaying input. Ease the camera's lead
     // back in after a landing, so the next target can't pull it away at once.
     const approach = orbit ? T.MathUtils.smoothstep(orbit.approach, 0, 1) : 0
     if (orbit) orbit.approach = Math.max(0, orbit.approach - dt)
     const pitch = orbit
-      ? orbit.pitch + approach * 0.11
+      ? Math.max(
+          0.064,
+          orbit.pitch + approach * 0.11 + (opening ? -0.056 - first.settle * 0.036 : 0),
+        )
       : 0.19 + 0.091 * Math.sin(0.83 * t - 0.32)
     eye.set(Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch), Math.cos(yaw) * Math.cos(pitch))
     center.copy(player.position)
-    center.y = orbit ? 0.45 : 0.685
+    center.y = opening ? 0.64 - first.settle * 0.64 : orbit ? 0.45 : 0.685
     const dx = target ? target.p.x - center.x : 0
     const dz = target ? target.p.z - center.z : 0
     const framing = lensFraming(
@@ -108,15 +146,38 @@ export function waterline(scene) {
       dx * Math.cos(yaw) - dz * Math.sin(yaw),
       -dx * eye.x - dz * eye.z,
     )
-    const lead = orbit ? framing.lead * T.MathUtils.smoothstep(age, 0.1, 0.68) : framing.lead
-    const distance = framing.distance * (1 + approach * 0.16)
-    center.x += dx * lead
-    center.z += dz * lead
+    const distance = (first?.distance ?? framing.distance) * (1 + approach * 0.16)
+    if (first) {
+      center.x += first.trail
+      center.z -= first.trail
+      shot.layers.enable(3)
+    } else {
+      const lead = orbit
+        ? framing.lead * T.MathUtils.smoothstep(age, 0.1, 0.68)
+        : framing.lead
+      shot.layers.disable(3)
+      center.x += dx * lead
+      center.z += dz * lead
+    }
     shot.position.copy(center).addScaledVector(eye, distance)
     shot.lookAt(center)
     shot.updateProjectionMatrix()
     shot.updateMatrixWorld()
     lamps(tiles, t)
+    uniforms.sun.value.z = 0
+    shot.layers.disable(4)
+    if (opening) {
+      if (!banks) {
+        banks = ghats(scene)
+        sunset(scene, uniforms)
+        drops = spray(scene, uniforms.splash)
+      }
+      banks(shot)
+      shot.layers.enable(4)
+      const { wake, since } = opening
+      uniforms.splash.value.set(wake.x, wake.z, since)
+      drops.visible = !opening.reduced && since < 1
+    }
     if (orbit) {
       // A finite painted backdrop: project the camera's orbit and tracking
       // motion onto the far bank. Move window lights with their reflections.
@@ -127,6 +188,15 @@ export function waterline(scene) {
       const lateral = distance * Math.sin(yaw - anchor.yaw) - travel
       const x = 8.5 * Math.tanh(lateral / 6)
       const y = -4.3 * Math.tanh((pitch - 0.19) * 6)
+      if (opening) {
+        // Use the same crop and transform as the first panorama.
+        const ratio = Math.max(1, (0.32 * 4.13) / aspect)
+        uniforms.sun.value.set(
+          0.5 + 1.19 * (0.14 + 0.09 * ratio) + x / 100,
+          0.848 - y / 100,
+          aspect,
+        )
+      }
       const transform = `translate(${x.toFixed(3)}%,${y.toFixed(3)}%) scale(1.19)`
       if (sky.style.getPropertyValue('--bank') !== transform) {
         sky.style.setProperty('--bank', transform)
@@ -134,7 +204,7 @@ export function waterline(scene) {
       }
     }
     for (const c of tiles) {
-      if (c === current || (!orbit && c === target)) continue
+      if ((opening && c.departed) || c === current || (!orbit && c === target)) continue
       const dx = c.p.x - center.x,
         dz = c.p.z - center.z
       const front = dx * eye.x + dz * eye.z
@@ -173,6 +243,8 @@ export function waterline(scene) {
       prevTarget = target
       prevCount = count
       mirror.copy(shot)
+      mirror.layers.disable(4)
+      mirror.layers.disable(3)
       mirror.position.y = 2 * level - shot.position.y
       look.copy(center)
       look.y = 2 * level - look.y
@@ -198,6 +270,7 @@ export function waterline(scene) {
         // In a slow lens the mirrored plane keeps the solid architecture.
         // Skip the tiny bright overlays and moving meshes in that pass only.
         if (budget.limited) mirror.layers.set(2)
+        if (opening) mirror.layers.enable(5)
         batches.draw(renderer, mirror)
       } finally {
         renderer.setRenderTarget(oldTarget)
@@ -208,7 +281,7 @@ export function waterline(scene) {
     // starts beyond the Keeper so portrait and landscape retain contrast.
     const planes = renderer.clippingPlanes,
       fog = scene.fog
-    haze.color.set(waiting ? 0x475178 : 0xa05d56)
+    haze.color.set(opening ? 0x975054 : waiting ? 0x475178 : 0xa05d56)
     haze.near = distance + 0.4
     haze.far = distance + 18
     scene.fog = haze

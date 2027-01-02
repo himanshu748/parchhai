@@ -1,3 +1,4 @@
+import { threshold } from './sunset.js'
 import { contact } from './patina.js'
 import { gateOpen } from './knots.mjs'
 import { reflections } from './reflections.js'
@@ -177,6 +178,7 @@ function init() {
     lotus: lotus(),
     jali: lattice(),
     gate: gate(),
+    portal: threshold(),
     gem: gem(),
   }
   const putKeeper = () => {
@@ -185,6 +187,20 @@ function init() {
     moon = pieces.tara.clone()
     prepareStride(red, cast)
     prepareStride(moon, cast)
+    for (const body of [red, moon]) {
+      body.material = body.material.clone()
+      body.material.onBeforeCompile = (shader) => {
+        shader.fragmentShader = shader.fragmentShader.replace(
+          '#include <opaque_fragment>',
+          `
+          float edge = 1. - clamp(dot(normal,normalize(vViewPosition)),0.,1.);
+          float backlight = smoothstep(-.15,.85,normal.x*.8+normal.y*.6);
+          outgoingLight+=vec3(1.,.45,.095)*edge*edge*backlight*.92;
+          #include <opaque_fragment>
+        `,
+        )
+      }
+    }
     player.children[0].visible = false
     player.add(red, moon)
     keeper = red
@@ -244,7 +260,9 @@ let paperStage, glimmers
 export function supportsFilm() {
   return !paperStage
 }
-export function setupBoard(list, d) {
+let firstLight = false
+export function setupBoard(list, d, opening = false) {
+  firstLight = opening
   if (!renderer && !paperStage) {
     glimmers = reflections(document.getElementById('tide'))
     const canvas = document.getElementById('world')
@@ -306,12 +324,14 @@ export function setupBoard(list, d) {
     t.add(c.stone)
     if (c.kind === 'G') {
       door = glow.clone()
+      door.material = models.doorGlow ??= glow.material.clone()
       door.scale.set(2.8, 3.5, 1)
       door.position.set(0, 0.73, 0.16)
       const arch = models.gate.clone()
       arch.layers.enable(2)
       c.portal = new T.Group()
-      c.portal.add(arch, door)
+      c.sun = models.portal.clone()
+      c.portal.add(arch, door, c.sun)
       t.add(c.portal)
     } else if (c.kind !== 'S' && c.kind !== 'T') {
       c.lamp = models.gem.clone()
@@ -402,6 +422,7 @@ export function render(t, dt, route, d, target, walk, reduced, tracking = false)
     blue = pair && route.length % 2 === 1,
     waiting = pair ? tiles[route.at(-1).id] : null
   const end = complete(cells, route)
+  const close = firstLight && !!tracking && typeof tracking === 'object'
   target = target && tiles[target.id]
   const long = target && distance(p, target) === 2
   twin.visible = !!waiting && waiting.kind !== 'G'
@@ -455,22 +476,30 @@ export function render(t, dt, route, d, target, walk, reduced, tracking = false)
   foot.rotation.z = -a
   foot.scale.set(1 - 0.44 * onBridge, 1 + 0.16 * onBridge, 1)
   foot.material.opacity = 0.93 - 0.23 * tread * tread
-  const facing = Math.sin(a) * 0.68
+  const facing = Math.sin(a) * (close ? 0.31 : 0.68)
   player.rotation.y = facing
   if (keeper) {
-    stride(keeper, walk && !reduced ? f : 0)
+    stride(keeper, walk && !reduced ? f : 0, close && !reduced ? t : 0)
     // A slight shift around the planted feet carries the lamp with it.
     const breath = tracking && !reduced ? Math.sin(t * 1.76) * (1 - onBridge) : 0
-    keeper.rotation.x = tracking ? 0.011 * breath + 0.035 * onBridge : -0.12
-    keeper.rotation.z = 0.024 * tread + 0.007 * breath
+    keeper.rotation.x = close
+      ? 0.022 * breath + 0.057 * onBridge
+      : tracking
+        ? 0.011 * breath + 0.035 * onBridge
+        : -0.12
+    keeper.rotation.z = close
+      ? 0.039 * tread + 0.015 * breath
+      : 0.024 * tread + 0.007 * breath
     keeper.rotation.y =
       walk && !reduced
         ? T.MathUtils.smoothstep(Math.min(f, 1 - f), 0, 0.19) *
+          (close ? 0.7 : 1) *
           Math.atan2(Math.sin(Math.PI - a - facing), Math.cos(Math.PI - a - facing))
         : 0
     glow.visible = true
-    glow.scale.setScalar(0.31 + 0.04 * Math.cos(6 * t))
+    glow.scale.setScalar((close ? 0.62 : 0.31) + 0.04 * Math.cos(6 * t))
     // Position the wick in the moving model's local coordinates.
+    if (close) glow.position.y += keeper.morphTargetInfluences[3] * 0.069
     glow.position.applyQuaternion(keeper.quaternion)
   }
   if (scarf.visible) {
@@ -503,7 +532,7 @@ export function render(t, dt, route, d, target, walk, reduced, tracking = false)
   previousLength = route.length
   for (const [i, m] of wake.children.entries()) {
     const q = (t - sankAt - i * 0.19) / 1.12
-    m.visible = q >= 0 && q < 1
+    m.visible = !close && q >= 0 && q < 1
     if (!m.visible) continue
     m.scale.setScalar(0.55 + 1.48 * (1 - (1 - q) ** 3))
     m.material.opacity = Math.sin(Math.PI * Math.sqrt(q)) * 0.69
@@ -539,6 +568,7 @@ export function render(t, dt, route, d, target, walk, reduced, tracking = false)
   const ready = !!target && Math.cos(diff) > 0.99
   bridge.pose({
     origin: p.p,
+    travel: close && !reduced && walk ? f : null,
     target,
     dt,
     reveal: !!tracking && !walk && !reduced,
@@ -557,6 +587,7 @@ export function render(t, dt, route, d, target, walk, reduced, tracking = false)
     ring.scale.setScalar(1 + 0.042 * Math.sin(t * 4))
   }
   door.visible = gateOpen(cells, route)
+  door.material.opacity = close ? 0.43 : 1
   if (currentGate) {
     const open = door.visible
     const lock = currentGate.prism
@@ -573,18 +604,35 @@ export function render(t, dt, route, d, target, walk, reduced, tracking = false)
     )
   }
   for (const c of tiles) {
-    if (c.portal) c.portal.visible = true
+    if (c.sun) {
+      c.sun.visible = close && door.visible
+      if (c.sun.visible) {
+        c.sun.material.uniforms.time.value = t
+        c.sun.material.uniforms.age.value =
+          reduced || end ? 1 : T.MathUtils.smoothstep(age, 0, 0.73)
+      }
+    }
+    if (c.portal) {
+      c.portal.visible = true
+      c.tower.rotation.y = close ? -pi / 4 : 0
+    }
     const index = route.indexOf(c.source)
     const gone = index >= 0 && c !== p && c !== waiting && c.kind !== 'G'
     c.departed = gone
     c.cool = pair && index % 2 === 1
     if (c.sink == null || reduced) c.sink = Number(gone)
-    else c.sink = T.MathUtils.clamp(c.sink + dt * (gone ? 2.6 : -5), 0, 1)
+    else c.sink = T.MathUtils.clamp(c.sink + dt * (gone ? (close ? 1.05 : 2.6) : -5), 0, 1)
     if (c === p || c === waiting) c.sink = 0
+    if (close && !reduced) {
+      // Water swallows the plinth at full width. Start only after the
+      // rear foot has cleared the court. No route changes before landing.
+      if (c === p && walk) c.sink = 0.68 * T.MathUtils.smoothstep(walk.phase, 0.39, 1)
+    }
     c.tower.visible = c.shade.visible = c.sink < 1
     const f = c.sink * c.sink
-    c.tower.scale.set(1 - f * 0.58, 1 - f, 1 - f * 0.58)
-    c.tower.position.y = -0.98 * f
+    if (close) c.tower.scale.setScalar(1)
+    else c.tower.scale.set(1 - f * 0.58, 1 - f, 1 - f * 0.58)
+    c.tower.position.y = close ? -1.1 * c.sink : -0.98 * f
     c.shade.position.y = tracking ? -0.787 : -0.91
     const radius = tracking ? (c.kind === 'G' ? 1.91 : 1.24) : 1.04
     c.shade.scale.setScalar((1 - f) * (radius + 0.032 * Math.cos(1.74 * t + c.id)))
@@ -593,8 +641,8 @@ export function render(t, dt, route, d, target, walk, reduced, tracking = false)
       c.lamp.position.y = 0.056 + (tracking ? 0.004 : 0.036) * Math.sin(t * 2 + c.x + c.z * 3)
       c.lamp.rotation.y = c.kind === 'o' ? 0.5 * Math.sin(t + c.x) + 0.24 : 0
       if (c.relic) {
-        c.flare.position.set(0, 0.42, tracking ? 0.16 : 0.21)
-        c.flare.scale.setScalar(tracking ? 0.63 : c === target ? 1.1 : 0.68)
+        c.flare.position.set(close ? -0.108 : 0, 0.42, close ? 0.235 : tracking ? 0.16 : 0.21)
+        c.flare.scale.setScalar(close ? 1.38 : tracking ? 0.63 : c === target ? 1.1 : 0.68)
       } else c.flare.scale.setScalar(0.5)
     }
   }
@@ -619,6 +667,7 @@ export function render(t, dt, route, d, target, walk, reduced, tracking = false)
         !!walk ||
         Math.abs(Math.sin(diff / 2)) > 0.0005 ||
         t - sankAt < 1.35,
+      close ? { phase: f, end, reduced, wake: wake.position, since: t - sankAt } : null,
     )
     invalidateMirror = false
   } else batches.draw(renderer, camera)
